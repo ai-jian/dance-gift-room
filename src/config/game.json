@@ -1,0 +1,177 @@
+{
+  "music": { "bpm": 112, "volume": 0.5 },
+  "render": {
+    "exposure": 1.0,
+    "bloomStrength": 0.16,
+    "bloomRadius": 0.35,
+    "bloomThreshold": 1.15,
+    "outlineWidth": 0.016,
+    "outlineColor": "#2a1f1d",
+    "shadowMapSize": 2048,
+    "maxPixelRatio": 1.5
+  },
+  "playback": {
+    "crossfadeSec": 0.35,
+    "loopCrossfadeSec": 0.6,
+    "exaggeration": 1.25,
+    "exaggerationSmoothingSec": 0.35,
+    "travelHighPassSec": 1.2,
+    "horizontalGain": 0.6
+  },
+  "chibi": {
+    "boneLengths": {
+      "LeftUpLeg": 0.24, "RightUpLeg": 0.24, "LeftLeg": 0.17, "RightLeg": 0.17,
+      "LeftFoot": 0.17, "RightFoot": 0.17, "LeftToeBase": 0.09, "RightToeBase": 0.09,
+      "Spine": 0.2, "Spine1": 0.2, "Neck1": 0.08, "Head": 0.08,
+      "LeftForeArm": 0.17, "RightForeArm": 0.17, "LeftHand": 0.15, "RightHand": 0.15,
+      "LeftHandIndex1": 0.04, "RightHandIndex1": 0.04
+    },
+    "defaultBoneScale": 0.04,
+    "limbRadius": 0.052,
+    "handRadius": 0.072,
+    "footSize": [0.13, 0.08, 0.2],
+    "bodyBaseBelowHips": 0.22,
+    "groundSnapRiseSec": 0.18,
+    "beatPulse": 0.035,
+    "limbColor": "#3b2f2f",
+    "handColor": "#fff7ec",
+    "footColor": "#ff8a5c"
+  },
+  "morph": {
+    "scale": 1.3,
+    "followHeading": 1.0,
+    "danceGain": 0.75,
+    "gains": {
+      "hop": 1.5, "squash": 1.8, "stretch": 0.32, "spread": 0.14, "bend": 0.75,
+      "twist": 1.6, "sway": 0.9, "wobble": 0.045, "wobbleFreq": 10.0, "beatPulse": 0.06
+    },
+    "spring": { "stiffness": 170, "damping": 11 },
+    "lowpassSec": 0.8,
+    "handSpeedSmoothingSec": 0.25,
+    "staticLean": 0.25,
+    "limits": { "stretchMin": 0.7, "stretchMax": 1.45, "bendMax": 0.5, "twistMax": 1.2, "hopMax": 0.3, "swayMax": 0.25 }
+  },
+  "puffy": {
+    "grid": 72,
+    "height": 0.86,
+    "thickness": 0.2,
+    "rimPixels": 9,
+    "minFill": 0.06
+  },
+  "creature": {
+    "walkSpeed": 1.5,
+    "hopHeight": 0.16,
+    "hopsPerSec": 2.4,
+    "turnSec": 0.25
+  },
+  "stage": {
+    "player": [-0.85, 0.45],
+    "friend": [0.95, 0.45],
+    "door": [3.3, -2.3],
+    "centre": [0, 0.6],
+    "egg": [0, 0.3],
+    "audience": [[-2.5, -0.9], [-1.0, -1.5], [1.0, -1.5], [2.5, -0.9]]
+  },
+  "dances": [
+    { "id": "bear", "file": "55_12.bvh", "name": "笨笨熊步", "owner": "self", "energy": 0.3, "start": 2.0, "length": 7.0, "tags": ["慢", "害羞", "可爱", "笨", "熊", "小小", "温柔", "摇", "slow", "cute", "shy", "bear"] },
+    { "id": "lambada", "file": "55_02.bvh", "name": "扭扭兰巴达", "owner": "self", "energy": 0.6, "start": 4.0, "length": 7.0, "tags": ["扭", "开心", "摇摆", "浪", "快乐", "happy", "sway", "groove"] },
+    { "id": "ant", "file": "55_27.bvh", "name": "蚂蚁踮脚舞", "owner": "bubble", "energy": 0.4, "start": 11.0, "length": 7.0, "tags": ["踮脚", "小步", "轻", "好奇", "悄悄", "蚂蚁", "tiptoe", "curious", "small"] },
+    { "id": "salsa", "file": "60_01.bvh", "name": "拿铁萨尔萨", "owner": "latte", "energy": 0.85, "start": 4.0, "length": 7.0, "tags": ["热情", "快", "激动", "大", "火", "萨尔萨", "兴奋", "salsa", "fast", "excited", "big"] },
+    { "id": "chicken", "file": "18_15.bvh", "name": "咕咕小鸡舞", "owner": "moo", "energy": 0.5, "start": 2.5, "length": 7.0, "tags": ["搞笑", "小鸡", "拍翅膀", "傻", "逗", "funny", "chicken", "silly"] },
+    { "id": "whirl", "file": "55_01.bvh", "name": "流星转转", "owner": "star", "energy": 0.9, "start": 4.0, "length": 7.0, "tags": ["转", "旋转", "飞", "梦", "星星", "自由", "spin", "dream", "free"] }
+  ],
+  "personalities": {
+    "lively": { "label": "活泼", "blurb": "画得飞快，线条到处跑——它一定闲不住。" },
+    "shy": { "label": "害羞", "blurb": "一块一块小心拼起来的——它做什么都轻轻的。" },
+    "curious": { "label": "好奇", "blurb": "从真实世界来的——它对什么都想凑近看看。" }
+  },
+  "bodyTypes": {
+    "limb": { "label": "长出小手小脚", "hint": "杯子、盒子这类没有手脚的东西" },
+    "rigged": { "label": "用自己的手脚", "hint": "玩偶、小人这类站着的" },
+    "quad": { "label": "后腿站起来跳", "hint": "猫、狗这类四只脚的" },
+    "morph": { "label": "整个身体弹来弹去", "hint": "团子、史莱姆、鱼这类软软的" }
+  },
+  "items": [
+    { "id": "flower", "name": "小花", "color": "#ff9aa8" },
+    { "id": "record", "name": "旧唱片", "color": "#3b2f2f" },
+    { "id": "yarn", "name": "毛线球", "color": "#5aa7ff" },
+    { "id": "gem", "name": "闪闪石", "color": "#ffd24d" }
+  ],
+  "friends": [
+    {
+      "id": "bubble", "name": "泡泡", "from": "海底", "world": "sea", "personality": "shy", "body": "morph", "model": "dango",
+      "dance": "ant", "loves": "flower", "likes": ["record", "gem"], "color": "#7fd0e8",
+      "hello": "你、你好……我是泡泡，从海底来的。",
+      "loveLine": "是花！海底没有花……可以闻一下吗？",
+      "likeLine": "这个……还挺好看的。",
+      "mehLine": "嗯……这是什么呀？"
+    },
+    {
+      "id": "latte", "name": "小拿", "from": "沙漠咖啡馆", "world": "desert", "personality": "lively", "body": "limb", "model": "mug",
+      "dance": "salsa", "loves": "record", "likes": ["yarn", "gem"], "color": "#ff8f6b",
+      "hello": "嗨嗨嗨！我是小拿！沙漠咖啡馆最会跳的杯子！",
+      "loveLine": "唱片！！放起来放起来，我脚已经在动了！",
+      "likeLine": "哦？这个不错嘛！",
+      "mehLine": "这个不能跳舞吧？"
+    },
+    {
+      "id": "moo", "name": "盒盒", "from": "雪山牧场", "world": "snow", "personality": "curious", "body": "limb", "model": "carton",
+      "dance": "chicken", "loves": "yarn", "likes": ["flower", "gem"], "color": "#5aa7ff",
+      "hello": "你好！我是盒盒，雪山牧场来的。你家地板是木头的？",
+      "loveLine": "毛线球！它会滚多远？我能试试吗？",
+      "likeLine": "让我研究一下这个……",
+      "mehLine": "这个我见过了。"
+    }
+  ],
+  "guest": {
+    "id": "star", "name": "星星", "from": "星空", "world": "space", "personality": "lively", "body": "morph", "model": "star",
+    "dance": "whirl", "color": "#ffd24d",
+    "hello": "听说这里有派对？我从星空掉下来了！"
+  },
+  "worlds": {
+    "sea": { "name": "海底", "spot": [-3.3, -1.7], "color": "#6fc7e0" },
+    "desert": { "name": "沙漠咖啡馆", "spot": [3.2, 0.9], "color": "#f2c078" },
+    "snow": { "name": "雪山牧场", "spot": [-3.4, 1.3], "color": "#e8f4ff" },
+    "space": { "name": "星空", "spot": [-0.9, -2.4], "color": "#4a3f8f" }
+  },
+  "friendship": {
+    "base": 2,
+    "love": 2,
+    "like": 1,
+    "sameMood": 1,
+    "maxLevel": 4,
+    "levels": ["打招呼", "模仿你", "演示招牌舞", "教你跳"]
+  },
+  "slots": 2,
+  "startDances": ["bear", "lambada"],
+  "contest": {
+    "ownerBonus": 5,
+    "shyIdeal": 0.3,
+    "livelyIdeal": 0.9,
+    "spread": 6.0,
+    "curiousLearned": 5,
+    "curiousOwn": 2,
+    "titles": [
+      { "min": 16, "title": "全场最佳", "line": "大家把地板都跺响了！" },
+      { "min": 12, "title": "人气之星", "line": "掌声一直没有停。" },
+      { "min": 0, "title": "最努力奖", "line": "跳得有点紧张，但每个人都在笑。" }
+    ]
+  },
+  "timing": {
+    "hatchStepSec": 1.3,
+    "ladderGreetSec": 3.2,
+    "ladderMimicSec": 4.5,
+    "ladderShowSec": 5.5,
+    "ladderTeachSec": 6.0,
+    "bubbleSec": 2.6,
+    "performSec": 7.0,
+    "togetherSec": 12.0,
+    "fastForward": 3
+  },
+  "v2fun": {
+    "mockDelayMs": 700,
+    "pollMs": 1500,
+    "timeoutMs": 180000
+  },
+  "director": { "segmentSec": 3.2, "segments": 3 }
+}

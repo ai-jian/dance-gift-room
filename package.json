@@ -1,0 +1,20 @@
+{
+  "name": "dance-gift-room",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "舞礼小屋 — your favourite thing comes alive in one small room, makes friends, and friendship becomes a dance. V2Fun 2026 3D AI Hackathon entry.",
+  "scripts": {
+    "dev": "vite --port 5180 --strictPort --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --port 5181 --host 127.0.0.1",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2",
+    "vitest": "^4.0.0"
+  }
+}
