@@ -1,0 +1,79 @@
+{
+  "test": "record",
+  "base": "http://127.0.0.1:5190/dance-gift-room/",
+  "samples": [],
+  "before": {
+    "frames": 148,
+    "fps": 37,
+    "p50": 33.3,
+    "p95": 33.4,
+    "p99": 33.4,
+    "max": 33.5,
+    "over33": 24,
+    "over100": 0
+  },
+  "during1": {
+    "frames": 58,
+    "fps": 19.6,
+    "p50": 50,
+    "p95": 66.7,
+    "p99": 83.4,
+    "max": 83.4,
+    "over33": 56,
+    "over100": 0
+  },
+  "clip1": {
+    "size": 2325574,
+    "type": "video/mp4"
+  },
+  "after1": {
+    "frames": 86,
+    "fps": 21.8,
+    "p50": 50,
+    "p95": 66.7,
+    "p99": 83.4,
+    "max": 83.4,
+    "over33": 65,
+    "over100": 0
+  },
+  "during2": {
+    "frames": 44,
+    "fps": 15,
+    "p50": 66.7,
+    "p95": 83.3,
+    "p99": 83.4,
+    "max": 83.4,
+    "over33": 44,
+    "over100": 0
+  },
+  "clip2": {
+    "size": 1932133,
+    "type": "video/mp4"
+  },
+  "after2": {
+    "frames": 78,
+    "fps": 19.6,
+    "p50": 50,
+    "p95": 66.7,
+    "p99": 83.3,
+    "max": 83.3,
+    "over33": 70,
+    "over100": 0
+  },
+  "liveCaptureTracks": "not observable from page",
+  "errors": [
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found) http://127.0.0.1:5190/api/v2fun/__status"
+    },
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found) http://127.0.0.1:5190/favicon.ico"
+    },
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found) http://127.0.0.1:5190/favicon.ico"
+    }
+  ],
+  "warnings": []
+}

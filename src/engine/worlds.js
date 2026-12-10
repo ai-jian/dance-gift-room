@@ -33,7 +33,7 @@ function patch(radius, color, wobble) {
  * @param {'sea'|'desert'|'snow'|'space'} id
  * @param {{spot: number[], color: string}} def `config.worlds[id]`
  * @param {{outlineWidth: number, outlineColor: string}} render
- * @returns {{group: Group, update: (t: number, dt: number) => void, show: () => void, visible: boolean}}
+ * @returns {{group: Group, update: (t: number, dt: number) => void, show: () => void, hide: () => void, visible: boolean}}
  */
 export function buildWorld(id, def, render) {
   const o = { outlineWidth: render.outlineWidth * 1.3, outlineColor: render.outlineColor };
@@ -145,6 +145,8 @@ export function buildWorld(id, def, render) {
     get visible() { return state.shown; },
     /** Pops the fragment into the room. */
     show() { state.shown = true; group.visible = true; },
+    /** Takes the fragment out of the room again. */
+    hide() { state.shown = false; state.k = 0; state.v = 0; group.visible = false; group.scale.setScalar(0.001); },
     update(t, dt) {
       if (!state.shown) return;
       // springy pop-in

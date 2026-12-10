@@ -1,0 +1,97 @@
+{
+  "test": "slow",
+  "base": "http://127.0.0.1:5190/dance-gift-room/",
+  "samples": [
+    {
+      "id": "disco",
+      "landed": true,
+      "ms": 4415,
+      "music": "disco",
+      "room": "disco",
+      "beats": 77.7
+    },
+    {
+      "id": "ocean",
+      "landed": true,
+      "ms": 4312,
+      "music": "ocean",
+      "room": "ocean",
+      "beats": 90.3
+    },
+    {
+      "id": "starlight",
+      "landed": true,
+      "ms": 3975,
+      "music": "starlight",
+      "room": "starlight",
+      "beats": 100.5
+    },
+    {
+      "id": "cozy",
+      "landed": true,
+      "ms": 5357,
+      "music": "cozy",
+      "room": "cozy",
+      "beats": 112.4
+    },
+    {
+      "id": "disco",
+      "landed": true,
+      "ms": 4518,
+      "music": "disco",
+      "room": "disco",
+      "beats": 125
+    },
+    {
+      "id": "ocean",
+      "landed": true,
+      "ms": 4024,
+      "music": "ocean",
+      "room": "ocean",
+      "beats": 137.3
+    },
+    {
+      "id": "starlight",
+      "landed": true,
+      "ms": 4634,
+      "music": "starlight",
+      "room": "starlight",
+      "beats": 148.4
+    },
+    {
+      "id": "cozy",
+      "landed": true,
+      "ms": 5679,
+      "music": "cozy",
+      "room": "cozy",
+      "beats": 160.9
+    }
+  ],
+  "fps": {
+    "frames": 24,
+    "fps": 6.2,
+    "p50": 116.7,
+    "p95": 383.3,
+    "p99": 399.9,
+    "max": 399.9,
+    "over33": 24,
+    "over100": 16
+  },
+  "fpsEnd": {
+    "frames": 10,
+    "fps": 2.5,
+    "p50": 400,
+    "p95": 816.6,
+    "p99": 816.6,
+    "max": 816.6,
+    "over33": 10,
+    "over100": 10
+  },
+  "errors": [],
+  "warnings": [
+    {
+      "type": "warning",
+      "text": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    }
+  ]
+}

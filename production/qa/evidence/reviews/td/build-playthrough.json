@@ -1,0 +1,583 @@
+{
+  "base": "http://127.0.0.1:5190/dance-gift-room/",
+  "steps": [
+    {
+      "name": "title",
+      "t": 1796913575027,
+      "loadMs": 4771,
+      "nav": {
+        "dcl": 833,
+        "load": 834,
+        "titleReady": 4782,
+        "requests": 20,
+        "transferKB": 26844
+      }
+    },
+    {
+      "name": "create",
+      "t": 1796913582542,
+      "audio": {
+        "beats": 20.371346666646005,
+        "bpm": 104,
+        "vibe": "cozy",
+        "muted": false
+      }
+    },
+    {
+      "name": "signature",
+      "t": 1796913592332
+    },
+    {
+      "name": "joined",
+      "t": 1796913601385,
+      "state": {
+        "name": "Tester",
+        "sig": "lambada",
+        "danceName": "Tester's Wiggle Lambada",
+        "known": [
+          "lambada"
+        ],
+        "mode": "local",
+        "v2": "mock",
+        "creatures": 21
+      }
+    },
+    {
+      "name": "answer1",
+      "t": 1796913613828,
+      "who": "Bubbles",
+      "opts": [
+        {
+          "id": "lambada",
+          "disabled": false,
+          "text": "smallhands up | “Tester's Wiggle Lambada” | Your signature move"
+        },
+        {
+          "id": "+describe",
+          "disabled": false,
+          "text": "V2Fun | Describe a new move | V2Fun finds it — you learn it on the spot"
+        },
+        {
+          "id": "",
+          "disabled": false,
+          "text": "Maybe later | Look around first"
+        }
+      ]
+    },
+    {
+      "name": "friend1",
+      "t": 1796913628387,
+      "verdict": {
+        "ok": true,
+        "taste": true,
+        "rhythm": true,
+        "perfect": true,
+        "hits": 4,
+        "move": "lambada",
+        "target": "00000000-0000-4000-8000-000000000001"
+      },
+      "friends": 1,
+      "known": [
+        "lambada",
+        "whirl"
+      ]
+    },
+    {
+      "name": "answer2",
+      "t": 1796913637825,
+      "who": "Twinkle",
+      "opts": [
+        {
+          "id": "whirl",
+          "disabled": false,
+          "text": "bigspinshands up | “Shooting Star Spin” | by Twinkle"
+        },
+        {
+          "id": "lambada",
+          "disabled": true,
+          "text": "smallhands up | “Tester's Wiggle Lambada” | Twinkle wants “spins”"
+        },
+        {
+          "id": "+describe",
+          "disabled": false,
+          "text": "V2Fun | Describe a new move | V2Fun finds it — you learn it on the spot"
+        },
+        {
+          "id": "",
+          "disabled": false,
+          "text": "Maybe later | Look around first"
+        }
+      ]
+    },
+    {
+      "name": "friend2",
+      "t": 1796913653474,
+      "verdict": {
+        "ok": true,
+        "taste": true,
+        "rhythm": true,
+        "perfect": true,
+        "hits": 4,
+        "move": "whirl",
+        "target": "00000000-0000-4000-8000-000000000004"
+      },
+      "friends": 2,
+      "known": [
+        "lambada",
+        "whirl"
+      ]
+    },
+    {
+      "name": "vibe-disco",
+      "t": 1796913663000,
+      "id": "disco",
+      "landedMs": 2788
+    },
+    {
+      "name": "vibe-ocean",
+      "t": 1796913678121,
+      "id": "ocean",
+      "landedMs": 4829
+    },
+    {
+      "name": "answer3",
+      "t": 1796913701854,
+      "who": "Bloop",
+      "opts": [
+        {
+          "id": "lambada",
+          "disabled": true,
+          "text": "smallhands up | “Tester's Wiggle Lambada” | Bloop wants “hops”"
+        },
+        {
+          "id": "whirl",
+          "disabled": true,
+          "text": "bigspinshands up | “Shooting Star Spin” | Bloop wants “hops”"
+        },
+        {
+          "id": "+describe",
+          "disabled": false,
+          "text": "V2Fun | Describe a new move | V2Fun finds it — you learn it on the spot"
+        },
+        {
+          "id": "",
+          "disabled": false,
+          "text": "Maybe later | Look around first"
+        }
+      ]
+    },
+    {
+      "name": "friend3",
+      "t": 1796913720175,
+      "verdict": {
+        "ok": true,
+        "taste": true,
+        "rhythm": true,
+        "perfect": true,
+        "hits": 4,
+        "move": "chicken",
+        "target": "00000000-0000-4000-8000-000000000007"
+      },
+      "friends": 3,
+      "known": [
+        "lambada",
+        "whirl",
+        "chicken",
+        "lambada2"
+      ]
+    },
+    {
+      "name": "share",
+      "t": 1796913743040,
+      "text": "×\nTester's dance card\n“Tester's Wiggle Lambada”\n3 friends · 4 moves\n5 residents dance your dance\nB\nBubbles\nfrom you\nS\nShroomy\nfrom you\nT\nTwinkle\nfrom you\nL\nLatte\nfrom Shroomy\nB\nBloop\nfrom you\n\nLook for the ♪ Tester tags in the room — that's your dance on the move.\n\nBring your friends\nRecord a 10-second dance clip\nCopy an invite link\n\nThe link opens the room for your friend to make their own little someone.\n\nThe room never closes: keep making friends, or change the song."
+    },
+    {
+      "name": "record",
+      "t": 1796913754734,
+      "ms": 11692,
+      "out": "Clip saved to your downloads.",
+      "files": [
+        {
+          "f": "dance-gift-room-Tester.mp4",
+          "size": 4420028
+        }
+      ],
+      "recFps": {
+        "frames": 91,
+        "fps": 18.4,
+        "p50": 50,
+        "p95": 66.7,
+        "p99": 66.8,
+        "max": 66.8,
+        "over33": 91,
+        "over100": 0
+      }
+    },
+    {
+      "name": "invite",
+      "t": 1796913755312,
+      "out": "Link copied — go send it to someone. | ",
+      "clip": "http://127.0.0.1:5190/dance-gift-room/?from=Tester"
+    },
+    {
+      "name": "vibe-cozy-after",
+      "t": 1796913765523,
+      "id": "cozy",
+      "landedMs": 3366
+    },
+    {
+      "name": "zh-title",
+      "t": 1796913775858,
+      "lang": "zh-CN",
+      "title": "舞礼小屋 · Dance Gift Room",
+      "text": "ONE ROOM, INFINITE WORLDS\n\n舞礼小屋\n\n欢迎回来，Tester！\n你不在的时候，5 位居民学会了你的舞：\n泡泡、菇菇、星星、小拿、波波\n\n回到房间\n\n再造一个新的",
+      "corner": "快进\n声音：开\nEN\n中文"
+    },
+    {
+      "name": "zh-room",
+      "t": 1796913781588,
+      "friends": 3,
+      "known": [
+        "lambada",
+        "whirl",
+        "lambada2"
+      ],
+      "ui": "朋友 3 个 · 会跳 3 支舞\n共享房间：本地模式 · 21 位居民\n今日最热：《Tester's Wiggle Lambada》 Tester 的 · 5 位学会\n你的《Tester's Wiggle Lambada》：5 位居民在跳\n♪ 点一首歌\n菇菇\n小拿\n盒盒\n阿飘\n心心\n咪酱\n滴答\n方块侠\n兔叽\n雪宝\n花花\n团团\n抹茶\n奶盖\n月牙\n橙子\nTester（你）\n♥ 星星\n♥ 波波\n♪ Tester\n♪ Tester\n♪ Tester\n♪ Tester\nV2Fun 替身模式 · 0 次调用"
+    }
+  ],
+  "perf": {
+    "title": {
+      "frames": 188,
+      "fps": 38.4,
+      "p50": 33.3,
+      "p95": 33.4,
+      "p99": 50,
+      "max": 66.6,
+      "over33": 13,
+      "over100": 0
+    },
+    "room-idle": {
+      "frames": 222,
+      "fps": 37.1,
+      "p50": 33.3,
+      "p95": 33.4,
+      "p99": 33.4,
+      "max": 33.4,
+      "over33": 46,
+      "over100": 0
+    },
+    "room-disco": {
+      "frames": 49,
+      "fps": 10.1,
+      "p50": 100,
+      "p95": 116.7,
+      "p99": 116.7,
+      "max": 116.7,
+      "over33": 49,
+      "over100": 10
+    },
+    "room-ocean": {
+      "frames": 49,
+      "fps": 9.9,
+      "p50": 100,
+      "p95": 100.1,
+      "p99": 183.3,
+      "max": 183.3,
+      "over33": 49,
+      "over100": 9
+    },
+    "together-starlight": {
+      "frames": 201,
+      "fps": 33.7,
+      "p50": 33.3,
+      "p95": 33.4,
+      "p99": 33.4,
+      "max": 33.5,
+      "over33": 8,
+      "over100": 0
+    },
+    "while-recording": {
+      "frames": 91,
+      "fps": 18.4,
+      "p50": 50,
+      "p95": 66.7,
+      "p99": 66.8,
+      "max": 66.8,
+      "over33": 91,
+      "over100": 0
+    },
+    "after-recording": {
+      "frames": 101,
+      "fps": 20.4,
+      "p50": 50,
+      "p95": 50.1,
+      "p99": 66.7,
+      "max": 66.7,
+      "over33": 93,
+      "over100": 0
+    }
+  },
+  "gl": {
+    "title": {
+      "geometries": 725,
+      "textures": 34,
+      "programs": 30,
+      "calls": 1,
+      "triangles": 1,
+      "heapMB": 137.2,
+      "dom": 63,
+      "sceneObjects": 1673,
+      "lost": false,
+      "gpu": "ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 555X, Unspecified Version)",
+      "buffer": [
+        2160,
+        1350
+      ]
+    },
+    "joined": {
+      "geometries": 787,
+      "textures": 35,
+      "programs": 31,
+      "calls": 1,
+      "triangles": 1,
+      "heapMB": 95,
+      "dom": 75,
+      "sceneObjects": 1775,
+      "lost": false,
+      "gpu": "ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 555X, Unspecified Version)",
+      "buffer": [
+        2160,
+        1350
+      ]
+    },
+    "friend1": {
+      "geometries": 795,
+      "textures": 36,
+      "programs": 33,
+      "calls": 1,
+      "triangles": 1,
+      "heapMB": 109.4,
+      "dom": 77,
+      "sceneObjects": 1786,
+      "lost": false,
+      "gpu": "ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 555X, Unspecified Version)",
+      "buffer": [
+        2160,
+        1350
+      ]
+    },
+    "after-2-vibes": {
+      "geometries": 907,
+      "textures": 36,
+      "programs": 33,
+      "calls": 1,
+      "triangles": 1,
+      "heapMB": 94.4,
+      "dom": 77,
+      "sceneObjects": 1970,
+      "lost": false,
+      "gpu": "ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 555X, Unspecified Version)",
+      "buffer": [
+        2160,
+        1350
+      ]
+    },
+    "together": {
+      "geometries": 919,
+      "textures": 36,
+      "programs": 35,
+      "calls": 1,
+      "triangles": 1,
+      "heapMB": 102.7,
+      "dom": 83,
+      "sceneObjects": 1989,
+      "lost": false,
+      "gpu": "ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 555X, Unspecified Version)",
+      "buffer": [
+        2160,
+        1350
+      ]
+    },
+    "after-recording": {
+      "geometries": 919,
+      "textures": 36,
+      "programs": 35,
+      "calls": 1,
+      "triangles": 1,
+      "heapMB": 104.4,
+      "dom": 79,
+      "sceneObjects": 1985,
+      "lost": false,
+      "gpu": "ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 555X, Unspecified Version)",
+      "buffer": [
+        2160,
+        1350
+      ]
+    },
+    "end": {
+      "geometries": 922,
+      "textures": 36,
+      "programs": 35,
+      "calls": 1,
+      "triangles": 1,
+      "heapMB": 104.4,
+      "dom": 82,
+      "sceneObjects": 1993,
+      "lost": false,
+      "gpu": "ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 555X, Unspecified Version)",
+      "buffer": [
+        2160,
+        1350
+      ]
+    },
+    "zh-return": {
+      "geometries": 712,
+      "textures": 36,
+      "programs": 31,
+      "calls": 1,
+      "triangles": 1,
+      "heapMB": 116.1,
+      "dom": 63,
+      "sceneObjects": 1650,
+      "lost": false,
+      "gpu": "ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 555X, Unspecified Version)",
+      "buffer": [
+        2160,
+        1350
+      ]
+    }
+  },
+  "notes": [],
+  "loadMs": 4771,
+  "errors": [
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found) http://127.0.0.1:5190/api/v2fun/__status"
+    },
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found) http://127.0.0.1:5190/favicon.ico"
+    },
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found) http://127.0.0.1:5190/favicon.ico"
+    },
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found) http://127.0.0.1:5190/api/v2fun/__status"
+    },
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found) http://127.0.0.1:5190/favicon.ico"
+    }
+  ],
+  "warnings": [
+    {
+      "type": "warning",
+      "text": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    }
+  ],
+  "badResponses": [
+    {
+      "url": "http://127.0.0.1:5190/api/v2fun/__status",
+      "status": 404,
+      "type": "Fetch",
+      "size": 645,
+      "id": "45510.22"
+    },
+    {
+      "url": "http://127.0.0.1:5190/favicon.ico",
+      "status": 404,
+      "type": "Other",
+      "size": 645,
+      "id": "45510.23"
+    },
+    {
+      "url": "http://127.0.0.1:5190/favicon.ico",
+      "status": 404,
+      "type": "Other",
+      "size": 645,
+      "id": "45510.28"
+    },
+    {
+      "url": "http://127.0.0.1:5190/api/v2fun/__status",
+      "status": 404,
+      "type": "Fetch",
+      "size": 645,
+      "id": "45510.52"
+    },
+    {
+      "url": "http://127.0.0.1:5190/favicon.ico",
+      "status": 404,
+      "type": "Other",
+      "size": 645,
+      "id": "45510.58"
+    }
+  ],
+  "network": {
+    "count": 54,
+    "bytes": 13592140,
+    "biggest": [
+      {
+        "url": "assets/55_27-BMIC5dbx.bvh",
+        "kB": 3700,
+        "status": 200
+      },
+      {
+        "url": "assets/60_01-7sLHDS3g.bvh",
+        "kB": 1668,
+        "status": 200
+      },
+      {
+        "url": "assets/55_02-yi9rUtj5.bvh",
+        "kB": 1619,
+        "status": 200
+      },
+      {
+        "url": "assets/55_12-BZv3pHvD.bvh",
+        "kB": 1547,
+        "status": 200
+      },
+      {
+        "url": "assets/55_01-DBrnS0io.bvh",
+        "kB": 1340,
+        "status": 200
+      },
+      {
+        "url": "assets/18_15-BOJTrAE6.bvh",
+        "kB": 1140,
+        "status": 200
+      },
+      {
+        "url": "assets/index-DbJv3y2X.js",
+        "kB": 1017,
+        "status": 200
+      },
+      {
+        "url": "assets/plant-15rqqKu1.glb",
+        "kB": 407,
+        "status": 200
+      },
+      {
+        "url": "assets/jukebox-BfkFbo4F.glb",
+        "kB": 304,
+        "status": 200
+      },
+      {
+        "url": "assets/sofa-D5eycRY3.glb",
+        "kB": 272,
+        "status": 200
+      },
+      {
+        "url": "assets/lamp-Qz_dMrjt.glb",
+        "kB": 235,
+        "status": 200
+      },
+      {
+        "url": "assets/index-BI67Pej4.css",
+        "kB": 19,
+        "status": 200
+      }
+    ]
+  }
+}

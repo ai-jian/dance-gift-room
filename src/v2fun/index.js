@@ -22,14 +22,14 @@ import { createMock } from './mock.js';
 import { createReal } from './real.js';
 
 export const CAPABILITIES = {
-  captionImage: { endpoint: 'POST /images/captions', label: '看图说话' },
-  editImage: { endpoint: 'POST /images/edits', label: '清理画稿' },
-  generateImage: { endpoint: 'POST /images/generations', label: '生成图片' },
-  imageTo3D: { endpoint: 'POST /3d_models/meshes', label: '图片变 3D' },
-  animateModel: { endpoint: 'POST /motions/animations', label: '套上动作' },
-  detectMotion: { endpoint: 'POST /videos/motion_detections', label: '视频动捕' },
-  searchMotions: { endpoint: 'POST /motions/retrievals', label: '动作库搜索' },
-  rankTexts: { endpoint: 'POST /texts/rankings', label: '文本排序' },
+  captionImage: { endpoint: 'POST /images/captions' },
+  editImage: { endpoint: 'POST /images/edits' },
+  generateImage: { endpoint: 'POST /images/generations' },
+  imageTo3D: { endpoint: 'POST /3d_models/meshes' },
+  animateModel: { endpoint: 'POST /motions/animations' },
+  detectMotion: { endpoint: 'POST /videos/motion_detections' },
+  searchMotions: { endpoint: 'POST /motions/retrievals' },
+  rankTexts: { endpoint: 'POST /texts/rankings' },
 };
 
 /**
@@ -40,12 +40,15 @@ export const CAPABILITIES = {
  * @param {(ms: number) => Promise<void>} [deps.sleep]
  * @param {typeof fetch} [deps.fetch]
  * @param {(entry: object) => void} [deps.onLog] Called whenever a log entry is added or changes.
+ * @param {string|null} [deps.proxy] Base address of the proxy that holds the API key; null on a site that has none
+ *   (then nothing is asked of the network and every call is a stand-in).
  */
-export function createV2Fun({ config, standIns, sleep, fetch: fetchFn, onLog }) {
+export function createV2Fun({ config, standIns, sleep, fetch: fetchFn, onLog, proxy = '/api/v2fun' }) {
+  const probe = !!proxy;
   const doFetch = fetchFn ?? ((...a) => fetch(...a));
   const doSleep = sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   const mock = createMock({ config, standIns, sleep: doSleep });
-  const real = createReal({ config, fetch: doFetch, sleep: doSleep });
+  const real = createReal({ config, fetch: doFetch, sleep: doSleep, ...(proxy ? { proxy } : {}) });
   const log = [];
   const state = { mode: 'mock', hasKey: false };
 
@@ -79,13 +82,14 @@ export function createV2Fun({ config, standIns, sleep, fetch: fetchFn, onLog }) 
     }
   }
 
-  const api = { log, state };
+  const api = { log, state, /** The local stand-ins, for when a real result cannot be used. */ standIn: mock };
   for (const name of Object.keys(CAPABILITIES)) api[name] = (...args) => call(name, args);
 
   /** Asks the dev server whether a key is configured and which mode is requested. */
   api.init = async () => {
+    if (!probe) return state; // a static site has no proxy to ask: no request, no 404
     try {
-      const res = await doFetch('/api/v2fun/__status');
+      const res = await doFetch(`${proxy.replace(/\/$/, '')}/__status`);
       if (res.ok) {
         const s = await res.json();
         state.hasKey = !!s.hasKey;

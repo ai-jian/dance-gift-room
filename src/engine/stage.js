@@ -53,10 +53,16 @@ const SHOTS = {
  * Creates the stage on a canvas.
  * @param {HTMLCanvasElement} canvas
  * @param {object} render `config.render`
+ * @param {{adaptive?: boolean}} [opts] `adaptive`: lower the pixel ratio when frames run long (see `render.adaptive`).
  */
-export function createStage(canvas, render) {
+export function createStage(canvas, render, opts = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, render.maxPixelRatio));
+  const A = render.adaptive;
+  // the ratios this screen can actually show, best first (a 1x screen has nothing above 1 to give up)
+  const steps = [...new Set((A?.steps ?? [render.maxPixelRatio]).filter((s) => s <= render.maxPixelRatio).map((s) => Math.min(window.devicePixelRatio, s)))];
+  let step = 0;
+  const ratioNow = () => steps[step] ?? Math.min(window.devicePixelRatio, render.maxPixelRatio);
+  renderer.setPixelRatio(ratioNow());
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -81,11 +87,15 @@ export function createStage(canvas, render) {
   composer.addPass(new OutputPass());
 
   const shot = { from: null, to: null, k: 1, duration: 1, widen: 1 };
+  const baseFov = camera.fov;
+  const setFov = (f) => { if (Math.abs(camera.fov - f) > 1e-3) { camera.fov = f; camera.updateProjectionMatrix(); } };
   const tmpA = new Vector3(), tmpB = new Vector3(), tmpP = new Vector3();
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
+    renderer.setPixelRatio(ratioNow());
+    composer.setPixelRatio(ratioNow()); // the post-processing buffers follow the same ratio
     renderer.setSize(w, h, false);
     composer.setSize(w, h);
     camera.aspect = w / h;
@@ -96,9 +106,26 @@ export function createStage(canvas, render) {
   window.addEventListener('resize', resize);
   resize();
 
+  // adaptive resolution: average frame time over a window decides whether to step the pixel ratio down or up
+  const load = { sum: 0, n: 0, sec: 0, calm: 0, held: false };
+  function adapt(dt) {
+    if (!opts.adaptive || !A || load.held || dt <= 0 || dt > 0.25) return; // a hidden tab's long gaps say nothing about speed
+    load.sum += dt; load.n++; load.sec += dt;
+    if (load.sec < A.downSec) return;
+    const ms = (load.sum / load.n) * 1000;
+    load.calm = ms < A.upMs ? load.calm + load.sec : 0;
+    load.sum = 0; load.n = 0; load.sec = 0;
+    if (ms > A.downMs && step + 1 < steps.length) { step++; load.calm = 0; resize(); }
+    else if (load.calm >= A.upSec && step > 0) { step--; load.calm = 0; resize(); }
+  }
+
   return {
     renderer, scene, camera, controls, canvas,
     resize,
+    /** Keeps the picture size fixed for a while (a video recording cannot change size half way). */
+    holdResolution(on) { load.held = !!on; load.sum = 0; load.n = 0; load.sec = 0; load.calm = 0; },
+    /** The pixel ratio in use right now (it steps down under load). */
+    get pixelRatio() { return ratioNow(); },
     /**
      * Moves the camera to a named shot.
      * @param {keyof typeof SHOTS} name
@@ -106,21 +133,58 @@ export function createStage(canvas, render) {
      */
     setShot(name, sec = 1.4) {
       const s = SHOTS[name] ?? SHOTS.wide;
-      shot.from = { pos: camera.position.clone(), target: controls.target.clone() };
+      shot.from = { pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
       const target = new Vector3(...s.target);
       const pos = new Vector3(...s.pos).sub(target).multiplyScalar(shot.widen).add(target);
-      shot.to = { pos, target };
+      shot.to = { pos, target, fov: baseFov };
       shot.k = sec <= 0 ? 1 : 0;
       shot.duration = Math.max(1e-3, sec);
-      if (sec <= 0) { camera.position.copy(pos); controls.target.copy(target); }
+      if (sec <= 0) { camera.position.copy(pos); controls.target.copy(target); setFov(baseFov); }
+    },
+    /**
+     * Moves the camera to an exact place and lens (the art's title shot, which frames the whole room itself).
+     * @param {{pos: number[], target: number[], fov?: number}} s
+     * @param {number} [sec] Real seconds the move takes; 0 cuts.
+     */
+    shotTo(s, sec = 1.4) {
+      shot.from = { pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
+      shot.to = { pos: new Vector3(...s.pos), target: new Vector3(...s.target), fov: s.fov ?? baseFov };
+      shot.k = sec <= 0 ? 1 : 0;
+      shot.duration = Math.max(1e-3, sec);
+      if (sec <= 0) { camera.position.copy(shot.to.pos); controls.target.copy(shot.to.target); setFov(shot.to.fov); }
+    },
+    /**
+     * Moves the camera to look at a spot on the floor (two creatures meeting there).
+     * @param {number} x
+     * @param {number} z
+     * @param {number} [sec] Real seconds the move takes.
+     */
+    focusOn(x, z, sec = 1.2) {
+      shot.from = { pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
+      // aim low so the pair sits in the upper half, clear of the cards at the bottom
+      const target = new Vector3(x, 0.1, z);
+      const pos = new Vector3(x * 0.85 + 0.2, 2.3, z + 5.6).sub(target).multiplyScalar(shot.widen).add(target);
+      shot.to = { pos, target, fov: baseFov };
+      shot.k = 0;
+      shot.duration = Math.max(1e-3, sec);
+    },
+    /** Finishes the current camera move at once (scripted runs stop on a settled picture). */
+    settleShot() {
+      if (!shot.to) return;
+      shot.k = 1;
+      camera.position.copy(shot.to.pos);
+      controls.target.copy(shot.to.target);
+      setFov(shot.to.fov);
     },
     /** Advances camera moves and renders one frame. */
     render(realDt) {
+      adapt(realDt);
       if (shot.to && shot.k < 1) {
         shot.k = Math.min(1, shot.k + realDt / shot.duration);
         const e = shot.k * shot.k * (3 - 2 * shot.k);
         camera.position.copy(tmpA.copy(shot.from.pos).lerp(shot.to.pos, e));
         controls.target.copy(tmpB.copy(shot.from.target).lerp(shot.to.target, e));
+        setFov(shot.from.fov + (shot.to.fov - shot.from.fov) * e);
       }
       controls.update();
       composer.render();

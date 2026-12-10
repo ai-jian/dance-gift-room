@@ -1,0 +1,658 @@
+{
+ "natives": [
+  {
+   "id": "00000000-0000-4000-8000-000000000001",
+   "name": "Bubbles",
+   "made_with": "draw",
+   "body_type": "morph",
+   "personality": "shy",
+   "signature_move": "ant",
+   "color": "#7fd0e8",
+   "parts": {
+    "model": "dango",
+    "color": "#7fd0e8",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000002",
+   "name": "Latte",
+   "made_with": "photo",
+   "body_type": "limb",
+   "personality": "lively",
+   "signature_move": "salsa",
+   "color": "#ff8f6b",
+   "parts": {
+    "model": "mug",
+    "color": "#ff8f6b",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000003",
+   "name": "Boxy",
+   "made_with": "photo",
+   "body_type": "limb",
+   "personality": "curious",
+   "signature_move": "chicken",
+   "color": "#5aa7ff",
+   "parts": {
+    "model": "carton",
+    "color": "#5aa7ff",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000004",
+   "name": "Twinkle",
+   "made_with": "draw",
+   "body_type": "morph",
+   "personality": "spinny",
+   "signature_move": "whirl",
+   "color": "#ffd24d",
+   "parts": {
+    "look": "star",
+    "color": "#ffd24d",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000005",
+   "name": "Fluff",
+   "made_with": "draw",
+   "body_type": "morph",
+   "personality": "shy",
+   "signature_move": "bear",
+   "color": "#dfefff",
+   "parts": {
+    "look": "cloud",
+    "color": "#dfefff",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000006",
+   "name": "Boo",
+   "made_with": "draw",
+   "body_type": "morph",
+   "personality": "curious",
+   "signature_move": "ant3",
+   "color": "#e7dcff",
+   "parts": {
+    "look": "ghost",
+    "color": "#e7dcff",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000007",
+   "name": "Bloop",
+   "made_with": "draw",
+   "body_type": "limb",
+   "personality": "bouncy",
+   "signature_move": "lambada2",
+   "color": "#ff9f43",
+   "parts": {
+    "look": "fish",
+    "color": "#ff9f43",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000008",
+   "name": "Lovey",
+   "made_with": "draw",
+   "body_type": "limb",
+   "personality": "lively",
+   "signature_move": "lambada",
+   "color": "#ff6b8a",
+   "parts": {
+    "look": "heart",
+    "color": "#ff6b8a",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000009",
+   "name": "Mimi",
+   "made_with": "draw",
+   "body_type": "limb",
+   "personality": "spinny",
+   "signature_move": "whirl2",
+   "color": "#f2c078",
+   "parts": {
+    "look": "cat",
+    "color": "#f2c078",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000010",
+   "name": "Shroomy",
+   "made_with": "draw",
+   "body_type": "limb",
+   "personality": "shy",
+   "signature_move": "ant2",
+   "color": "#ff6b6b",
+   "parts": {
+    "look": "mushroom",
+    "color": "#ff6b6b",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000011",
+   "name": "Drip",
+   "made_with": "draw",
+   "body_type": "morph",
+   "personality": "bouncy",
+   "signature_move": "chicken",
+   "color": "#4f9dde",
+   "parts": {
+    "look": "drop",
+    "color": "#4f9dde",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000012",
+   "name": "Cap'n Cube",
+   "made_with": "shapes",
+   "body_type": "rigged",
+   "personality": "lively",
+   "signature_move": "salsa2",
+   "color": "#4f9dde",
+   "parts": {
+    "shapes": [
+     {
+      "kind": "square",
+      "color": "#4f9dde",
+      "x": 256,
+      "y": 300,
+      "r": 110,
+      "role": "body"
+     },
+     {
+      "kind": "square",
+      "color": "#9ad1c8",
+      "x": 256,
+      "y": 120,
+      "r": 70,
+      "role": "head"
+     },
+     {
+      "kind": "circle",
+      "color": "#ffd24d",
+      "x": 110,
+      "y": 290,
+      "r": 42,
+      "role": "armR"
+     },
+     {
+      "kind": "circle",
+      "color": "#ffd24d",
+      "x": 402,
+      "y": 290,
+      "r": 42,
+      "role": "armL"
+     },
+     {
+      "kind": "square",
+      "color": "#3b2f2f",
+      "x": 200,
+      "y": 455,
+      "r": 40,
+      "role": "legR"
+     },
+     {
+      "kind": "square",
+      "color": "#3b2f2f",
+      "x": 312,
+      "y": 455,
+      "r": 40,
+      "role": "legL"
+     },
+     {
+      "kind": "eye",
+      "color": "",
+      "x": 228,
+      "y": 110,
+      "r": 20,
+      "role": "head"
+     },
+     {
+      "kind": "eye",
+      "color": "",
+      "x": 284,
+      "y": 110,
+      "r": 20,
+      "role": "head"
+     },
+     {
+      "kind": "smile",
+      "color": "",
+      "x": 256,
+      "y": 150,
+      "r": 24,
+      "role": "head"
+     }
+    ],
+    "color": "#4f9dde",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000013",
+   "name": "Bunbun",
+   "made_with": "shapes",
+   "body_type": "rigged",
+   "personality": "bouncy",
+   "signature_move": "bear2",
+   "color": "#ffd9de",
+   "parts": {
+    "shapes": [
+     {
+      "kind": "circle",
+      "color": "#ffd9de",
+      "x": 256,
+      "y": 330,
+      "r": 105,
+      "role": "body"
+     },
+     {
+      "kind": "circle",
+      "color": "#fff6e6",
+      "x": 256,
+      "y": 165,
+      "r": 80,
+      "role": "head"
+     },
+     {
+      "kind": "drop",
+      "color": "#ffd9de",
+      "x": 205,
+      "y": 60,
+      "r": 42,
+      "role": "head"
+     },
+     {
+      "kind": "drop",
+      "color": "#ffd9de",
+      "x": 307,
+      "y": 60,
+      "r": 42,
+      "role": "head"
+     },
+     {
+      "kind": "circle",
+      "color": "#ff8fc7",
+      "x": 130,
+      "y": 320,
+      "r": 36,
+      "role": "armR"
+     },
+     {
+      "kind": "circle",
+      "color": "#ff8fc7",
+      "x": 382,
+      "y": 320,
+      "r": 36,
+      "role": "armL"
+     },
+     {
+      "kind": "circle",
+      "color": "#ff8fc7",
+      "x": 200,
+      "y": 462,
+      "r": 38,
+      "role": "legR"
+     },
+     {
+      "kind": "circle",
+      "color": "#ff8fc7",
+      "x": 312,
+      "y": 462,
+      "r": 38,
+      "role": "legL"
+     },
+     {
+      "kind": "eye",
+      "color": "",
+      "x": 228,
+      "y": 160,
+      "r": 16,
+      "role": "head"
+     },
+     {
+      "kind": "eye",
+      "color": "",
+      "x": 284,
+      "y": 160,
+      "r": 16,
+      "role": "head"
+     },
+     {
+      "kind": "smile",
+      "color": "",
+      "x": 256,
+      "y": 190,
+      "r": 20,
+      "role": "head"
+     }
+    ],
+    "color": "#ffd9de",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000014",
+   "name": "Snowball",
+   "made_with": "shapes",
+   "body_type": "rigged",
+   "personality": "shy",
+   "signature_move": "bear",
+   "color": "#f4fbff",
+   "parts": {
+    "shapes": [
+     {
+      "kind": "circle",
+      "color": "#f4fbff",
+      "x": 256,
+      "y": 350,
+      "r": 120,
+      "role": "body"
+     },
+     {
+      "kind": "circle",
+      "color": "#f4fbff",
+      "x": 256,
+      "y": 160,
+      "r": 85,
+      "role": "head"
+     },
+     {
+      "kind": "triangle",
+      "color": "#ff9f43",
+      "x": 256,
+      "y": 60,
+      "r": 48,
+      "role": "head"
+     },
+     {
+      "kind": "drop",
+      "color": "#5fbf73",
+      "x": 105,
+      "y": 300,
+      "r": 40,
+      "role": "armR"
+     },
+     {
+      "kind": "drop",
+      "color": "#5fbf73",
+      "x": 407,
+      "y": 300,
+      "r": 40,
+      "role": "armL"
+     },
+     {
+      "kind": "eye",
+      "color": "",
+      "x": 226,
+      "y": 150,
+      "r": 16,
+      "role": "head"
+     },
+     {
+      "kind": "eye",
+      "color": "",
+      "x": 286,
+      "y": 150,
+      "r": 16,
+      "role": "head"
+     },
+     {
+      "kind": "smile",
+      "color": "",
+      "x": 256,
+      "y": 185,
+      "r": 22,
+      "role": "head"
+     }
+    ],
+    "color": "#f4fbff",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000015",
+   "name": "Petal",
+   "made_with": "shapes",
+   "body_type": "rigged",
+   "personality": "spinny",
+   "signature_move": "salsa2",
+   "color": "#ff8fc7",
+   "parts": {
+    "shapes": [
+     {
+      "kind": "triangle",
+      "color": "#5fbf73",
+      "x": 256,
+      "y": 360,
+      "r": 105,
+      "role": "body"
+     },
+     {
+      "kind": "star",
+      "color": "#ff8fc7",
+      "x": 256,
+      "y": 160,
+      "r": 100,
+      "role": "head"
+     },
+     {
+      "kind": "circle",
+      "color": "#ffd24d",
+      "x": 256,
+      "y": 160,
+      "r": 52,
+      "role": "head"
+     },
+     {
+      "kind": "heart",
+      "color": "#5fbf73",
+      "x": 170,
+      "y": 355,
+      "r": 40,
+      "role": "armR"
+     },
+     {
+      "kind": "heart",
+      "color": "#5fbf73",
+      "x": 342,
+      "y": 355,
+      "r": 40,
+      "role": "armL"
+     },
+     {
+      "kind": "circle",
+      "color": "#9b6bdf",
+      "x": 205,
+      "y": 470,
+      "r": 34,
+      "role": "legR"
+     },
+     {
+      "kind": "circle",
+      "color": "#9b6bdf",
+      "x": 307,
+      "y": 470,
+      "r": 34,
+      "role": "legL"
+     },
+     {
+      "kind": "eye",
+      "color": "",
+      "x": 238,
+      "y": 152,
+      "r": 13,
+      "role": "head"
+     },
+     {
+      "kind": "eye",
+      "color": "",
+      "x": 274,
+      "y": 152,
+      "r": 13,
+      "role": "head"
+     },
+     {
+      "kind": "smile",
+      "color": "",
+      "x": 256,
+      "y": 172,
+      "r": 16,
+      "role": "head"
+     }
+    ],
+    "color": "#ff8fc7",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000016",
+   "name": "Dumpling",
+   "made_with": "draw",
+   "body_type": "morph",
+   "personality": "lively",
+   "signature_move": "salsa",
+   "color": "#ff9aa8",
+   "parts": {
+    "model": "dango",
+    "color": "#ff9aa8",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000017",
+   "name": "Matcha",
+   "made_with": "draw",
+   "body_type": "morph",
+   "personality": "curious",
+   "signature_move": "lambada2",
+   "color": "#9ccf7a",
+   "parts": {
+    "model": "dango",
+    "color": "#9ccf7a",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000018",
+   "name": "Foamy",
+   "made_with": "photo",
+   "body_type": "limb",
+   "personality": "bouncy",
+   "signature_move": "chicken",
+   "color": "#5aa7ff",
+   "parts": {
+    "model": "carton",
+    "color": "#5aa7ff",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000019",
+   "name": "Moonie",
+   "made_with": "draw",
+   "body_type": "limb",
+   "personality": "shy",
+   "signature_move": "ant2",
+   "color": "#ffe89a",
+   "parts": {
+    "look": "moon",
+    "color": "#ffe89a",
+    "native": true
+   }
+  },
+  {
+   "id": "00000000-0000-4000-8000-000000000020",
+   "name": "Clem",
+   "made_with": "draw",
+   "body_type": "limb",
+   "personality": "curious",
+   "signature_move": "whirl",
+   "color": "#ff9f43",
+   "parts": {
+    "look": "orange",
+    "color": "#ff9f43",
+    "native": true
+   }
+  }
+ ],
+ "learns": [
+  {
+   "learner": "00000000-0000-4000-8000-000000000001",
+   "teacher": "00000000-0000-4000-8000-000000000004"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000005",
+   "teacher": "00000000-0000-4000-8000-000000000004"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000009",
+   "teacher": "00000000-0000-4000-8000-000000000004"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000012",
+   "teacher": "00000000-0000-4000-8000-000000000004"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000016",
+   "teacher": "00000000-0000-4000-8000-000000000004"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000002",
+   "teacher": "00000000-0000-4000-8000-000000000008"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000007",
+   "teacher": "00000000-0000-4000-8000-000000000008"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000015",
+   "teacher": "00000000-0000-4000-8000-000000000008"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000003",
+   "teacher": "00000000-0000-4000-8000-000000000013"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000018",
+   "teacher": "00000000-0000-4000-8000-000000000013"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000006",
+   "teacher": "00000000-0000-4000-8000-000000000010"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000019",
+   "teacher": "00000000-0000-4000-8000-000000000010"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000011",
+   "teacher": "00000000-0000-4000-8000-000000000002"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000020",
+   "teacher": "00000000-0000-4000-8000-000000000002"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000014",
+   "teacher": "00000000-0000-4000-8000-000000000001"
+  },
+  {
+   "learner": "00000000-0000-4000-8000-000000000017",
+   "teacher": "00000000-0000-4000-8000-000000000006"
+  }
+ ]
+}

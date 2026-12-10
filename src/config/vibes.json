@@ -1,0 +1,292 @@
+{
+  "_contract": "Shared list of vibes (one song = one vibe = one look of the room). Gameplay owns id/label/order and the jukebox that switches vibes. The music session edits only each vibe's \"music\" block, the art session only its \"art\" block. Re-read before editing and change only your own block.",
+  "default": "cozy",
+  "vibes": [
+    {
+      "id": "cozy",
+      "label": "暖暖午后",
+      "labelEn": "Cozy Afternoon",
+      "order": 1,
+      "music": {
+        "title": "Sunpatch Shuffle",
+        "titleEn": "Sunpatch Shuffle",
+        "titleZh": "赖在太阳里",
+        "style": "Slow swung lo-fi with a toy piano",
+        "styleZh": "慢摇摆 lo-fi + 玩具钢琴",
+        "bpm": 104,
+        "key": "F",
+        "mode": "major",
+        "swing": 0.2,
+        "bars": 16,
+        "signature": "A teaspoon on a teacup",
+        "signatureZh": "茶匙敲杯沿"
+      },
+      "art": {
+        "lights": {
+          "hemi": 1.25,
+          "hemiSky": "#fff1dc",
+          "hemiGround": "#b48a6a",
+          "sun": 2.4,
+          "sunColor": "#ffe2b8",
+          "lamp": 2.2,
+          "lampColor": "#ffb070",
+          "bulbs": 1.5,
+          "accent": 0
+        },
+        "surface": {
+          "wall": "#ffffff",
+          "floor": "#ffffff",
+          "sunPatch": 0.5,
+          "patchColor": "#ffc56e",
+          "grid": 0,
+          "caustics": 0,
+          "stars": 0
+        },
+        "sky": {
+          "top": "#63b8ee",
+          "horizon": "#ffcf9e",
+          "bottom": "#ffb586",
+          "stars": 0,
+          "clouds": 1
+        },
+        "outside": "meadow",
+        "ring": "#ffc56e",
+        "neon": [
+          "#ff8f6b",
+          "#ffd24d",
+          "#9ad1c8"
+        ],
+        "particles": {
+          "kind": "motes",
+          "count": 90,
+          "color": "#fff1c9",
+          "size": 0.05
+        },
+        "setPieces": [
+          "rainCloud",
+          "sunShafts"
+        ],
+        "float": 0,
+        "sway": 0,
+        "fragmentDim": 1,
+        "chip": ["#f9d58a", "#ee9f52"],
+        "bg": "#f4dcc0"
+      }
+    },
+    {
+      "id": "disco",
+      "label": "迪斯科之夜",
+      "labelEn": "Disco Night",
+      "order": 2,
+      "music": {
+        "title": "Mirrorball Go-Round",
+        "titleEn": "Mirrorball Go-Round",
+        "titleZh": "镜球转呀转",
+        "style": "Four-on-the-floor string disco-funk",
+        "styleZh": "四踩地板弦乐 disco-funk",
+        "bpm": 120,
+        "key": "D",
+        "mode": "dorian",
+        "swing": 0,
+        "bars": 16,
+        "signature": "A falling 'piu' drum",
+        "signatureZh": "下坠的 piu 鼓"
+      },
+      "art": {
+        "lights": {
+          "hemi": 1.05,
+          "hemiSky": "#c9b8ff",
+          "hemiGround": "#3a1f6b",
+          "sun": 1.9,
+          "sunColor": "#d6c8ff",
+          "lamp": 1.2,
+          "lampColor": "#ff9ec7",
+          "bulbs": 2.4,
+          "accent": 7
+        },
+        "surface": {
+          "wall": "#6b4aa8",
+          "floor": "#5a3a92",
+          "sunPatch": 0,
+          "patchColor": "#ff3ea5",
+          "grid": 1,
+          "caustics": 0,
+          "stars": 0
+        },
+        "sky": {
+          "top": "#160c36",
+          "horizon": "#3a1f6b",
+          "bottom": "#a8246f",
+          "stars": 0.7,
+          "clouds": 0
+        },
+        "outside": "city",
+        "ring": "#ff3ea5",
+        "neon": [
+          "#ff3ea5",
+          "#2de2e6",
+          "#fff4fb"
+        ],
+        "particles": {
+          "kind": "sparkle",
+          "count": 80,
+          "color": "#fff4fb",
+          "size": 0.07
+        },
+        "setPieces": [
+          "mirrorBall",
+          "spotlights"
+        ],
+        "float": 0,
+        "sway": 0,
+        "fragmentDim": 0.8,
+        "chip": ["#6a3fc4", "#e83e9a"],
+        "bg": "#3a1f6b"
+      }
+    },
+    {
+      "id": "ocean",
+      "label": "海底派对",
+      "labelEn": "Deep Sea Party",
+      "order": 3,
+      "music": {
+        "title": "Bubble Current",
+        "titleEn": "Bubble Current",
+        "titleZh": "泡泡洋流",
+        "style": "Underwater calypso meets dub",
+        "styleZh": "水下 calypso + dub",
+        "bpm": 96,
+        "key": "Bb",
+        "mode": "lydian",
+        "swing": 0.1,
+        "bars": 8,
+        "signature": "Bubble pops",
+        "signatureZh": "泡泡 pop"
+      },
+      "art": {
+        "lights": {
+          "hemi": 1.1,
+          "hemiSky": "#c8f6ff",
+          "hemiGround": "#1fa8b8",
+          "sun": 1.85,
+          "sunColor": "#a8ecff",
+          "lamp": 1.8,
+          "lampColor": "#ffd9a0",
+          "bulbs": 1.9,
+          "accent": 0
+        },
+        "surface": {
+          "wall": "#6fc3d8",
+          "floor": "#7fc0cf",
+          "sunPatch": 0.25,
+          "patchColor": "#7fe3d8",
+          "grid": 0,
+          "caustics": 1,
+          "stars": 0
+        },
+        "sky": {
+          "top": "#7fe3d8",
+          "horizon": "#1fa8b8",
+          "bottom": "#14507a",
+          "stars": 0,
+          "clouds": 0
+        },
+        "outside": "deepsea",
+        "ring": "#7fe3d8",
+        "neon": [
+          "#7fe3d8",
+          "#ff9ec7",
+          "#e6fff6"
+        ],
+        "particles": {
+          "kind": "bubbles",
+          "count": 110,
+          "color": "#e6fff6",
+          "size": 0.09
+        },
+        "setPieces": [
+          "jellyfish",
+          "fishSchool",
+          "seaweed",
+          "godRays"
+        ],
+        "float": 0,
+        "sway": 1,
+        "fragmentDim": 0.9,
+        "chip": ["#49c6d0", "#1668a8"],
+        "bg": "#1fa8b8"
+      }
+    },
+    {
+      "id": "starlight",
+      "label": "星空失重",
+      "labelEn": "Zero-G Starlight",
+      "order": 4,
+      "music": {
+        "title": "Up We Float",
+        "titleEn": "Up We Float",
+        "titleZh": "慢慢飘起来",
+        "style": "Half-time dream pop, a lullaby in orbit",
+        "styleZh": "half-time 梦幻合成器 / 太空摇篮曲",
+        "bpm": 88,
+        "key": "D",
+        "mode": "major",
+        "swing": 0,
+        "bars": 16,
+        "signature": "A drum that falls upward",
+        "signatureZh": "往上掉的鼓"
+      },
+      "art": {
+        "lights": {
+          "hemi": 1.1,
+          "hemiSky": "#c4b6ff",
+          "hemiGround": "#1f2a6b",
+          "sun": 1.85,
+          "sunColor": "#cfd6ff",
+          "lamp": 1.5,
+          "lampColor": "#ffd9a0",
+          "bulbs": 2.6,
+          "accent": 0
+        },
+        "surface": {
+          "wall": "#5a63b8",
+          "floor": "#6a6fc0",
+          "sunPatch": 0,
+          "patchColor": "#b9a6ff",
+          "grid": 0,
+          "caustics": 0,
+          "stars": 1
+        },
+        "sky": {
+          "top": "#0d1033",
+          "horizon": "#1f2a6b",
+          "bottom": "#3a2a7a",
+          "stars": 1,
+          "clouds": 0
+        },
+        "outside": "orbit",
+        "ring": "#b9a6ff",
+        "neon": [
+          "#b9a6ff",
+          "#8fe9ff",
+          "#fff6d6"
+        ],
+        "particles": {
+          "kind": "stardust",
+          "count": 140,
+          "color": "#fff6d6",
+          "size": 0.06
+        },
+        "setPieces": [
+          "planets",
+          "shootingStars"
+        ],
+        "float": 1,
+        "sway": 0,
+        "fragmentDim": 0.85,
+        "chip": ["#34308a", "#10113a"],
+        "bg": "#1f2a6b"
+      }
+    }
+  ]
+}

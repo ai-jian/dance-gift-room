@@ -1,0 +1,8 @@
+{
+  "test": "photo",
+  "base": "http://127.0.0.1:5190/dance-gift-room/",
+  "samples": [],
+  "photoNote": "Your photo never leaves this browser. It gets puffed up into a squishy sticker you can hug.",
+  "errors": [],
+  "warnings": []
+}

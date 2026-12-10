@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<defs><filter id="rim" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="3.5" result="d"/><feFlood flood-color="#fffaf0"/><feComposite in2="d" operator="in" result="r"/><feMerge><feMergeNode in="r"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#rim)" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="67" cy="27" r="15" fill="#ffd24d"/>
+<path d="M62 54 h9 a10 10 0 0 1 0 20 h-9" fill="none" stroke-width="7"/>
+<path d="M62 54 h9 a10 10 0 0 1 0 20 h-9" fill="none" stroke="#ff8f6b" stroke-width="2.5"/>
+<path d="M18 44 h46 v28 a12 12 0 0 1 -12 12 h-22 a12 12 0 0 1 -12 -12 z" fill="#ff8f6b"/>
+<path d="M18 56 h46 v9 h-46 z" fill="#fff3df" stroke-width="3"/>
+<path d="M41 70 c-4 -5 -10 0 -5 5 l5 5 l5 -5 c5 -5 -1 -10 -5 -5 z" fill="#fffaf0" stroke-width="2.5"/>
+<path d="M31 35 c-5 -6 5 -9 0 -16" fill="none"/>
+<path d="M46 35 c-5 -6 5 -9 0 -16" fill="none"/>
+</g>
+</svg>

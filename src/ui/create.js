@@ -5,14 +5,15 @@
  *   shapes  a collage of coloured shapes
  * The result is one square RGBA canvas, transparent where there is no creature.
  *
- * Implements design/game-brief.md, Features: "三选一创造".
+ * Implements design/game-brief.md, Features: "三选一造物".
  */
+import { assignRoles } from '../game/rules.js';
 
 const SIZE = 512;
 const INKS = ['#2a1f1d', '#ff6b6b', '#ff9f43', '#ffd24d', '#5fbf73', '#4f9dde', '#9b6bdf', '#ff8fc7'];
 const BODY_FILLS = ['#fff6e6', '#ffd9de', '#cfeeff', '#fff0a8', '#d9f5d0', '#e7dcff'];
 const SHAPES = ['circle', 'square', 'triangle', 'heart', 'star', 'drop', 'eye', 'smile'];
-const DEFAULT_NAMES = { draw: '涂涂', photo: '咔嚓', shapes: '拼拼' };
+const ROLE_KEYS = { body: 'body', head: 'head', armL: 'arm', armR: 'arm', legL: 'leg', legR: 'leg' };
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
@@ -49,7 +50,7 @@ function shapePath(g, kind, r) {
   }
 }
 
-function drawShape(g, s) {
+export function drawShape(g, s) {
   g.save();
   g.translate(s.x, s.y);
   if (s.kind === 'eye') {
@@ -88,23 +89,28 @@ function sampleDoodle() {
 
 function sampleShapes() {
   return [
-    { kind: 'square', color: '#4f9dde', x: 256, y: 300, r: 130 },
-    { kind: 'triangle', color: '#ff9f43', x: 256, y: 130, r: 95 },
-    { kind: 'circle', color: '#ffd24d', x: 120, y: 330, r: 46 },
-    { kind: 'circle', color: '#ffd24d', x: 392, y: 330, r: 46 },
-    { kind: 'eye', color: '', x: 205, y: 270, r: 30 },
-    { kind: 'eye', color: '', x: 307, y: 270, r: 30 },
-    { kind: 'smile', color: '', x: 256, y: 340, r: 40 },
+    { kind: 'square', color: '#4f9dde', x: 256, y: 290, r: 105 },
+    { kind: 'triangle', color: '#ff9f43', x: 256, y: 120, r: 82 },
+    { kind: 'circle', color: '#ffd24d', x: 112, y: 280, r: 42 },
+    { kind: 'circle', color: '#ffd24d', x: 400, y: 280, r: 42 },
+    { kind: 'drop', color: '#5fbf73', x: 200, y: 440, r: 40 },
+    { kind: 'drop', color: '#5fbf73', x: 312, y: 440, r: 40 },
+    { kind: 'eye', color: '', x: 215, y: 262, r: 26 },
+    { kind: 'eye', color: '', x: 297, y: 262, r: 26 },
+    { kind: 'smile', color: '', x: 256, y: 322, r: 34 },
   ];
 }
 
 /**
  * Mounts the creation screen.
  * @param {HTMLElement} root
- * @param {(result: {method: 'draw'|'photo'|'shapes', picture: HTMLCanvasElement, mask: 'drawing'|'alpha', fill: string, name: string}) => void} onDone
+ * @param {(result: {method: 'draw'|'photo'|'shapes', picture: HTMLCanvasElement, mask: 'drawing'|'alpha', fill: string, name: string, shapes: object[]|null}) => void} onDone
+ * @param {{t: (key: string, vars?: object) => string, shared?: boolean}} o `t`: player-facing text. `shared`: the room is
+ *   the one everybody sees, so the photo note says the sticker picture is uploaded.
  * @returns {{quick: (method?: string) => void, preview: (method?: string) => void, destroy: () => void}}
  */
-export function mountCreate(root, onDone) {
+export function mountCreate(root, onDone, { t, shared = false }) {
+  const defaultName = (m) => t(`create.defaultName.${m}`);
   const state = {
     method: 'draw', ink: INKS[0], width: 10, fill: BODY_FILLS[0],
     strokes: [], shapes: [], selected: -1, shapeColor: INKS[5], photo: null, face: false,
@@ -112,22 +118,22 @@ export function mountCreate(root, onDone) {
   const wrap = el('div', 'create card');
   wrap.innerHTML = `
     <div class="create-head">
-      <h2>先把它做出来</h2>
-      <p>你最爱的东西，或者心里最喜欢的小动物。怎么做都行，它会活过来。</p>
+      <h2>${t('create.title')}</h2>
+      <p>${t('create.sub')}</p>
     </div>
     <div class="tabs" role="tablist">
-      <button data-m="draw" class="tab on">画一画</button>
-      <button data-m="photo" class="tab">拍张照</button>
-      <button data-m="shapes" class="tab">拼形状</button>
+      <button data-m="draw" class="tab on">${t('create.tab.draw')}</button>
+      <button data-m="photo" class="tab">${t('create.tab.photo')}</button>
+      <button data-m="shapes" class="tab">${t('create.tab.shapes')}</button>
     </div>
     <div class="create-body">
       <div class="board-wrap"><canvas class="board" width="${SIZE}" height="${SIZE}"></canvas><div class="board-hint"></div></div>
       <div class="tools"></div>
     </div>
     <div class="create-foot">
-      <label class="name">名字 <input type="text" maxlength="8" value="${DEFAULT_NAMES.draw}" /></label>
-      <label class="check"><input type="checkbox" class="face" /> 帮它加上眼睛</label>
-      <button class="primary done">做好了</button>
+      <label class="name">${t('create.name')} <input type="text" maxlength="12" value="${defaultName('draw')}" /></label>
+      <label class="check"><input type="checkbox" class="face" /> ${t('create.face')}</label>
+      <button class="primary done">${t('create.done')}</button>
     </div>`;
   root.appendChild(wrap);
   const board = wrap.querySelector('.board');
@@ -179,13 +185,25 @@ export function mountCreate(root, onDone) {
   function redraw() {
     g.clearRect(0, 0, SIZE, SIZE);
     paint(g);
+    if (state.method === 'shapes') {
+      // show which bone each piece will hang on (not part of the picture)
+      g.save();
+      g.font = '700 22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.9)'; g.fillStyle = '#3a2a24';
+      for (const s of assignRoles(state.shapes)) {
+        if (s.kind === 'eye' || s.kind === 'smile') continue;
+        const at = s.role === 'body' ? s.y + s.r * 0.72 : s.y;
+        const label = t(`create.role.${ROLE_KEYS[s.role]}`); g.strokeText(label, s.x, at); g.fillText(label, s.x, at);
+      }
+      g.restore();
+    }
     if (state.method === 'shapes' && state.shapes[state.selected]) {
       const s = state.shapes[state.selected];
       g.save(); g.setLineDash([10, 8]); g.strokeStyle = '#ff8a5c'; g.lineWidth = 4;
       g.beginPath(); g.arc(s.x, s.y, s.r * 1.2 + 6, 0, Math.PI * 2); g.stroke(); g.restore();
     }
     hint.textContent = isEmpty()
-      ? { draw: '在这里画。画歪了更可爱。', photo: '选一张照片：你的杯子、玩偶、宠物……', shapes: '点右边的形状，把它们拖到一起。' }[state.method]
+      ? t(`create.hint.${state.method}`)
       : '';
   }
 
@@ -204,29 +222,29 @@ export function mountCreate(root, onDone) {
   function renderTools() {
     tools.innerHTML = '';
     if (state.method === 'draw') {
-      tools.appendChild(el('div', 'tool-label', '画笔'));
+      tools.appendChild(el('div', 'tool-label', t('create.brush')));
       tools.appendChild(swatches(INKS, state.ink, (c) => { state.ink = c; }));
       const sizes = el('div', 'row');
-      for (const [w, label] of [[6, '细'], [10, '中'], [22, '粗']]) {
+      for (const [w, label] of [[6, t('create.brush.thin')], [10, t('create.brush.mid')], [22, t('create.brush.thick')]]) {
         const b = el('button', `chip${state.width === w ? ' on' : ''}`, label);
         b.addEventListener('click', () => { state.width = w; renderTools(); });
         sizes.appendChild(b);
       }
       tools.appendChild(sizes);
-      tools.appendChild(el('div', 'tool-label', '身体的颜色'));
+      tools.appendChild(el('div', 'tool-label', t('create.bodyColor')));
       tools.appendChild(swatches(BODY_FILLS, state.fill, (c) => { state.fill = c; board.style.background = c; }));
       const row = el('div', 'row');
-      const undo = el('button', 'chip', '撤销');
+      const undo = el('button', 'chip', t('create.undo'));
       undo.addEventListener('click', () => { state.strokes.pop(); redraw(); });
-      const clear = el('button', 'chip', '清空');
+      const clear = el('button', 'chip', t('create.clear'));
       clear.addEventListener('click', () => { state.strokes = []; redraw(); });
-      const sample = el('button', 'chip', '帮我画一个');
+      const sample = el('button', 'chip', t('create.sampleDraw'));
       sample.addEventListener('click', () => { state.strokes = sampleDoodle(); redraw(); });
       row.append(undo, clear, sample);
       tools.appendChild(row);
-      tools.appendChild(el('p', 'tool-note', '线条围起来的地方会变成它的身体。'));
+      tools.appendChild(el('p', 'tool-note', t('create.note.draw')));
     } else if (state.method === 'photo') {
-      const pick = el('label', 'file-pick', '选择照片<input type="file" accept="image/*" />');
+      const pick = el('label', 'file-pick', `${t('create.pickPhoto')}<input type="file" accept="image/*" />`);
       pick.querySelector('input').addEventListener('change', (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -235,9 +253,9 @@ export function mountCreate(root, onDone) {
         img.src = URL.createObjectURL(file);
       });
       tools.appendChild(pick);
-      tools.appendChild(el('p', 'tool-note', '照片只留在你的浏览器里。接通 V2Fun 后，它会被抠出来、变成真正的 3D 模型；现在先把它吹成一块软软的贴纸。'));
+      tools.appendChild(el('p', 'tool-note', t(shared ? 'create.note.photoShared' : 'create.note.photo')));
     } else {
-      tools.appendChild(el('div', 'tool-label', '形状'));
+      tools.appendChild(el('div', 'tool-label', t('create.shapes')));
       const grid = el('div', 'shape-grid');
       for (const kind of SHAPES) {
         const b = el('button', 'shape-btn');
@@ -249,6 +267,7 @@ export function mountCreate(root, onDone) {
           const small = kind === 'eye' || kind === 'smile';
           state.shapes.push({ kind, color: state.shapeColor, x: 256 + (state.shapes.length % 3 - 1) * 24, y: 256 + (state.shapes.length % 2) * 20, r: small ? 30 : 90 });
           state.selected = state.shapes.length - 1;
+          renderTools();
           redraw();
         });
         grid.appendChild(b);
@@ -260,13 +279,31 @@ export function mountCreate(root, onDone) {
         redraw();
       }));
       const row = el('div', 'row');
-      const mk = (label, fn) => { const b = el('button', 'chip', label); b.addEventListener('click', () => { fn(); redraw(); }); row.appendChild(b); };
-      mk('变大', () => { const s = state.shapes[state.selected]; if (s) s.r = Math.min(220, s.r * 1.18); });
-      mk('变小', () => { const s = state.shapes[state.selected]; if (s) s.r = Math.max(12, s.r / 1.18); });
-      mk('拿掉', () => { if (state.selected >= 0) { state.shapes.splice(state.selected, 1); state.selected = state.shapes.length - 1; } });
-      mk('帮我拼一个', () => { state.shapes = sampleShapes(); state.selected = -1; });
+      const mk = (label, fn) => { const b = el('button', 'chip', label); b.addEventListener('click', () => { fn(); renderTools(); redraw(); }); row.appendChild(b); };
+      mk(t('create.bigger'), () => { const s = state.shapes[state.selected]; if (s) s.r = Math.min(220, s.r * 1.18); });
+      mk(t('create.smaller'), () => { const s = state.shapes[state.selected]; if (s) s.r = Math.max(12, s.r / 1.18); });
+      mk(t('create.remove'), () => { if (state.selected >= 0) { state.shapes.splice(state.selected, 1); state.selected = state.shapes.length - 1; } });
+      mk(t('create.sampleShapes'), () => { state.shapes = sampleShapes(); state.selected = -1; });
       tools.appendChild(row);
-      tools.appendChild(el('p', 'tool-note', '拖动画布上的形状来摆位置。'));
+      const sel = state.shapes[state.selected];
+      if (sel && sel.kind !== 'eye' && sel.kind !== 'smile') {
+        tools.appendChild(el('div', 'tool-label', t('create.pieceIs')));
+        const roles = el('div', 'row');
+        const current = assignRoles(state.shapes)[state.selected].role;
+        const body = assignRoles(state.shapes).find((x) => x.role === 'body');
+        const side = sel.x < (body?.x ?? 256) ? 'R' : 'L';
+        for (const [role, label] of [['body', t('create.role.body')], ['head', t('create.role.head')], [`arm${side}`, t('create.role.arm')], [`leg${side}`, t('create.role.leg')]]) {
+          const b = el('button', `chip${current === role ? ' on' : ''}`, label);
+          b.addEventListener('click', () => {
+            if (role === 'body') for (const x of state.shapes) if (x.role === 'body') delete x.role;
+            sel.role = role;
+            renderTools(); redraw();
+          });
+          roles.appendChild(b);
+        }
+        tools.appendChild(roles);
+      }
+      tools.appendChild(el('p', 'tool-note', t('create.note.shapes')));
     }
   }
 
@@ -274,7 +311,7 @@ export function mountCreate(root, onDone) {
     state.method = m;
     for (const t of wrap.querySelectorAll('.tab')) t.classList.toggle('on', t.dataset.m === m);
     board.style.background = m === 'draw' ? state.fill : '#fffaf2';
-    if (!nameTouched) nameInput.value = DEFAULT_NAMES[m];
+    if (!nameTouched) nameInput.value = defaultName(m);
     state.face = m === 'photo';
     faceBox.checked = state.face;
     renderTools();
@@ -299,6 +336,7 @@ export function mountCreate(root, onDone) {
       state.shapes.forEach((s, i) => { if (Math.hypot(p.x - s.x, p.y - s.y) < s.r * 1.1) hit = i; });
       state.selected = hit;
       if (hit >= 0) drag = { shape: state.shapes[hit], dx: p.x - state.shapes[hit].x, dy: p.y - state.shapes[hit].y };
+      renderTools();
     }
     redraw();
   });
@@ -317,7 +355,7 @@ export function mountCreate(root, onDone) {
     if (isEmpty()) {
       if (state.method === 'draw') state.strokes = sampleDoodle();
       else if (state.method === 'shapes') state.shapes = sampleShapes();
-      else { hint.textContent = '先选一张照片，或者换成"画一画"。'; return; }
+      else { hint.textContent = t('create.needPhoto'); return; }
     }
     const picture = document.createElement('canvas');
     picture.width = SIZE; picture.height = SIZE;
@@ -327,7 +365,8 @@ export function mountCreate(root, onDone) {
       picture,
       mask: state.method === 'draw' ? 'drawing' : 'alpha',
       fill: state.method === 'draw' ? state.fill : '#fff6e6',
-      name: nameInput.value.trim() || DEFAULT_NAMES[state.method],
+      name: nameInput.value.trim() || defaultName(state.method),
+      shapes: state.method === 'shapes' ? assignRoles(state.shapes).map(({ kind, color, x, y, r, role }) => ({ kind, color, x: Math.round(x), y: Math.round(y), r: Math.round(r), role })) : null,
     });
   }
   wrap.querySelector('.done').addEventListener('click', finish);

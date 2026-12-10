@@ -1,23 +1,32 @@
 /**
- * Entry point: builds the stage, the room, the V2Fun adapter and the game
- * context, runs the frame loop, and starts the flow.
+ * Entry point: builds the stage, the 3D room, the V2Fun adapter, the shared
+ * room adapter and the game context, runs the frame loop, and starts the flow.
  *
  * Scripted runs (for checks and screenshots): add `?auto=1` to play with
  * default choices; `stop=<stage>` pauses at a stage (title, create, card,
- * hatch, born, morning, visit1..3, diary, learn, party, score, together, end,
- * encore); `speed=<n>` fast-forwards; `method`, `body`, `item`, `learn=0`,
- * `dance`, `direct=<text>` override the defaults.
+ * hatch, born, signature, joined, meet1..3, answer1..3, rhythm1..3,
+ * friend1..3, jukebox, together, share); `speed=<n>` fast-forwards;
+ * `method`, `body`, `sig=<move id>`, `song=<song id>`, `miss=1` (first answer
+ * is one the resident dislikes) and `sloppy=1` (miss the beat) override the
+ * defaults. Scripted runs keep their creatures in memory, not in the room.
  */
 import './ui/style.css';
+import { Vector3 } from 'three';
 import config from './config/game.json';
+import vibesConfig from './config/vibes.json';
+import stringsEn from './config/strings.en.json';
+import stringsZh from './config/strings.zh.json';
+import { createI18n, pickLanguage, LANGS } from './i18n.js';
 import { createStage, Scheduler } from './engine/stage.js';
-import { buildRoom } from './engine/room.js';
-import { buildWorld } from './engine/worlds.js';
+import { createRoomArt } from './art/index.js';
 import { buildConfetti } from './engine/confetti.js';
-import { BeatMusic } from './engine/audio.js';
+import { createMusic, intensityForFriends } from './audio/index.js';
 import { DanceLibrary } from './motion/library.js';
 import { createHud } from './ui/hud.js';
 import { createV2Fun } from './v2fun/index.js';
+import { createRoom } from './room/index.js';
+import { nativeCreatures, nativeLearns } from './room/natives.js';
+import { nativePicture, shrinkPicture } from './creatures/residents.js';
 import { rankDancesByText, shapeKind } from './game/rules.js';
 import { runGame } from './game/flow.js';
 
@@ -26,76 +35,129 @@ const params = new URLSearchParams(location.search);
 const canvas = $('scene');
 const ui = $('ui');
 
-const stage = createStage(canvas, config.render);
-const room = buildRoom(config.render, config.stage.door[0]);
+// Language: English unless the player chose otherwise. The browser's language is deliberately not
+// used to preselect: with no stored choice the game opens in English. `?lang=` overrides for one visit.
+const i18n = createI18n({
+  tables: { en: stringsEn, zh: stringsZh },
+  lang: LANGS.includes(params.get('lang')) ? params.get('lang') : pickLanguage(localStorage),
+  storage: localStorage,
+});
+const { t } = i18n;
+document.documentElement.lang = i18n.lang === 'zh' ? 'zh-CN' : 'en';
+document.title = t('app.pageTitle');
+document.querySelector('meta[name="description"]')?.setAttribute('content', t('app.description'));
+canvas.setAttribute('aria-label', t('app.canvas'));
+
+/**
+ * The vibes the jukebox offers, in order: id, names and tempo come from the shared contract
+ * (config/vibes.json); the sound pattern and room colours here are stand-ins until the music
+ * and art modules are wired in.
+ */
+const vibes = [...vibesConfig.vibes].sort((a, b) => a.order - b.order)
+  .map((v) => ({ ...config.vibeStandIns[v.id], ...v, bpm: v.music.bpm }));
+const firstVibe = vibes.find((v) => v.id === vibesConfig.default) ?? vibes[0];
+
+const stage = createStage(canvas, config.render, { adaptive: !params.has('auto') });
+// The room itself (walls, furniture, vibe looks and transformations, world fragments) is the art module's.
+const room = createRoomArt({ render: config.render, doorX: config.stage.door[0], vibe: firstVibe.id });
 stage.scene.add(room.group);
 stage.scene.background = room.background;
-const worlds = {};
-for (const [id, def] of Object.entries(config.worlds)) {
-  worlds[id] = buildWorld(id, def, config.render);
-  stage.scene.add(worlds[id].group);
-}
+/** Bounces in progress, started when a prop (the sofa) reacts: residents within reach hop. */
+const bounces = [];
+room.on('react', (ev) => { if (ev.kind === 'bounce') bounces.push({ ...ev, t: 0 }); });
+// the transformation wave makes the whole room jump once
+room.on('vibe', (ev) => { if (ev.phase === 'wave') bounces.push({ x: ev.x, z: ev.z, radius: Infinity, strength: config.roomArt.waveHop, t: 0 }); });
 const confetti = buildConfetti();
 stage.scene.add(confetti.mesh);
 
 const sched = new Scheduler();
-const music = new BeatMusic(config.music);
+// The songs, sound effects and creature voices are the audio module's; it reads its own part of vibes.json.
+const music = createMusic();
 const library = new DanceLibrary(config.dances, config.playback);
-const hud = createHud(ui, stage);
+const hud = createHud(ui, stage, i18n);
 
+/** Beats counted in game time: only scripted runs use it, so they can be fast-forwarded and repeated exactly. */
+let scriptBeats = 0;
 const G = {
-  config, stage, sched, hud, music, library, room, worlds, confetti, ui,
-  creatures: [], friends: [], me: null, tick: null, pending: null,
+  config, i18n, vibes, stage, sched, hud, music, library, room, confetti, ui,
+  creatures: [], me: null, pending: null, shared: null,
+  /** Callbacks run every simulated step with the game-time delta. */
+  ticks: new Set(),
+  tmpV: new Vector3(),
   speed: 1,
+  song: firstVibe,
+  /** Beats since the start: the music's own clock (it runs from the first moment, sounding or not). */
+  beats: () => (G.auto.enabled ? scriptBeats : music.beats),
+  /** How many friends the music should sound like (more friends, fuller song). */
+  intensityForFriends,
+  /**
+   * Puts on a song. The music crosses over on the next bar line and lands a bar later; the room
+   * holds its breath through that bar and transforms on the landing beat.
+   */
+  setSong(song) {
+    G.song = song;
+    music.setVibe(song.id);
+    // the room follows the music's own events (below); a scripted run has no music clock, so it changes at once
+    if (G.auto.enabled) room.setVibe(song.id, { immediate: true });
+  },
+  /**
+   * Records the 3D view (and the music, when it is playing) for a few seconds.
+   * @param {{clipSec: number, fps: number}} cfg `config.share`
+   * @param {(secondsLeft: number) => void} [onTick]
+   * @returns {Promise<Blob>}
+   */
+  recordClip(cfg, onTick) {
+    return new Promise((resolve, reject) => {
+      stage.holdResolution(true);
+      const stream = canvas.captureStream(cfg.fps);
+      const videoTracks = stream.getVideoTracks(); // ours to stop; the music's tracks stay alive
+      const release = () => { for (const track of videoTracks) track.stop(); stage.holdResolution(false); };
+      for (const track of music.stream()?.getAudioTracks() ?? []) stream.addTrack(track);
+      const type = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t));
+      if (!type) { release(); reject(new Error('no supported video format')); return; }
+      const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6e6 });
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      recorder.onerror = (e) => { release(); reject(e.error ?? new Error('recording failed')); };
+      // a capture track left running keeps the canvas copying every frame: stop it, or the frame rate never recovers
+      recorder.onstop = () => { release(); resolve(new Blob(chunks, { type: type.split(';')[0] })); };
+      recorder.start(500);
+      let left = cfg.clipSec;
+      onTick?.(left);
+      const timer = setInterval(() => {
+        left--;
+        onTick?.(Math.max(0, left));
+        if (left <= 0) { clearInterval(timer); recorder.stop(); }
+      }, 1000);
+    });
+  },
   auto: {
     enabled: params.has('auto'),
     stop: params.get('stop'),
     method: params.get('method') ?? 'draw',
     body: params.get('body'),
-    item: params.get('item') ?? 'record',
-    learn: params.get('learn') !== '0',
-    dance: params.get('dance'),
-    direct: params.get('direct'),
+    sig: params.get('sig'),
+    song: params.get('song') ?? 'starlight',
+    miss: params.get('miss') === '1',
+    sloppy: params.get('sloppy') === '1',
   },
-  state: {
-    stage: 'boot', name: '', method: '', personality: 'lively', bodyType: 'limb', taps: 0, item: null,
-    known: [], offers: [], seen: new Set(), extra: [], visits: [], photos: [], v2: {}, contestDance: null, result: null,
-  },
+  state: { stage: 'boot', name: '', method: '', personality: 'lively', bodyType: 'limb', taps: 0, signature: null, known: [], friends: [], me: null, v2: {}, finale: false },
 };
 if (G.auto.enabled) G.speed = Number(params.get('speed') ?? 6);
+// the music announces the crossing bar: the room hushes for exactly that long, then the wave starts on the landing beat
+music.on('transition', ({ to, seconds }) => { if (!G.auto.enabled && !G.roomFree) room.setVibe(to, { anticipateSec: seconds }); });
+// whatever happened on the way, the room ends up where the music is
+music.on('vibe', ({ to }) => { if (!G.auto.enabled && !G.roomFree && room.vibe !== to) room.setVibe(to, { immediate: true }); });
 
 /** Local stand-ins the mock V2Fun adapter draws on. */
 const standIns = {
   describe() {
     const { method, stats } = G.pending ?? { method: 'draw', stats: { aspect: 1, fill: 0.6 } };
-    const how = { draw: '一幅手画的画', photo: '一张照片', shapes: '几块形状拼成的' }[method];
-    const shape = { round: '圆滚滚、软乎乎的一团', long: '趴着的、长长的小家伙', spindly: '细细长长，像是有自己的手脚', boxy: '敦敦实实，像个小物件' }[shapeKind(stats)];
-    return { caption: `${how}，${shape}。看起来很想交朋友。`, keywords: [] };
+    return { caption: t('caption.sentence', { how: t(`caption.how.${method}`), shape: t(`caption.shape.${shapeKind(stats)}`) }), keywords: [] };
   },
   tidy: (image) => image,
-  paint(prompt) {
-    // a postcard made from the last diary photo
-    const c = document.createElement('canvas');
-    c.width = 640; c.height = 480;
-    const g = c.getContext('2d');
-    g.fillStyle = '#fff8ee'; g.fillRect(0, 0, 640, 480);
-    return new Promise((resolve) => {
-      const last = G.state.photos[G.state.photos.length - 1];
-      const done = () => {
-        g.fillStyle = '#3a2a24';
-        g.font = '600 22px "Kaiti SC", "STKaiti", "KaiTi", serif';
-        g.fillText(`${G.state.name}的派对 · 一间屋，好多个世界`, 28, 448);
-        resolve(c.toDataURL('image/jpeg', 0.9));
-      };
-      if (!last) { done(); return; }
-      const img = new Image();
-      img.onload = () => { g.drawImage(img, 20, 20, 600, 600 * img.height / img.width); done(); };
-      img.onerror = done;
-      img.src = last.src;
-      void prompt;
-    });
-  },
-  searchDances: (text) => rankDancesByText(text, [...library.meta.values()]).map((d) => d.id),
+  paint: () => stage.snapshot(640),
+  searchDances: (text) => rankDancesByText(text, [...library.meta.values()].map((d) => ({ ...d, name: i18n.has(`dance.${d.id}`) ? `${stringsEn[`dance.${d.id}`]} ${stringsZh[`dance.${d.id}`]}` : d.name ?? '' }))).map((d) => d.id),
   danceUrl: (id) => library.url(id),
   rank(query, texts) {
     const score = (t) => [...new Set(t)].filter((ch) => query.includes(ch)).length / Math.sqrt(t.length);
@@ -107,9 +169,35 @@ const v2fun = createV2Fun({
   standIns,
   sleep: (ms) => new Promise((r) => setTimeout(r, ms / G.speed)),
   onLog: (entry) => hud.logV2(entry, v2fun.state.mode),
+  // the dev server carries the proxy; a built site has one only when VITE_V2FUN_PROXY names it
+  proxy: import.meta.env.VITE_V2FUN_PROXY || (import.meta.env.DEV ? '/api/v2fun' : null),
 });
 G.v2fun = v2fun;
-G.libraryReady = Promise.all([library.loadAll(), v2fun.init().then(() => hud.logV2(null, v2fun.state.mode))]);
+
+// The shared room: Supabase when configured, this browser's storage otherwise.
+const memory = new Map();
+const storage = G.auto.enabled
+  ? { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => { memory.set(k, v); } }
+  : localStorage;
+const sharedRoom = createRoom({
+  env: { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_ANON_KEY },
+  createClient: async (url, key) => (await import('@supabase/supabase-js')).createClient(url, key),
+  storage,
+  natives: nativeCreatures((n) => shrinkPicture(nativePicture(n), config.room)),
+  nativeLearns: nativeLearns(),
+  uuid: () => crypto.randomUUID(),
+  now: () => Date.now(),
+  onStorage: (cb) => {
+    const fn = (e) => { if (e.key) cb(e.key); };
+    window.addEventListener('storage', fn);
+    return () => window.removeEventListener('storage', fn);
+  },
+}).then((r) => { G.shared = r; if (r.note) console.warn('shared room fell back to local mode:', r.note); });
+// a line of text while the dances download, so a slow connection never shows a silent empty room
+const loading = document.getElementById('loading');
+const showLoading = (done, total) => { if (loading) loading.textContent = t('ui.loading', { pct: Math.round((100 * done) / Math.max(1, total)) }); };
+showLoading(0, 1);
+G.ready = Promise.all([library.loadAll(showLoading).then(() => loading?.remove()), v2fun.init().then(() => hud.logV2(null, v2fun.state.mode)), sharedRoom]);
 
 // ---------- frame loop ----------
 let last = performance.now();
@@ -119,18 +207,34 @@ let elapsed = 0;
 function simulate(dt) {
   const gdt = dt * G.speed;
   sched.update(gdt);
-  const beats = music.beats ?? (sched.time * config.music.bpm) / 60;
+  scriptBeats += (gdt * G.song.bpm) / 60;
+  const beats = G.beats();
   const pulse = Math.exp(-(beats - Math.floor(beats)) * 9);
-  for (const c of G.creatures) if (c.group.visible) c.update(gdt, pulse);
-  G.tick?.(gdt);
+  // everyone dances at the song's speed, which glides during the bar that crosses to a new song
+  const tempo = (G.auto.enabled ? G.song.bpm : music.bpm) / config.music.bpm;
+  for (const c of G.creatures) { c.tempo = tempo * (c.tempoScale ?? 1); if (c.group.visible) c.update(gdt, pulse); }
+  room.setCrowd(G.creatures.map((c) => c.group.position)); // the furniture notices who is near
+  for (const tick of [...G.ticks]) tick(gdt);
   elapsed += dt;
+  if (!G.roomFree) room.onBeat(beats); // on the title screen the room shows its vibes off to its own beat
   room.update(elapsed, dt);
-  for (const w of Object.values(worlds)) w.update(elapsed, dt);
+  // the room lifts its residents: weightless drifting in the starlight vibe, and hops when a prop bounces them
+  const A = config.roomArt;
+  for (const b of bounces) b.t += dt;
+  while (bounces.length && bounces[0].t > A.bounceSec) bounces.shift();
+  for (let i = 0; i < G.creatures.length; i++) {
+    const c = G.creatures[i];
+    let y = room.float * (A.floatBase + A.floatSwing * Math.sin(elapsed * A.floatRate + i * 1.7));
+    for (const b of bounces) {
+      if (b.t <= A.bounceSec && Math.hypot(c.group.position.x - b.x, c.group.position.z - b.z) <= b.radius) y += (b.strength ?? 1) * A.bounceHeight * Math.sin((b.t / A.bounceSec) * Math.PI);
+    }
+    c.group.position.y = y;
+  }
   confetti.update(dt);
 }
 
 function frame(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); // the first frame can be stamped before `last`: never hand anyone a negative step
   last = now;
   simulate(dt);
   hud.update();
@@ -140,18 +244,29 @@ function frame(now) {
 
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
-  hud.banner('画面丢失，正在重新加载…', '', 0);
+  hud.banner(t('err.context'), '', 0);
   setTimeout(() => location.reload(), 800);
 });
 
+$('fast').textContent = t('ui.fast');
+$('fast').title = t('ui.fastTitle');
+$('mute').textContent = t('ui.musicOn');
+const langBox = $('lang');
+langBox.setAttribute('aria-label', t('ui.langTitle'));
+for (const b of langBox.querySelectorAll('button')) {
+  b.classList.toggle('on', b.dataset.lang === i18n.lang);
+  b.setAttribute('aria-pressed', String(b.dataset.lang === i18n.lang));
+  // every screen is built from the tables when it opens, so a new language starts the page again
+  b.addEventListener('click', () => { if (b.dataset.lang !== i18n.lang) { i18n.remember(b.dataset.lang); location.reload(); } });
+}
 $('mute').addEventListener('click', () => {
   music.setMuted(!music.muted);
-  $('mute').textContent = music.muted ? '音乐：关' : '音乐：开';
+  $('mute').textContent = t(music.muted ? 'ui.musicOff' : 'ui.musicOn');
   $('mute').setAttribute('aria-pressed', String(music.muted));
 });
 $('fast').addEventListener('click', () => {
   G.speed = G.speed > 1 ? 1 : config.timing.fastForward;
-  $('fast').textContent = G.speed > 1 ? `快进 ×${G.speed}` : '快进';
+  $('fast').textContent = G.speed > 1 ? t('ui.fastOn', { n: G.speed }) : t('ui.fast');
   $('fast').classList.toggle('on', G.speed > 1);
 });
 
@@ -184,5 +299,5 @@ if (params.has('warp') && G.auto.enabled && G.auto.stop) {
 requestAnimationFrame(frame);
 runGame(G).catch((err) => {
   console.error(err);
-  hud.banner('出了点问题', String(err?.message || err), 0);
+  hud.banner(t('err.generic'), String(err?.message || err), 0);
 });

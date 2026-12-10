@@ -1,0 +1,118 @@
+{
+  "phone": {
+    "createFits": {
+      "card": [
+        8,
+        17,
+        382,
+        827
+      ],
+      "done": [
+        263,
+        902,
+        356,
+        948
+      ],
+      "viewport": [
+        390,
+        844
+      ],
+      "doneVisible": false,
+      "scrollable": true
+    },
+    "cardFits": {
+      "hatch": [
+        879,
+        927
+      ],
+      "visible": false
+    },
+    "sigFits": {
+      "confirm": [
+        768,
+        814
+      ],
+      "visible": true,
+      "panelScrolls": false
+    },
+    "fps": {
+      "frames": 239,
+      "fps": 60,
+      "p50": 16.7,
+      "p95": 16.7,
+      "p99": 16.8,
+      "max": 16.8,
+      "over33": 0,
+      "over100": 0
+    },
+    "buffer": [
+      585,
+      1266
+    ],
+    "overflow": {
+      "docW": 390,
+      "docH": 844,
+      "vw": 390,
+      "vh": 844
+    },
+    "errors": []
+  },
+  "laptop1366": {
+    "createFits": {
+      "card": [
+        303,
+        98,
+        1063,
+        670
+      ],
+      "done": [
+        944,
+        604,
+        1037,
+        650
+      ],
+      "viewport": [
+        1366,
+        768
+      ],
+      "doneVisible": true,
+      "scrollable": false
+    },
+    "cardFits": {
+      "hatch": [
+        561,
+        609
+      ],
+      "visible": true
+    },
+    "sigFits": {
+      "confirm": [
+        692,
+        738
+      ],
+      "visible": true,
+      "panelScrolls": false
+    },
+    "fps": {
+      "frames": 239,
+      "fps": 60,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 16.8,
+      "over33": 0,
+      "over100": 0
+    },
+    "buffer": [
+      1366,
+      768
+    ],
+    "overflow": {
+      "docW": 1366,
+      "docH": 768,
+      "vw": 1366,
+      "vh": 768
+    },
+    "errors": []
+  }
+}

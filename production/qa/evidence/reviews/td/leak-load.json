@@ -1,0 +1,131 @@
+{
+  "test": "load",
+  "base": "http://127.0.0.1:5190/dance-gift-room/",
+  "samples": [],
+  "at1500": {
+    "ui": "V2Fun stand-in mode · 0 calls",
+    "hasCanvasPixels": true
+  },
+  "titleMs": 24936,
+  "transfer": {
+    "requests": 25,
+    "kB": 26845,
+    "list": [
+      {
+        "url": "",
+        "kB": 1
+      },
+      {
+        "url": "assets/index-BI67Pej4.css",
+        "kB": 19
+      },
+      {
+        "url": "assets/index-DbJv3y2X.js",
+        "kB": 1017
+      },
+      {
+        "url": "assets/jukebox-BfkFbo4F.glb",
+        "kB": 304
+      },
+      {
+        "url": "assets/sofa-D5eycRY3.glb",
+        "kB": 272
+      },
+      {
+        "url": "assets/plant-15rqqKu1.glb",
+        "kB": 407
+      },
+      {
+        "url": "assets/lamp-Qz_dMrjt.glb",
+        "kB": 235
+      },
+      {
+        "url": "assets/55_12-BZv3pHvD.bvh",
+        "kB": 1547
+      },
+      {
+        "url": "assets/55_12-BZv3pHvD.bvh",
+        "kB": 1547
+      },
+      {
+        "url": "blob:http://127.0.0.1:5190/a4b9539f-0fe4-4348-8306-c2dff5dc1fa3",
+        "kB": 0
+      },
+      {
+        "url": "assets/55_02-yi9rUtj5.bvh",
+        "kB": 1619
+      },
+      {
+        "url": "blob:http://127.0.0.1:5190/be86e65f-21a9-435c-aeee-617b67e7c335",
+        "kB": 0
+      },
+      {
+        "url": "assets/55_02-yi9rUtj5.bvh",
+        "kB": 1619
+      },
+      {
+        "url": "blob:http://127.0.0.1:5190/29ed2522-0c2c-4fdd-8647-c128d2db0651",
+        "kB": 0
+      },
+      {
+        "url": "assets/55_27-BMIC5dbx.bvh",
+        "kB": 3700
+      },
+      {
+        "url": "blob:http://127.0.0.1:5190/baece266-ad7e-4a8f-bcf9-608895c69e70",
+        "kB": 0
+      },
+      {
+        "url": "assets/55_27-BMIC5dbx.bvh",
+        "kB": 3700
+      },
+      {
+        "url": "assets/55_27-BMIC5dbx.bvh",
+        "kB": 3700
+      },
+      {
+        "url": "assets/60_01-7sLHDS3g.bvh",
+        "kB": 1668
+      },
+      {
+        "url": "assets/60_01-7sLHDS3g.bvh",
+        "kB": 1668
+      },
+      {
+        "url": "assets/18_15-BOJTrAE6.bvh",
+        "kB": 1140
+      },
+      {
+        "url": "assets/55_01-DBrnS0io.bvh",
+        "kB": 1340
+      },
+      {
+        "url": "assets/55_01-DBrnS0io.bvh",
+        "kB": 1340
+      },
+      {
+        "url": "http://127.0.0.1:5190/api/v2fun/__status",
+        "kB": 1
+      },
+      {
+        "url": "http://127.0.0.1:5190/favicon.ico",
+        "kB": 1
+      }
+    ]
+  },
+  "external": [
+    "http://127.0.0.1:5190/api/v2fun/__status",
+    "http://127.0.0.1:5190/favicon.ico"
+  ],
+  "errors": [
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found) http://127.0.0.1:5190/api/v2fun/__status"
+    },
+    {
+      "kind": "log.network",
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found) http://127.0.0.1:5190/favicon.ico"
+    }
+  ],
+  "warnings": []
+}

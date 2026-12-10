@@ -1,11 +1,13 @@
 /**
- * Game rules as pure functions: personality, body-type guess, friendship,
- * dance slots, contest scoring and the director's move picking. Nothing here
- * touches the DOM or three.js, so everything is unit-testable; every number
- * comes from `config/game.json`.
+ * Game rules as pure functions: personality, body-type guess, what a move
+ * looks like (tags), whether a resident likes it, the beat check, who learned
+ * whose move, and where residents stand. Nothing here touches the DOM or
+ * three.js, so everything is unit-testable; every number comes from
+ * `config/game.json`.
+ *
+ * Implements design/game-brief.md: Challenge, Core loop, Features
+ * "舞蹈回应" and "舞步传播".
  */
-
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 /**
  * Personality comes from how the creature was made.
@@ -51,80 +53,269 @@ export function shapeKind(shape) {
   return 'boxy';
 }
 
-/**
- * How far a friendship climbs in one visit.
- * @param {{loves: string, likes: string[], personality: string}} friend
- * @param {string} itemId What the creature carried today.
- * @param {string} personality The creature's personality.
- * @param {object} cfg `config.friendship`
- * @returns {{level: number, reaction: 'love'|'like'|'meh', sameMood: boolean}}
- */
-export function visitOutcome(friend, itemId, personality, cfg) {
-  const reaction = friend.loves === itemId ? 'love' : friend.likes.includes(itemId) ? 'like' : 'meh';
-  const sameMood = friend.personality === personality;
-  const points = cfg.base + (reaction === 'love' ? cfg.love : reaction === 'like' ? cfg.like : 0) + (sameMood ? cfg.sameMood : 0);
-  return { level: clamp(points, 1, cfg.maxLevel), reaction, sameMood };
-}
+const FACE_KINDS = ['eye', 'smile'];
 
 /**
- * Learns a dance into a limited set of slots.
- * @param {string[]} known Current dances (length <= slots).
- * @param {string} danceId Dance to learn.
- * @param {string|null} dropId Dance to give up; required when the slots are full.
- * @param {number} slots
- * @returns {string[]} New list; unchanged when the request is not valid.
+ * Decides which bone each piece of a shapes collage belongs to: the biggest
+ * piece is the body; pieces above it are the head, beside it arms, below it
+ * legs. A piece that already has a `role` keeps it. Screen-left is the
+ * creature's right side (it faces the player).
+ * @param {{kind: string, x: number, y: number, r: number, role?: string}[]} shapes Collage pieces (y grows downwards).
+ * @returns {object[]} Copies of the pieces, each with a `role`: body, head, armL, armR, legL or legR.
  */
-export function learnDance(known, danceId, dropId, slots) {
-  if (known.includes(danceId)) return known;
-  if (known.length < slots) return [...known, danceId];
-  if (!dropId || !known.includes(dropId)) return known;
-  return known.map((d) => (d === dropId ? danceId : d));
-}
-
-/**
- * One audience member's score for a performance.
- * @param {{id: string, personality: string, dance: string}} judge
- * @param {{id: string, energy: number, owner: string}} dance The dance performed.
- * @param {object} cfg `config.contest`
- * @returns {{hearts: number, reason: 'owner'|'big'|'small'|'new'|'plain'|'tooBig'|'tooSmall'}}
- */
-export function judgeScore(judge, dance, cfg) {
-  if (dance.id === judge.dance) return { hearts: cfg.ownerBonus, reason: 'owner' };
-  if (judge.personality === 'curious') {
-    const learned = dance.owner !== 'self';
-    return { hearts: learned ? cfg.curiousLearned : cfg.curiousOwn, reason: learned ? 'new' : 'plain' };
+export function assignRoles(shapes) {
+  const solid = shapes.filter((s) => !FACE_KINDS.includes(s.kind));
+  const body = solid.find((s) => s.role === 'body') ?? solid.reduce((a, s) => (!a || s.r > a.r ? s : a), null);
+  if (!body) return shapes.map((s) => ({ ...s, role: s.role ?? 'body' }));
+  const out = shapes.map((s) => {
+    if (s.role) return { ...s };
+    if (s === body) return { ...s, role: 'body' };
+    if (FACE_KINDS.includes(s.kind)) return { ...s, role: null };
+    const dx = s.x - body.x, dy = s.y - body.y;
+    let role = 'body';
+    if (dy < -body.r * 0.45 && Math.abs(dx) < body.r * 0.95) role = 'head';
+    else if (dy > body.r * 0.5) role = dx < 0 ? 'legR' : 'legL';
+    else if (Math.abs(dx) > body.r * 0.55) role = dx < 0 ? 'armR' : 'armL';
+    return { ...s, role };
+  });
+  // eyes and smiles ride on whatever they were stuck on: the head if they touch it
+  const heads = out.filter((s) => s.role === 'head');
+  for (const s of out) {
+    if (s.role) continue;
+    s.role = heads.some((h) => Math.hypot(s.x - h.x, s.y - h.y) < h.r * 1.05) ? 'head' : 'body';
   }
-  const ideal = judge.personality === 'shy' ? cfg.shyIdeal : cfg.livelyIdeal;
-  const hearts = clamp(Math.round(5 - Math.abs(dance.energy - ideal) * cfg.spread), 1, 5);
-  if (hearts >= 4) return { hearts, reason: judge.personality === 'shy' ? 'small' : 'big' };
-  return { hearts, reason: dance.energy > ideal ? 'tooBig' : 'tooSmall' };
+  return out;
 }
 
 /**
- * Scores a whole contest.
- * @param {object[]} judges
- * @param {object} dance
- * @param {object} cfg `config.contest`
- * @returns {{scores: {judge: object, hearts: number, reason: string}[], total: number, max: number, title: string, line: string}}
+ * Turns measured motion into the tags players see. Size is ranked against the
+ * other moves (smallest share "small", largest share "big"); the few moves
+ * with the most turning, hopping and raised hands get those tags.
+ * @param {{id: string, size: number, spin: number, hop: number, arms: number}[]} measures
+ * @param {{smallShare: number, bigShare: number, spinTop: number, hopTop: number, armsTop: number}} cfg `config.traits`
+ * @returns {Record<string, string[]>} Tags per move id: one of small/mid/big, plus any of spin, hop, arms.
  */
-export function scoreContest(judges, dance, cfg) {
-  const scores = judges.map((judge) => ({ judge, ...judgeScore(judge, dance, cfg) }));
-  const total = scores.reduce((a, s) => a + s.hearts, 0);
-  // titles are authored for four judges; scale so a smaller audience still reaches them
-  const scaled = judges.length ? (total * 4) / judges.length : 0;
-  const t = cfg.titles.find((x) => scaled >= x.min) ?? cfg.titles[cfg.titles.length - 1];
-  return { scores, total, max: judges.length * 5, title: t.title, line: t.line };
+export function tagMoves(measures, cfg) {
+  const n = measures.length;
+  const bySize = [...measures].sort((a, b) => a.size - b.size).map((m) => m.id);
+  const smallN = Math.max(1, Math.round(n * cfg.smallShare));
+  const bigN = Math.max(1, Math.round(n * cfg.bigShare));
+  const top = (key, count) => new Set([...measures].sort((a, b) => b[key] - a[key]).slice(0, count).map((m) => m.id));
+  const spin = top('spin', cfg.spinTop), hop = top('hop', cfg.hopTop), arms = top('arms', cfg.armsTop);
+  const tags = {};
+  for (const m of measures) {
+    const rank = bySize.indexOf(m.id);
+    const t = [rank < smallN ? 'small' : rank >= n - bigN ? 'big' : 'mid'];
+    if (spin.has(m.id)) t.push('spin');
+    if (hop.has(m.id)) t.push('hop');
+    if (arms.has(m.id)) t.push('arms');
+    tags[m.id] = t;
+  }
+  return tags;
 }
 
-const MOODS = [
-  { keys: ['开心', '高兴', '激动', '兴奋', '疯', '热情', '快', 'happy', 'excited', 'fast', 'wild'], exaggeration: 1.7 },
-  { keys: ['害羞', '慢', '轻', '温柔', '困', '悄悄', 'shy', 'slow', 'gentle', 'sleepy', 'soft'], exaggeration: 1.0 },
-];
+/**
+ * The tag a personality likes. Personalities the game does not know (a row
+ * written by a newer version) are treated as lively.
+ * @param {string} personality
+ * @param {Record<string, {likes: string}>} personalities `config.personalities`
+ * @returns {string}
+ */
+export function likedTag(personality, personalities) {
+  return (personalities[personality] ?? personalities.lively).likes;
+}
+
+/**
+ * Which of the moves a creature knows would please a resident.
+ * @param {string[]} known Move ids.
+ * @param {Record<string, string[]>} tags Tags per move id.
+ * @param {string} personality The resident's personality.
+ * @param {object} personalities `config.personalities`
+ * @returns {string[]} The known moves it likes.
+ */
+export function movesItLikes(known, tags, personality, personalities) {
+  const want = likedTag(personality, personalities);
+  return known.filter((id) => (tags[id] ?? []).includes(want));
+}
+
+/**
+ * Counts how many of the target beats the player tapped on.
+ * @param {number[]} taps Beat positions of the taps.
+ * @param {number} firstBeat Beat position of the first target.
+ * @param {{beats: number, windowBeats: number}} cfg `config.response`
+ * @returns {number} Hits, 0..cfg.beats.
+ */
+export function countHits(taps, firstBeat, cfg) {
+  let hits = 0;
+  for (let i = 0; i < cfg.beats; i++) {
+    if (taps.some((t) => Math.abs(t - (firstBeat + i)) <= cfg.windowBeats)) hits++;
+  }
+  return hits;
+}
+
+/**
+ * Judges one answer to a resident's dance.
+ * @param {{personality: string, moveTags: string[], hits: number}} answer
+ * @param {object} personalities `config.personalities`
+ * @param {{needHits: number, perfectHits: number}} cfg `config.response`
+ * @returns {{ok: boolean, taste: boolean, rhythm: boolean, perfect: boolean}}
+ */
+export function judgeResponse({ personality, moveTags, hits }, personalities, cfg) {
+  const taste = moveTags.includes(likedTag(personality, personalities));
+  const rhythm = hits >= cfg.needHits;
+  return { ok: taste && rhythm, taste, rhythm, perfect: taste && hits >= cfg.perfectHits };
+}
+
+/** Separates a learned move's motion id from the id of the creature whose dance it is. */
+export const MOVE_SEP = '~';
+
+/**
+ * Writes a learned dance into a learn row's `move` field: the motion it is built on, and whose dance it is.
+ * @param {string} base Motion id.
+ * @param {string} originId Id of the creature that owns the dance.
+ */
+export const encodeMove = (base, originId) => `${base}${MOVE_SEP}${originId}`;
+
+/**
+ * Reads a learn row: which dance was passed on. A dance belongs to the creature that first had it
+ * (its origin), however many others it has passed through since.
+ * @param {{teacher: string, move: string}} learn
+ * @returns {{base: string, origin: string}} Rows written before origins were recorded count the teacher as the origin.
+ */
+export function parseMove(learn) {
+  const [base, origin] = String(learn.move ?? '').split(MOVE_SEP);
+  return { base, origin: origin || learn.teacher };
+}
+
+/**
+ * Who learned each creature's dance, however many hands it passed through.
+ * @param {{learner: string, teacher: string, move: string}[]} learns
+ * @returns {Map<string, {learners: string[]}>} By origin (the dance's owner). The owner never counts as a learner.
+ */
+export function popularity(learns) {
+  const out = new Map();
+  for (const l of learns) {
+    const { origin } = parseMove(l);
+    if (l.learner === origin) continue;
+    const e = out.get(origin) ?? { learners: [] };
+    if (!e.learners.includes(l.learner)) e.learners.push(l.learner);
+    out.set(origin, e);
+  }
+  return out;
+}
+
+/**
+ * The dance learned most since a moment (today's hottest dance).
+ * @param {{learner: string, teacher: string, move: string, created_at: string}[]} learns
+ * @param {number} sinceMs Only learns at or after this time count.
+ * @returns {{origin: string, count: number}|null} Ties go to the most recently learned.
+ */
+export function hottest(learns, sinceMs) {
+  const counts = new Map();
+  for (const l of learns) {
+    const at = Date.parse(l.created_at);
+    if (!(at >= sinceMs)) continue;
+    const { origin } = parseMove(l);
+    if (l.learner === origin) continue;
+    const e = counts.get(origin) ?? { origin, learners: new Set(), last: 0 };
+    e.learners.add(l.learner); e.last = Math.max(e.last, at);
+    counts.set(origin, e);
+  }
+  let best = null;
+  for (const e of counts.values()) if (!best || e.learners.size > best.learners.size || (e.learners.size === best.learners.size && e.last > best.last)) best = e;
+  return best ? { origin: best.origin, count: best.learners.size } : null;
+}
+
+/**
+ * Everything a creature can dance: its own dance, then the ones it learned, oldest first.
+ * @param {{id: string, signature_move: string}} creature
+ * @param {{learner: string, teacher: string, move: string, created_at?: string}[]} learns
+ * @returns {{origin: string, base: string, from: string|null}[]} `origin` owns the dance; `from` taught it (null for its own).
+ */
+export function repertoire(creature, learns) {
+  const out = [{ origin: creature.id, base: creature.signature_move, from: null }];
+  const mine = learns.filter((l) => l.learner === creature.id)
+    .sort((a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0));
+  for (const l of mine) {
+    const { base, origin } = parseMove(l);
+    if (!out.some((m) => m.origin === origin)) out.push({ origin, base, from: l.teacher });
+  }
+  return out;
+}
+
+/**
+ * What a creature teaches a new friend: the dance it learned most recently that the friend does not
+ * have yet, else its own. This is how a dance travels further than one hop.
+ * @param {{id: string, signature_move: string}} teacher
+ * @param {object[]} learns
+ * @param {string[]} alreadyKnown Origins the learner already dances.
+ * @param {string[]} [knownBases] Motions the learner can already do: a dance built on a new motion is preferred,
+ *   so a new friend nearly always brings something that looks new.
+ * @returns {{origin: string, base: string, from: string|null}|null} Null when the friend already has everything.
+ */
+export function danceToTeach(teacher, learns, alreadyKnown = [], knownBases = []) {
+  const all = repertoire(teacher, learns).filter((d) => !alreadyKnown.includes(d.origin));
+  if (!all.length) return null;
+  const fresh = all.filter((d) => !knownBases.includes(d.base));
+  const rep = fresh.length ? fresh : all;
+  const learned = rep.filter((d) => d.from);
+  return learned.length ? learned[learned.length - 1] : rep[0];
+}
+
+/**
+ * How one creature's dance travelled: every hand-over, oldest first.
+ * @param {object[]} learns
+ * @param {string} originId
+ * @returns {{learner: string, teacher: string}[]}
+ */
+export function spreadOf(learns, originId) {
+  return learns
+    .filter((l) => parseMove(l).origin === originId && l.learner !== originId)
+    .sort((a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0))
+    .map((l) => ({ learner: l.learner, teacher: l.teacher }));
+}
+
+/**
+ * Standing spots for residents: staggered rows, leaving a clearing in the middle.
+ * @param {{rows: number[], xMin: number, xMax: number, xStep: number, clearRadius: number}} cfg `config.room`
+ * @param {number[]} clear Centre of the clearing [x, z].
+ * @returns {number[][]} [x, z] spots, nearest the middle first.
+ */
+export function roomSlots(cfg, clear) {
+  const slots = [];
+  cfg.rows.forEach((z, r) => {
+    for (let x = cfg.xMin + (r % 2 ? cfg.xStep / 2 : 0); x <= cfg.xMax + 1e-6; x += cfg.xStep) {
+      if (Math.hypot(x - clear[0], z - clear[1]) < cfg.clearRadius) continue;
+      slots.push([Math.round(x * 100) / 100, z]);
+    }
+  });
+  return slots.sort((a, b) => Math.hypot(a[0] - clear[0], a[1] - clear[1]) - Math.hypot(b[0] - clear[0], b[1] - clear[1]));
+}
+
+/**
+ * Chooses who is shown when the room holds more creatures than fit: the
+ * player's own, creatures connected to it by a learned move, the newest
+ * creatures real people made, then the original residents.
+ * @param {{id: string, created_at: string, parts?: {native?: boolean}}[]} creatures
+ * @param {{myId?: string|null, learns?: {learner: string, teacher: string}[], max: number}} o
+ * @returns {object[]} At most `max` creatures.
+ */
+export function pickShown(creatures, { myId = null, learns = [], max }) {
+  const linked = new Set();
+  for (const l of learns) {
+    if (l.learner === myId) linked.add(l.teacher);
+    if (l.teacher === myId) linked.add(l.learner);
+  }
+  const rank = (c) => (c.id === myId ? 0 : linked.has(c.id) ? 1 : c.parts?.native ? 3 : 2);
+  return [...creatures]
+    .sort((a, b) => rank(a) - rank(b) || Date.parse(b.created_at) - Date.parse(a.created_at))
+    .slice(0, max);
+}
 
 /**
  * Local stand-in for the motion-library search: ranks dances by keyword overlap.
  * @param {string} text The player's description.
- * @param {{id: string, tags: string[], name: string, energy: number}[]} dances Vocabulary to pick from.
+ * @param {{id: string, tags: string[], name: string}[]} dances Vocabulary to pick from.
  * @returns {{id: string, score: number}[]} Best first; every dance is returned.
  */
 export function rankDancesByText(text, dances) {
@@ -135,33 +326,10 @@ export function rankDancesByText(text, dances) {
     .map((d, i) => {
       let score = 0;
       for (const tag of d.tags) if (t.includes(tag.toLowerCase())) score += 2;
-      if (t.includes(d.name.toLowerCase())) score += 3;
+      if (d.name && d.name.toLowerCase().split(/\s+/).some((word) => word.length > 1 && t.includes(word))) score += 3;
       // stable, text-dependent tie-break so different sentences give different dances
       score += ((hash >> (i * 3)) & 7) / 16;
       return { id: d.id, score };
     })
     .sort((a, b) => b.score - a.score);
-}
-
-/**
- * Turns ranked dances into a spliced improvisation.
- * @param {string} text The player's description (sets the mood).
- * @param {string[]} rankedIds Dance ids, best first.
- * @param {{id: string, start: number, length: number}[]} dances Dance data.
- * @param {{segmentSec: number, segments: number}} cfg `config.director`
- * @returns {{segments: {dance: string, start: number, length: number}[], exaggeration: number}}
- */
-export function directorPlan(text, rankedIds, dances, cfg) {
-  const t = text.toLowerCase();
-  const mood = MOODS.find((m) => m.keys.some((k) => t.includes(k)));
-  const ids = rankedIds.filter((id) => dances.some((d) => d.id === id));
-  const segments = [];
-  for (let i = 0; i < cfg.segments && ids.length; i++) {
-    const d = dances.find((x) => x.id === ids[i % ids.length]);
-    // later repeats of the same dance start further in, so the splice is not a loop
-    const offset = Math.floor(i / ids.length) * cfg.segmentSec;
-    const start = d.start + Math.min(offset, Math.max(0, d.length - cfg.segmentSec));
-    segments.push({ dance: d.id, start, length: Math.min(cfg.segmentSec, d.length) });
-  }
-  return { segments, exaggeration: mood ? mood.exaggeration : 1.3 };
 }

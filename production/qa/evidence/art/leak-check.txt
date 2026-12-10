@@ -1,0 +1,3 @@
+Leak check, 2026-12-10 (src/art/demo.html?still=1&vibe=cozy&residents=6&run=a2,X:12,a0.2,D; renderer.info.memory):
+add + remove one resident and its learn badge, 12 rounds: geometries 290 -> 290, textures 28 -> 28
+dispose the whole room: geometries 290 -> 68, textures 28 -> 19 (floor, 2 walls, 4 model skins, glyph atlas, badge)

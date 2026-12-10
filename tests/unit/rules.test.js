@@ -1,152 +1,228 @@
-/**
- * Unit tests for the game rules (src/game/rules.js) and the diary writer.
- * Fixtures come from the shipped config so the tests follow tuning changes.
- */
 import { describe, expect, it } from 'vitest';
 import config from '../../src/config/game.json';
 import {
-  directorPlan, judgeScore, learnDance, personalityFrom, rankDancesByText, scoreContest, shapeKind,
-  suggestBodyType, visitOutcome,
+  assignRoles, countHits, danceToTeach, encodeMove, hottest, parseMove, spreadOf, judgeResponse, likedTag, movesItLikes, personalityFrom, pickShown, popularity,
+  rankDancesByText, repertoire, roomSlots, shapeKind, suggestBodyType, tagMoves,
 } from '../../src/game/rules.js';
-import { writeDiary } from '../../src/game/diary.js';
 
-const friend = (id) => config.friends.find((f) => f.id === id);
-const dance = (id) => config.dances.find((d) => d.id === id);
-const judges = [...config.friends, config.guest];
+const P = config.personalities;
+const R = config.response;
+const TAGS = { tiptoe: ['small'], stomp: ['big', 'hop'], twirl: ['mid', 'spin'], reach: ['mid', 'arms'] };
+const learn = (learner, teacher, move, created_at = '2026-12-10T10:00:00Z') => ({ learner, teacher, move, created_at });
 
-describe('personality', () => {
-  it('test_personality_follows_how_the_creature_was_made', () => {
+describe('personality and body type', () => {
+  it('gives a personality for each way of making a creature', () => {
     expect(personalityFrom('draw')).toBe('lively');
     expect(personalityFrom('shapes')).toBe('shy');
     expect(personalityFrom('photo')).toBe('curious');
   });
-});
 
-describe('body type', () => {
-  it('test_body_type_caption_keywords_win_over_shape', () => {
-    expect(suggestBodyType({ caption: '一只橘色的猫', keywords: [] }, { aspect: 1, fill: 0.78 })).toBe('quad');
-    expect(suggestBodyType({ caption: '', keywords: ['mug'] }, { aspect: 1, fill: 0.78 })).toBe('limb');
+  it('reads a caption keyword before the silhouette', () => {
+    expect(suggestBodyType({ caption: 'a small cat' }, { aspect: 1, fill: 0.78 })).toBe('quad');
   });
-  it('test_body_type_shape_fallback_covers_all_four_types', () => {
-    expect(suggestBodyType({}, { aspect: 1, fill: 0.78 })).toBe('morph');
-    expect(suggestBodyType({}, { aspect: 1.8, fill: 0.7 })).toBe('quad');
-    expect(suggestBodyType({}, { aspect: 0.9, fill: 0.3 })).toBe('rigged');
-    expect(suggestBodyType({}, { aspect: 0.9, fill: 0.95 })).toBe('limb');
-  });
-  it('test_shape_kind_boxy_body_is_not_round', () => {
-    expect(shapeKind({ aspect: 0.85, fill: 0.92 })).toBe('boxy');
+
+  it('falls back to the silhouette when the caption says nothing', () => {
+    expect(suggestBodyType({ caption: '' }, { aspect: 1, fill: 0.78 })).toBe('morph');
+    expect(shapeKind({ aspect: 2, fill: 0.7 })).toBe('long');
   });
 });
 
-describe('friendship', () => {
-  const cfg = config.friendship;
-  it('test_visit_loved_item_reaches_teaching_level', () => {
-    const f = friend('latte');
-    expect(visitOutcome(f, f.loves, 'shy', cfg)).toEqual({ level: cfg.maxLevel, reaction: 'love', sameMood: false });
+describe('assignRoles', () => {
+  const collage = [
+    { kind: 'square', x: 256, y: 300, r: 110 },
+    { kind: 'circle', x: 256, y: 120, r: 70 },
+    { kind: 'circle', x: 110, y: 290, r: 42 },
+    { kind: 'circle', x: 402, y: 290, r: 42 },
+    { kind: 'square', x: 200, y: 455, r: 40 },
+    { kind: 'square', x: 312, y: 455, r: 40 },
+    { kind: 'eye', x: 240, y: 115, r: 18 },
+    { kind: 'smile', x: 256, y: 330, r: 30 },
+  ];
+
+  it('makes the biggest piece the body and names the pieces around it', () => {
+    expect(assignRoles(collage).map((s) => s.role)).toEqual(['body', 'head', 'armR', 'armL', 'legR', 'legL', 'head', 'body']);
   });
-  it('test_visit_neutral_item_stops_at_base_level', () => {
-    const f = friend('bubble');
-    const out = visitOutcome(f, 'yarn', 'lively', cfg);
-    expect(out.reaction).toBe('meh');
-    expect(out.level).toBe(cfg.base);
+
+  it('keeps a role the player set by hand', () => {
+    const roles = assignRoles([{ ...collage[0] }, { ...collage[1], role: 'armL' }]).map((s) => s.role);
+    expect(roles).toEqual(['body', 'armL']);
   });
-  it('test_visit_same_personality_adds_a_level_and_caps_at_max', () => {
-    const f = friend('bubble');
-    expect(visitOutcome(f, f.likes[0], f.personality, cfg).level).toBe(cfg.base + cfg.like + cfg.sameMood);
-    expect(visitOutcome(f, f.loves, f.personality, cfg).level).toBe(cfg.maxLevel);
+
+  it('treats a single piece as the body', () => {
+    expect(assignRoles([{ kind: 'heart', x: 200, y: 200, r: 80 }])[0].role).toBe('body');
   });
-  it('test_every_item_is_loved_by_at_most_one_friend_and_gem_by_none', () => {
-    for (const item of config.items) {
-      expect(config.friends.filter((f) => f.loves === item.id).length).toBeLessThanOrEqual(1);
+
+  it('does not change the pieces passed in', () => {
+    const input = [{ kind: 'circle', x: 256, y: 256, r: 90 }];
+    assignRoles(input);
+    expect(input[0].role).toBeUndefined();
+  });
+});
+
+describe('tagMoves', () => {
+  const measures = [
+    { id: 'a', size: 0.2, spin: 0.1, hop: 0.01, arms: -0.9 },
+    { id: 'b', size: 0.5, spin: 3.0, hop: 0.02, arms: -0.5 },
+    { id: 'c', size: 0.9, spin: 0.3, hop: 0.2, arms: 0.3 },
+  ];
+  const cfg = { smallShare: 0.34, bigShare: 0.34, spinTop: 1, hopTop: 1, armsTop: 1 };
+
+  it('ranks size against the other moves', () => {
+    const tags = tagMoves(measures, cfg);
+    expect(tags.a[0]).toBe('small');
+    expect(tags.b[0]).toBe('mid');
+    expect(tags.c[0]).toBe('big');
+  });
+
+  it('gives spin, hop and arms to the moves that have the most of each', () => {
+    const tags = tagMoves(measures, cfg);
+    expect(tags.b).toContain('spin');
+    expect(tags.c).toEqual(['big', 'hop', 'arms']);
+    expect(tags.a).toEqual(['small']);
+  });
+
+  it('leaves every taste in the game something to like among the bundled moves', () => {
+    const fake = config.dances.map((d, i) => ({ id: d.id, size: i, spin: (i * 7) % 12, hop: (i * 5) % 12, arms: (i * 11) % 12 }));
+    const all = Object.values(tagMoves(fake, config.traits)).flat();
+    for (const p of Object.values(P)) expect(all).toContain(p.likes);
+  });
+});
+
+describe('answering a dance', () => {
+  it('knows what each personality likes, and treats unknown ones as lively', () => {
+    expect(likedTag('shy', P)).toBe('small');
+    expect(likedTag('spinny', P)).toBe('spin');
+    expect(likedTag('someone-from-the-future', P)).toBe('big');
+  });
+
+  it('lists the known moves a resident would like', () => {
+    expect(movesItLikes(['tiptoe', 'stomp', 'twirl'], TAGS, 'bouncy', P)).toEqual(['stomp']);
+    expect(movesItLikes(['tiptoe'], TAGS, 'spinny', P)).toEqual([]);
+  });
+
+  it('counts a tap inside the window of a beat as a hit', () => {
+    const taps = [8 + R.windowBeats * 0.9, 9 - R.windowBeats * 0.9, 10 + R.windowBeats * 1.5];
+    expect(countHits(taps, 8, R)).toBe(2);
+  });
+
+  it('counts each beat once however many times it is tapped', () => {
+    expect(countHits([8, 8.01, 8.02, 8.03], 8, R)).toBe(1);
+  });
+
+  it('makes friends when the move suits and the beat was kept', () => {
+    const v = judgeResponse({ personality: 'shy', moveTags: TAGS.tiptoe, hits: R.needHits }, P, R);
+    expect(v).toEqual({ ok: true, taste: true, rhythm: true, perfect: false });
+  });
+
+  it('calls it perfect only when every beat was hit', () => {
+    expect(judgeResponse({ personality: 'shy', moveTags: TAGS.tiptoe, hits: R.perfectHits }, P, R).perfect).toBe(true);
+  });
+
+  it('refuses a move the resident does not like, however well timed', () => {
+    const v = judgeResponse({ personality: 'shy', moveTags: TAGS.stomp, hits: R.perfectHits }, P, R);
+    expect(v).toEqual({ ok: false, taste: false, rhythm: true, perfect: false });
+  });
+
+  it('refuses the right move off the beat', () => {
+    const v = judgeResponse({ personality: 'lively', moveTags: TAGS.stomp, hits: R.needHits - 1 }, P, R);
+    expect(v.ok).toBe(false);
+    expect(v.taste).toBe(true);
+  });
+});
+
+describe('moves spreading', () => {
+  // a's twirl goes a → b → d; b's stomp goes to a and c
+  const learns = [
+    learn('b', 'a', 'twirl~a', '2026-12-09T23:00:00Z'),
+    learn('c', 'a', 'twirl', '2026-12-10T09:00:00Z'),
+    learn('a', 'b', 'stomp~b', '2026-12-10T10:00:00Z'),
+    learn('c', 'b', 'stomp~b', '2026-12-10T11:00:00Z'),
+    learn('d', 'b', 'twirl~a', '2026-12-10T12:00:00Z'),
+  ];
+  const today = Date.parse('2026-12-10T00:00:00Z');
+
+  it('writes and reads whose dance a learned move is', () => {
+    expect(parseMove({ teacher: 'b', move: encodeMove('twirl', 'a') })).toEqual({ base: 'twirl', origin: 'a' });
+  });
+
+  it('treats a move with no owner written down as the teacher\'s own', () => {
+    expect(parseMove({ teacher: 'a', move: 'twirl' })).toEqual({ base: 'twirl', origin: 'a' });
+  });
+
+  it('counts everyone who learned a dance, through however many hands', () => {
+    expect(popularity(learns).get('a')).toEqual({ learners: ['b', 'c', 'd'] });
+    expect(popularity(learns).get('c')).toBeUndefined();
+  });
+
+  it('finds the dance learned most since a moment, by its owner', () => {
+    expect(hottest(learns.slice(0, 4), today)).toEqual({ origin: 'b', count: 2 });
+  });
+
+  it('breaks a tie towards the most recently learned dance', () => {
+    expect(hottest(learns, today)).toEqual({ origin: 'a', count: 2 });
+  });
+
+  it('has no hottest dance when nothing was learned yet', () => {
+    expect(hottest(learns, Date.parse('2026-12-11T00:00:00Z'))).toBeNull();
+  });
+
+  it('lists a creature\'s own dance first, then what it learned, whose it is and who taught it', () => {
+    expect(repertoire({ id: 'd', signature_move: 'tiptoe' }, learns)).toEqual([
+      { origin: 'd', base: 'tiptoe', from: null }, { origin: 'a', base: 'twirl', from: 'b' },
+    ]);
+  });
+
+  it('teaches the dance it learned most recently, so a dance travels on', () => {
+    expect(danceToTeach({ id: 'b', signature_move: 'stomp' }, learns)).toEqual({ origin: 'a', base: 'twirl', from: 'a' });
+  });
+
+  it('teaches its own dance when the learner already has the one it learned', () => {
+    expect(danceToTeach({ id: 'b', signature_move: 'stomp' }, learns, ['a'])).toEqual({ origin: 'b', base: 'stomp', from: null });
+  });
+
+  it('prefers a dance built on a motion the learner cannot do yet', () => {
+    expect(danceToTeach({ id: 'b', signature_move: 'stomp' }, learns, [], ['twirl'])).toEqual({ origin: 'b', base: 'stomp', from: null });
+  });
+
+  it('has nothing to teach a friend who already knows it all', () => {
+    expect(danceToTeach({ id: 'b', signature_move: 'stomp' }, learns, ['a', 'b'])).toBeNull();
+  });
+
+  it('traces how a dance travelled, oldest hand-over first', () => {
+    expect(spreadOf(learns, 'a')).toEqual([
+      { learner: 'b', teacher: 'a' }, { learner: 'c', teacher: 'a' }, { learner: 'd', teacher: 'b' },
+    ]);
+  });
+});
+
+describe('the room', () => {
+  const clear = config.stage.me;
+
+  it('has a spot for every creature shown', () => {
+    expect(roomSlots(config.room, clear).length).toBeGreaterThanOrEqual(config.room.maxShown);
+  });
+
+  it('keeps the middle clear for the player', () => {
+    for (const [x, z] of roomSlots(config.room, clear)) {
+      expect(Math.hypot(x - clear[0], z - clear[1])).toBeGreaterThanOrEqual(config.room.clearRadius);
     }
-    expect(config.friends.some((f) => f.loves === 'gem')).toBe(false);
+  });
+
+  it('shows the player, then creatures linked to it, then people\'s newest, then residents', () => {
+    const row = (id, at, native = false) => ({ id, created_at: at, parts: native ? { native: true } : {} });
+    const creatures = [row('n1', '2026-12-01', true), row('old', '2026-12-02'), row('new', '2026-12-09'), row('pal', '2026-12-03'), row('me', '2026-12-08')];
+    const shown = pickShown(creatures, { myId: 'me', learns: [{ learner: 'me', teacher: 'pal' }], max: 4 });
+    expect(shown.map((c) => c.id)).toEqual(['me', 'pal', 'new', 'old']);
   });
 });
 
-describe('dance slots', () => {
-  it('test_learn_full_slots_require_dropping_one', () => {
-    const known = [...config.startDances];
-    expect(known.length).toBe(config.slots);
-    expect(learnDance(known, 'salsa', null, config.slots)).toEqual(known);
-    expect(learnDance(known, 'salsa', known[0], config.slots)).toEqual(['salsa', known[1]]);
-  });
-  it('test_learn_free_slot_appends_and_known_dance_is_a_no_op', () => {
-    expect(learnDance(['bear'], 'salsa', null, 2)).toEqual(['bear', 'salsa']);
-    expect(learnDance(['bear', 'salsa'], 'salsa', 'bear', 2)).toEqual(['bear', 'salsa']);
-  });
-  it('test_learn_dropping_an_unknown_dance_changes_nothing', () => {
-    expect(learnDance(['bear', 'lambada'], 'salsa', 'whirl', 2)).toEqual(['bear', 'lambada']);
-  });
-});
-
-describe('contest', () => {
-  const cfg = config.contest;
-  it('test_judge_owner_of_the_dance_gives_the_bonus', () => {
-    expect(judgeScore(friend('latte'), dance('salsa'), cfg)).toEqual({ hearts: cfg.ownerBonus, reason: 'owner' });
-  });
-  it('test_judge_shy_prefers_small_and_lively_prefers_big', () => {
-    const shy = friend('bubble'), lively = config.guest;
-    expect(judgeScore(shy, dance('bear'), cfg).hearts).toBeGreaterThan(judgeScore(shy, dance('salsa'), cfg).hearts);
-    expect(judgeScore(lively, dance('salsa'), cfg).hearts).toBeGreaterThan(judgeScore(lively, dance('bear'), cfg).hearts);
-    expect(judgeScore(shy, dance('salsa'), cfg).reason).toBe('tooBig');
-    expect(judgeScore(lively, dance('bear'), cfg).reason).toBe('tooSmall');
-  });
-  it('test_judge_curious_prefers_a_dance_learned_from_a_friend', () => {
-    const curious = friend('moo');
-    expect(judgeScore(curious, dance('salsa'), cfg)).toEqual({ hearts: cfg.curiousLearned, reason: 'new' });
-    expect(judgeScore(curious, dance('bear'), cfg)).toEqual({ hearts: cfg.curiousOwn, reason: 'plain' });
-  });
-  it('test_contest_scores_stay_in_range_and_total_adds_up', () => {
-    for (const d of config.dances) {
-      const r = scoreContest(judges, d, cfg);
-      expect(r.max).toBe(judges.length * 5);
-      expect(r.total).toBe(r.scores.reduce((a, s) => a + s.hearts, 0));
-      for (const s of r.scores) { expect(s.hearts).toBeGreaterThanOrEqual(1); expect(s.hearts).toBeLessThanOrEqual(5); }
-      expect(cfg.titles.map((t) => t.title)).toContain(r.title);
-    }
-  });
-  it('test_contest_a_learned_big_dance_beats_the_baby_dance', () => {
-    expect(scoreContest(judges, dance('salsa'), cfg).total).toBeGreaterThan(scoreContest(judges, dance('bear'), cfg).total);
-  });
-});
-
-describe('director', () => {
-  it('test_rank_keyword_match_puts_the_matching_dance_first', () => {
-    expect(rankDancesByText('转圈 旋转', config.dances)[0].id).toBe('whirl');
+describe('rankDancesByText', () => {
+  it('puts the dance whose tags match the sentence first', () => {
     expect(rankDancesByText('像小鸡一样', config.dances)[0].id).toBe('chicken');
+    expect(rankDancesByText('开心地转圈', config.dances)[0].id).toMatch(/whirl|lambada/);
   });
-  it('test_plan_uses_only_the_given_vocabulary_and_segment_length', () => {
-    const plan = directorPlan('开心地跳', ['salsa', 'bear'], config.dances, config.director);
-    expect(plan.segments.length).toBe(config.director.segments);
-    for (const s of plan.segments) {
-      expect(['salsa', 'bear']).toContain(s.dance);
-      expect(s.length).toBeLessThanOrEqual(config.director.segmentSec);
-      const d = dance(s.dance);
-      expect(s.start).toBeGreaterThanOrEqual(d.start);
-      expect(s.start + s.length).toBeLessThanOrEqual(d.start + d.length + 1e-9);
-    }
-  });
-  it('test_plan_mood_words_change_exaggeration_and_empty_vocabulary_gives_no_segments', () => {
-    const calm = directorPlan('害羞地', ['bear'], config.dances, config.director);
-    const wild = directorPlan('激动', ['bear'], config.dances, config.director);
-    expect(wild.exaggeration).toBeGreaterThan(calm.exaggeration);
-    expect(directorPlan('随便', [], config.dances, config.director).segments).toEqual([]);
-  });
-});
 
-describe('diary', () => {
-  const visit = (level, reaction) => ({ name: '小拿', from: '沙漠咖啡馆', world: '沙漠咖啡馆', level, reaction, danceName: '拿铁萨尔萨' });
-  it('test_diary_mentions_the_gift_only_when_a_dance_was_taught', () => {
-    const taught = writeDiary({ name: '涂涂', personality: 'lively', taps: 3, itemName: '旧唱片', visits: [visit(4, 'love')] });
-    const greeted = writeDiary({ name: '涂涂', personality: 'lively', taps: 0, itemName: '小花', visits: [visit(1, 'meh')] });
-    expect(taught.paragraphs.join('')).toContain('教给了我');
-    expect(taught.paragraphs[0]).toContain('3 下');
-    expect(greeted.paragraphs.join('')).not.toContain('教给了我');
-    expect(taught.closings.length).toBeGreaterThanOrEqual(2);
-  });
-  it('test_diary_every_personality_has_a_voice', () => {
-    for (const p of Object.keys(config.personalities)) {
-      expect(writeDiary({ name: 'x', personality: p, taps: 0, itemName: '小花', visits: [] }).paragraphs.length).toBeGreaterThan(0);
-    }
+  it('returns every dance', () => {
+    expect(rankDancesByText('随便', config.dances)).toHaveLength(config.dances.length);
   });
 });

@@ -1,0 +1,74 @@
+{
+  "test": "perf",
+  "base": "http://127.0.0.1:5190/dance-gift-room/",
+  "samples": [
+    {
+      "label": "cozy @2160x1350",
+      "frames": 191,
+      "fps": 47.8,
+      "p50": 16.7,
+      "p95": 33.4,
+      "p99": 66.7,
+      "max": 66.7,
+      "over33": 15,
+      "over100": 0,
+      "renderCpuP50": 13.2,
+      "renderCpuP95": 18,
+      "calls": 1740,
+      "triangles": 1095060
+    },
+    {
+      "label": "disco @2160x1350",
+      "frames": 103,
+      "fps": 26.3,
+      "p50": 33.4,
+      "p95": 50.1,
+      "p99": 50.1,
+      "max": 50.1,
+      "over33": 50,
+      "over100": 0,
+      "renderCpuP50": 19.7,
+      "renderCpuP95": 25.6,
+      "calls": 1732,
+      "triangles": 1092008
+    },
+    {
+      "label": "ocean @2160x1350",
+      "frames": 99,
+      "fps": 24.9,
+      "p50": 33.4,
+      "p95": 50.1,
+      "p99": 50.1,
+      "max": 50.1,
+      "over33": 58,
+      "over100": 0,
+      "renderCpuP50": 29.8,
+      "renderCpuP95": 42.4,
+      "calls": 1988,
+      "triangles": 1116524
+    },
+    {
+      "label": "starlight @2160x1350",
+      "frames": 72,
+      "fps": 17.7,
+      "p50": 50,
+      "p95": 116.7,
+      "p99": 183.3,
+      "max": 183.3,
+      "over33": 60,
+      "over100": 4,
+      "renderCpuP50": 39.6,
+      "renderCpuP95": 93.8,
+      "calls": 1725,
+      "triangles": 1098582
+    }
+  ],
+  "failed": "Error: timeout waiting for: window.game.G.music.vibe === \"cozy\" && window.game.G.room.vibe === \"cozy\"\n    at Object.waitFor (file:///private/tmp/claude-503/s/804657742777/scratchpad/td/cdp.mjs:70:44)\n    at async setVibe (file:///private/tmp/claude-503/s/804657742777/scratchpad/td/leak.mjs:77:7)\n    at async file:///private/tmp/claude-503/s/804657742777/scratchpad/td/leak.mjs:81:65",
+  "errors": [],
+  "warnings": [
+    {
+      "type": "warning",
+      "text": "THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed."
+    }
+  ]
+}

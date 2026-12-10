@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Development page: renders audio clips offline and plays the engine live. Not part of the game build.
+     Open http://127.0.0.1:5180/src/audio/dev/render.html while `npm run dev` is running. -->
+<meta charset="utf-8">
+<title>舞礼小屋 · 音频试听台</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 860px; margin: 24px auto; padding: 0 16px; color: #3a2a1c; background: #fbf3e6; }
+  button { font: inherit; margin: 3px; padding: 6px 12px; border-radius: 10px; border: 2px solid #5a3d28; background: #fff; cursor: pointer; }
+  button:hover { background: #ffe9b8; }
+  h2 { margin: 18px 0 6px; font-size: 16px; }
+  #beat { font: 600 20px ui-monospace, monospace; }
+  .dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: #e0cdb4; margin-right: 6px; }
+  .dot.on { background: #ff8f6b; }
+</style>
+<h1>舞礼小屋 · 音频试听台</h1>
+<p>先点「开门」。这里用的是和游戏里完全相同的引擎。</p>
+<div><button id="start">开门（start）</button> <button id="mute">静音</button> <span id="beat">—</span>
+  <span id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></span></div>
+<h2>氛围（在下一小节切换）</h2><div id="vibes"></div>
+<h2>编曲强度 / 朋友合唱</h2><div id="levels"></div>
+<h2>音效</h2><div id="sfx"></div>
+<h2>生物的声音</h2><div id="voices"></div>
+<script type="module">
+  import { createMusic, SFX_NAMES } from '../index.js';
+  import { renderClip, measure, onsetOffsets, toWav } from '../render.js';
+  import voices from '../voices.json';
+  import vibes from '../../config/vibes.json';
+
+  // Used by src/audio/dev/render.mjs through the browser's debugging port.
+  window.renderToBase64 = async (spec) => {
+    const { buffer, log, voices } = await renderClip(spec);
+    const stats = measure(buffer);
+    const kicks = log.filter((e) => e.type === 'hit' && e.kind === 'kick').map((e) => e.time);
+    const onsets = spec.checkKicks ? onsetOffsets(buffer, kicks) : null;
+    const wav = spec.save === false ? new Uint8Array(0) : toWav(buffer);
+    let bin = '';
+    for (let i = 0; i < wav.length; i += 0x8000) bin += String.fromCharCode.apply(null, wav.subarray(i, i + 0x8000));
+    return { stats, onsets, voices, log: log.filter((e) => e.type !== 'hit'), wav: btoa(bin) };
+  };
+  window.audioReady = true;
+
+  const music = createMusic();
+  window.music = music;
+  const $ = (id) => document.getElementById(id);
+  const btn = (parent, label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; $(parent).append(b); return b; };
+  $('start').onclick = async () => { await music.start(); music.sfx.play('knock'); };
+  $('mute').onclick = () => music.setMuted(!music.muted);
+  for (const v of vibes.vibes) btn('vibes', `${v.label} · ${v.music.title} · ${v.music.bpm}`, () => music.setVibe(v.id));
+  for (const n of [0, 1, 2, 3]) btn('levels', `强度 ${n}`, () => music.setIntensity(n));
+  const people = Object.keys(voices.personalities);
+  btn('levels', '加一个朋友进合唱', () => music.addFriend(people[music.choir.length % people.length], `friend-${music.choir.length}`));
+  btn('levels', '清空合唱', () => music.setChoir([]));
+  btn('levels', '回应模式开/关（主旋律让位）', () => music.setFocus(!music.focus));
+  let tap = 0;
+  for (const name of SFX_NAMES.filter((n) => n !== 'transform' && n !== 'land')) {
+    btn('sfx', name, () => {
+      const opts = { voice: { personality: 'curious', seed: 'demo' }, me: { personality: 'lively', seed: 'me' }, them: { personality: 'shy', seed: 'them' } };
+      if (name === 'hit' || name === 'tapOff') opts.index = tap++ % 4;
+      if (name === 'count') { const b = music.nextBeat(0.2); for (let i = 0; i < 4; i++) music.sfx.play('count', { index: i, atBeat: b + i }); return; }
+      music.sfx.play(name, opts);
+    });
+  }
+  for (const n of [1, 3, 12]) btn('sfx', `spread ×${n}`, () => music.sfx.play('spread', { count: n }));
+  for (const p of people) {
+    const row = document.createElement('div');
+    row.id = `v-${p}`;
+    row.append(`${p}：`);
+    $('voices').append(row);
+    for (const mood of Object.keys(voices.moods).filter((m) => m !== 'sing')) btn(`v-${p}`, mood, () => music.voice.say(p, mood, { seed: `${p}-demo` }));
+  }
+  const dots = [...document.querySelectorAll('.dot')];
+  music.onBeat((e) => { dots.forEach((d, i) => d.classList.toggle('on', i === e.beatInBar)); });
+  setInterval(() => { $('beat').textContent = `${music.vibe} · 拍 ${music.beats.toFixed(1)} · ${music.bpm.toFixed(0)} BPM`; }, 100);
+</script>

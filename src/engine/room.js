@@ -61,23 +61,26 @@ function wallTexture(base, stripe) {
  * Builds the room.
  * @param {{outlineWidth: number, outlineColor: string, shadowMapSize: number}} render
  * @param {number} doorX Where the magic door stands on the back wall.
- * @returns {{group: Group, update: (t: number, dt: number) => void, setDoor: (color: string|null) => void, setMood: (mood: 'day'|'night'|'party') => void, background: Color}}
+ * @returns {{group: Group, update: (t: number, dt: number) => void, setDoor: (color: string|null) => void, setTheme: (theme: object) => void, background: Color}}
  */
 export function buildRoom(render, doorX) {
   const group = new Group();
   const o = { outlineWidth: render.outlineWidth * 1.4, outlineColor: render.outlineColor };
 
-  const floor = new Mesh(new PlaneGeometry(16, 16), toon('#ffffff', { map: floorTexture() }));
+  const floorMat = toon('#ffffff', { map: floorTexture() });
+  const floor = new Mesh(new PlaneGeometry(16, 16), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.z = 4.8;
   floor.receiveShadow = true;
   group.add(floor);
 
-  const back = new Mesh(new PlaneGeometry(16, 5.5), toon('#ffffff', { map: wallTexture('#f7e3c7', '#f2d9b8') }));
+  const backMat = toon('#ffffff', { map: wallTexture('#f7e3c7', '#f2d9b8') });
+  const back = new Mesh(new PlaneGeometry(16, 5.5), backMat);
   back.position.set(0, 2.75, -3.2);
   back.receiveShadow = true;
   group.add(back);
-  const side = new Mesh(new PlaneGeometry(16, 5.5), toon('#ffffff', { map: wallTexture('#f3d4c4', '#eec7b4') }));
+  const sideMat = toon('#ffffff', { map: wallTexture('#f3d4c4', '#eec7b4') });
+  const side = new Mesh(new PlaneGeometry(16, 5.5), sideMat);
   side.rotation.y = Math.PI / 2;
   side.position.set(-6, 2.75, 4.8);
   side.receiveShadow = true;
@@ -200,14 +203,12 @@ export function buildRoom(render, doorX) {
   warm.position.set(5.0, 2.0, -2.2);
   group.add(warm);
 
-  const MOODS = {
-    day: { hemi: 1.25, sun: 2.4, warm: 2.2, bg: '#f4dcc0', sunColor: '#ffe2b8', bulbs: 1.3 },
-    night: { hemi: 0.5, sun: 0.55, warm: 4.2, bg: '#3b3157', sunColor: '#9db4ff', bulbs: 1.9 },
-    party: { hemi: 1.0, sun: 1.7, warm: 3.0, bg: '#f7c9b0', sunColor: '#ffd9e8', bulbs: 2.4 },
-  };
-  const mood = { ...MOODS.day, bgColor: new Color(MOODS.day.bg), sunC: new Color(MOODS.day.sunColor) };
-  let target = MOODS.day;
-  const background = new Color(MOODS.day.bg);
+  const DEFAULT = { bg: '#f4dcc0', hemi: 1.25, sun: 2.4, sunColor: '#ffe2b8', warm: 2.2, bulbs: 1.5, wall: '#ffffff', floor: '#ffffff', glass: '#ffe9b8', fast: false };
+  const mood = { hemi: DEFAULT.hemi, sun: DEFAULT.sun, warm: DEFAULT.warm, bulbs: DEFAULT.bulbs };
+  const tmpC = new Color();
+  const glassC = new Color(DEFAULT.glass);
+  let target = DEFAULT;
+  const background = new Color(DEFAULT.bg);
 
   return {
     group,
@@ -217,13 +218,21 @@ export function buildRoom(render, doorX) {
       doorState.target.set(color ?? '#8a6a55');
       doorState.glowTarget = color ? 1 : 0;
     },
-    /** Changes the time-of-day lighting. */
-    setMood(name) { target = MOODS[name] ?? MOODS.day; },
+    /**
+     * Changes the room's atmosphere (a song's theme): light, wall and floor tint, window glow.
+     * @param {{bg: string, hemi: number, sun: number, sunColor: string, warm: number, bulbs: number, wall: string, floor: string, glass: string, fast?: boolean}} theme
+     */
+    setTheme(theme) { target = { ...DEFAULT, ...theme }; },
     update(t, dt = 0.016) {
       const k = 1 - Math.exp(-dt / 0.6);
       for (const key of ['hemi', 'sun', 'warm', 'bulbs']) mood[key] += (target[key] - mood[key]) * k;
-      background.lerp(mood.bgColor.set(target.bg), k);
-      sun.color.lerp(mood.sunC.set(target.sunColor), k);
+      background.lerp(tmpC.set(target.bg), k);
+      sun.color.lerp(tmpC.set(target.sunColor), k);
+      backMat.color.lerp(tmpC.set(target.wall), k);
+      sideMat.color.lerp(tmpC.set(target.wall), k);
+      floorMat.color.lerp(tmpC.set(target.floor), k);
+      glassC.lerp(tmpC.set(target.glass), k);
+      glass.color.copy(glassC).multiplyScalar(1.25);
       hemi.intensity = mood.hemi; sun.intensity = mood.sun; warm.intensity = mood.warm;
       doorState.color.lerp(doorState.target, k * 2);
       doorState.glow += (doorState.glowTarget - doorState.glow) * k * 2;
@@ -231,7 +240,7 @@ export function buildRoom(render, doorX) {
       doorLight.color.copy(doorState.color);
       doorLight.intensity = doorState.glow * 6;
       for (const b of bulbs) {
-        const kk = mood.bulbs + 0.35 * Math.sin(t * (target === MOODS.party ? 6 : 2.1) + b.phase);
+        const kk = mood.bulbs + 0.35 * Math.sin(t * (target.fast ? 6 : 2.1) + b.phase);
         b.m.color.copy(b.base).multiplyScalar(kk);
       }
     },

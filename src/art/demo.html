@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dance Gift Room · art demo</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #2a1f1d; overflow: hidden; font-family: "Nunito", "Arial Rounded MT Bold", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+    #scene { width: 100vw; height: 100vh; display: block; }
+    #bar { position: fixed; left: 12px; bottom: 12px; display: flex; gap: 8px; }
+    #bar button { border: 2px solid #2a1f1d; background: #fff8ee; color: #3a2a24; border-radius: 14px; padding: 8px 14px; font-size: 14px; cursor: pointer; box-shadow: 0 3px 0 #2a1f1d; }
+    #bar button.on { background: #ff8a5c; }
+    #hint { position: fixed; right: 12px; bottom: 12px; color: #fff8ee; font-size: 12px; opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="bar"></div>
+  <div id="hint"></div>
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

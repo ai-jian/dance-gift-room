@@ -1,0 +1,20 @@
+{
+  "_note": "Creature voices by personality (ids match config/game.json personalities). low/high are MIDI notes of the comfortable range; size scales the mouth (bigger number = smaller creature); syllables is the usual count [min, max]; sylSec the usual syllable length; bend is the pitch gesture of a syllable. See design/audio/audio-direction.md, 'Voices'.",
+  "fallback": "lively",
+  "personalities": {
+    "shy":     { "low": 69, "high": 74, "size": 1.3,  "breath": 0.35, "vibrato": 0.2, "gain": 0.6,  "syllables": [1, 2], "sylSec": 0.2,  "bend": "down",   "vowels": ["u", "u", "o"], "cons": ["m", "m", "h"], "joke": "swallow" },
+    "lively":  { "low": 62, "high": 81, "size": 1.15, "breath": 0.05, "vibrato": 0.3, "gain": 1.0,  "syllables": [3, 5], "sylSec": 0.11, "bend": "none",   "vowels": ["a", "e", "a"], "cons": ["b", "b", ""],  "joke": "extra" },
+    "curious": { "low": 64, "high": 71, "size": 1.2,  "breath": 0.12, "vibrato": 0.2, "gain": 0.85, "syllables": [2, 3], "sylSec": 0.16, "bend": "up",     "vowels": ["o", "o", "e"], "cons": ["h", "m", ""],  "joke": "question" },
+    "spinny":  { "low": 67, "high": 79, "size": 1.25, "breath": 0.08, "vibrato": 0,   "gain": 0.85, "syllables": [1, 1], "sylSec": 0.55, "bend": "wobble", "vowels": ["u", "i", "u"], "cons": ["", "h", ""],   "joke": "dizzy" },
+    "bouncy":  { "low": 60, "high": 84, "size": 1.2,  "breath": 0.04, "vibrato": 0,   "gain": 0.9,  "syllables": [4, 6], "sylSec": 0.09, "bend": "bounce", "vowels": ["o", "o", "a"], "cons": ["b", "b", "b"], "joke": "sit" }
+  },
+  "moods": {
+    "hello": { "gain": 0.6,  "quantize": "eighth" },
+    "show":  { "gain": 1.1,  "quantize": "beat" },
+    "happy": { "gain": 0.8,  "quantize": "eighth" },
+    "oops":  { "gain": 0.75, "quantize": "none" },
+    "cheer": { "gain": 1.1,  "quantize": "beat" },
+    "sing":  { "gain": 0.9,  "quantize": "none" },
+    "hatch": { "gain": 0.8,  "quantize": "none" }
+  }
+}

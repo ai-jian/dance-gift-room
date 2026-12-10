@@ -1,17 +1,21 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https: wss: ws: data: blob:; object-src 'none'; base-uri 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>舞礼小屋 · Dance Gift Room</title>
-  <meta name="description" content="如果你最爱的东西能活过来，在一间小房间里交朋友，还把友情跳成一支舞？V2Fun 2026 3D AI Hackathon 作品。" />
+  <title>Dance Gift Room</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2734%27 r=%2726%27 fill=%27%23ff8f6b%27 stroke=%27%232a1f1d%27 stroke-width=%274%27/%3E%3Ccircle cx=%2723%27 cy=%2730%27 r=%274%27 fill=%27%232a1f1d%27/%3E%3Ccircle cx=%2741%27 cy=%2730%27 r=%274%27 fill=%27%232a1f1d%27/%3E%3Cpath d=%27M24 42q8 7 16 0%27 fill=%27none%27 stroke=%27%232a1f1d%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3C/svg%3E" />
+  <meta name="description" content="Make a little someone, drop it into the one room everybody shares, and dance your way to new friends." />
 </head>
 <body>
-  <canvas id="scene" aria-label="小屋"></canvas>
+  <canvas id="scene" aria-label="The room"></canvas>
   <div id="ui"></div>
+  <div id="loading" role="status">· · ·</div>
   <div id="corner">
-    <button id="fast" title="白天太长？快进">快进</button>
-    <button id="mute" aria-pressed="false">音乐：开</button>
+    <button id="fast"></button>
+    <button id="mute" aria-pressed="false"></button>
+    <div id="lang" role="group"><button data-lang="en" lang="en">EN</button><button data-lang="zh" lang="zh">中文</button></div>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>

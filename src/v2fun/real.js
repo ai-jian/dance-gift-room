@@ -9,13 +9,18 @@
  * Inputs accept data: URLs, http(s) URLs, or relative paths from earlier results.
  */
 
-const PROXY = '/api/v2fun';
+/** The dev server's proxy. A deployed site names its own with VITE_V2FUN_PROXY (see main.js). */
+export const DEFAULT_PROXY = '/api/v2fun';
 
-/** Browser URL for a result asset (relative task output path or absolute URL). */
-export function assetUrl(uri) {
+/**
+ * Browser URL for a result asset (relative task output path or absolute URL).
+ * @param {string} uri
+ * @param {string} [proxy] Base address of the proxy.
+ */
+export function assetUrl(uri, proxy = DEFAULT_PROXY) {
   // UNVERIFIED: the docs do not say which host serves relative result paths;
   // the proxy tries V2FUN_ASSET_BASE (default: the API base).
-  return `${PROXY}/__asset?uri=${encodeURIComponent(uri)}`;
+  return `${proxy}/__asset?uri=${encodeURIComponent(uri)}`;
 }
 
 /**
@@ -23,8 +28,11 @@ export function assetUrl(uri) {
  * @param {{pollMs: number, timeoutMs: number}} deps.config
  * @param {typeof fetch} deps.fetch
  * @param {(ms: number) => Promise<void>} deps.sleep
+ * @param {string} [deps.proxy] Base address of the proxy that adds the API key.
  */
-export function createReal({ config, fetch, sleep }) {
+export function createReal({ config, fetch, sleep, proxy = DEFAULT_PROXY }) {
+  const PROXY = proxy.replace(/\/$/, '');
+  const asset = (uri) => assetUrl(uri, PROXY);
   async function task(path, body) {
     const res = await fetch(`${PROXY}${path}`, {
       method: 'POST',
@@ -55,14 +63,14 @@ export function createReal({ config, fetch, sleep }) {
         input_images: images, prompt, size: opts.size ?? '1024x1024', background: opts.background ?? 'transparent',
         ...(opts.model ? { model: opts.model } : {}),
       });
-      return { images: t.result.map(assetUrl), raw: t.result };
+      return { images: t.result.map(asset), raw: t.result };
     },
     async generateImage(prompt, opts = {}) {
       const t = await task('/images/generations', {
         prompt, size: opts.size ?? '1024x1024', background: opts.background ?? 'opaque',
         ...(opts.model ? { model: opts.model } : {}),
       });
-      return { images: t.result.map(assetUrl), raw: t.result };
+      return { images: t.result.map(asset), raw: t.result };
     },
     async imageTo3D(image, opts = {}) {
       const t = await task('/3d_models/meshes', { input_image: image, model: opts.model ?? 'flash', with_texture: true });
@@ -73,21 +81,21 @@ export function createReal({ config, fetch, sleep }) {
         const c = await task('/3d_models/conversions', { input_model: model, output_format: 'glb' });
         model = c.result[0];
       }
-      return { modelUrl: assetUrl(model), riggedUrl: rigged ? assetUrl(rigged) : null, raw: { model, rigged } };
+      return { modelUrl: asset(model), riggedUrl: rigged ? asset(rigged) : null, raw: { model, rigged } };
     },
     async animateModel(riggedModel, motion) {
       const t = await task('/motions/animations', { input_model: riggedModel, input_motion: motion });
-      return { modelUrl: assetUrl(t.result[0]), raw: t.result };
+      return { modelUrl: asset(t.result[0]), raw: t.result };
     },
     async detectMotion(video, opts = {}) {
       const t = await task('/videos/motion_detections', {
         input_video: video, start_time_seconds: opts.start ?? 0, duration_seconds: opts.duration ?? 8,
       });
-      return { motions: t.result.map((uri) => ({ id: uri, url: assetUrl(uri) })), raw: t.result };
+      return { motions: t.result.map((uri) => ({ id: uri, url: asset(uri) })), raw: t.result };
     },
     async searchMotions(text) {
       const t = await task('/motions/retrievals', { text_prompt: text });
-      return { motions: t.result.map((uri) => ({ id: uri, url: assetUrl(uri) })), raw: t.result };
+      return { motions: t.result.map((uri) => ({ id: uri, url: asset(uri) })), raw: t.result };
     },
     async rankTexts(query, candidates, topN = 1) {
       const t = await task('/texts/rankings', { query, candidates, top_n: Math.min(topN, candidates.length) });

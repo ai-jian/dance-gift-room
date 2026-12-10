@@ -30,14 +30,17 @@ export class DanceLibrary {
 
   /**
    * Loads every bundled dance.
-   * @param {(done: number, total: number) => void} [onProgress]
+   * @param {(done: number, total: number) => void} [onProgress] Counted in files.
    */
   async loadAll(onProgress) {
-    const ids = [...this.meta.keys()];
+    // several dances are cut from the same recording: each file is fetched and parsed once
+    const byUrl = new Map();
+    for (const id of this.meta.keys()) { const url = this.url(id); byUrl.set(url, [...(byUrl.get(url) ?? []), id]); }
     let done = 0;
-    await Promise.all(ids.map(async (id) => {
-      this.data.set(id, await loadDance(this.url(id)));
-      onProgress?.(++done, ids.length);
+    await Promise.all([...byUrl].map(async ([url, ids]) => {
+      const data = await loadDance(url);
+      for (const id of ids) this.data.set(id, data);
+      onProgress?.(++done, byUrl.size);
     }));
   }
 

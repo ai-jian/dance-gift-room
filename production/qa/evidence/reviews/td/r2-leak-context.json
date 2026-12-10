@@ -1,0 +1,37 @@
+{
+  "test": "context",
+  "base": "http://127.0.0.1:5190/dance-gift-room/",
+  "samples": [
+    {
+      "label": "before loss",
+      "geometries": 778,
+      "textures": 35,
+      "programs": 30,
+      "calls": 1,
+      "triangles": 1,
+      "heapMB": 70.4,
+      "dom": 72,
+      "sceneObjects": 1759,
+      "lost": false,
+      "gpu": "ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon Pro 555X, Unspecified Version)",
+      "buffer": [
+        1224,
+        765
+      ],
+      "listeners": 19,
+      "nodes": 188
+    }
+  ],
+  "banner": "Lost the picture — reloading…",
+  "afterReload": {
+    "reloaded": true,
+    "title": "ONE ROOM, INFINITE WORLDS\n\nDance Gift Room\n\nWelcome back, Doodle!\nNobody's learned your move yet — go make some friends.\n\nBack to the room\n\nMake a new one",
+    "lost": false
+  },
+  "midCreate": {
+    "reloaded": true,
+    "title": "ONE ROOM, INFINITE WORLDS\n\nDance Gift Room\n\nOne room, shared by everyone.\nEvery dance here belongs to somebody.\nCome add yours.\n\nJump in\n\nAbout 3 minutes · sound on · make a little someone, teach it a move, dance your way to friends"
+  },
+  "errors": [],
+  "warnings": []
+}

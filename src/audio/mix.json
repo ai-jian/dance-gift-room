@@ -1,0 +1,23 @@
+{
+  "_note": "Mix levels and timing for the audio engine (src/audio). Volumes are linear gain, 1 = unchanged. Tuned against the offline renders in production/qa/evidence/audio/.",
+  "sampleRate": 44100,
+  "scheduler": {
+    "tickMs": 25,
+    "lookaheadSec": 1.0,
+    "silentLookaheadSec": 0.1,
+    "hiddenLookaheadSec": 1.6,
+    "catchUpSec": 0.6
+  },
+  "latency": { "maxOutputSec": 0.3, "limiterSec": 0.004 },
+  "buses": { "master": 0.9, "music": 0.6, "sfx": 1.4, "voice": 1.3, "ambience": 0.5 },
+  "limiter": { "threshold": -9, "knee": 6, "ratio": 12, "attack": 0.003, "release": 0.14, "makeup": 0.62 },
+  "softClip": { "knee": 0.7, "ceiling": 0.95 },
+  "start": { "doorSec": 1.6, "doorFromHz": 280 },
+  "duck": { "attackSec": 0.03 },
+  "air": { "hz": 4500, "db": 5 },
+  "away": { "fadeOutSec": 0.4, "fadeInSec": 0.15, "maxWaitSec": 0.75 },
+  "recover": { "stallSec": 0.5, "retrySec": 1, "rebuildSec": 4 },
+  "transition": { "bars": 1, "riser": 0.6, "impact": 0.8, "closeToHz": 700 },
+  "intensity": { "default": 2, "max": 3 },
+  "voice": { "polyphony": 6, "choirMax": 6 }
+}
