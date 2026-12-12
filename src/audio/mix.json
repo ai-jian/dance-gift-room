@@ -1,4 +1,5 @@
 {
+  "latencyHint": "playback",
   "_note": "Mix levels and timing for the audio engine (src/audio). Volumes are linear gain, 1 = unchanged. Tuned against the offline renders in production/qa/evidence/audio/.",
   "sampleRate": 44100,
   "scheduler": {

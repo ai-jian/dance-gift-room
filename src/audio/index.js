@@ -212,7 +212,7 @@ export class MusicEngine {
     if (!this.ctx) {
       const AC = globalThis.AudioContext ?? globalThis.webkitAudioContext;
       if (!AC) return;
-      this.attach(new AC({ latencyHint: 'interactive' }));
+      this.attach(new AC({ latencyHint: this.mix.latencyHint ?? 'playback' }));
       this.ctx.addEventListener?.('statechange', () => this.update());
     }
     if (this.ctx.state !== 'running') await this.ctx.resume();
@@ -275,7 +275,7 @@ export class MusicEngine {
     if (!AC) return;
     console.warn('[audio] the audio output stopped responding; starting a new one');
     try { this.ctx.close?.(); } catch { /* already closed */ }
-    this.attach(new AC({ latencyHint: 'interactive' }));
+    this.attach(new AC({ latencyHint: this.mix.latencyHint ?? 'playback' }));
     this.ctx.addEventListener?.('statechange', () => this.update());
     this.lockClock(clockNow);
     this.guard.recoveries++;

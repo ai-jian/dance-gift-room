@@ -92,7 +92,7 @@ function noise(ctx, dest, t, dur, offset = 0) {
 function fm(ctx, dest, t, end, freq, ratio, index, indexEnd, indexDecay) {
   const car = osc(ctx, 'sine', freq, t, end, dest);
   const mod = ctx.createOscillator();
-  mod.frequency.setValueAtTime(freq * ratio, t);
+  mod.frequency.setValueAtTime(Math.min(freq * ratio, ctx.sampleRate * 0.45), t); // above Nyquist it only aliases
   const depth = ctx.createGain();
   depth.gain.setValueAtTime(index * freq, t);
   depth.gain.exponentialRampToValueAtTime(Math.max(SILENT, indexEnd * freq), t + indexDecay);
