@@ -21,9 +21,9 @@ import { esc } from '../ui/hud.js';
 import { Creature } from '../creatures/creature.js';
 import { buildPuffy } from '../creatures/puffy.js';
 import { loadGlbObject } from '../creatures/glbObject.js';
-import { buildResident, shrinkPicture } from '../creatures/residents.js';
+import { buildResident, nativePicture, shrinkPicture } from '../creatures/residents.js';
 import { isNative } from '../room/natives.js';
-import { buildEgg, identityColor, titleShot, ENTER_SHOT, vibeSwatch, FRAGMENT_SLOTS } from '../art/index.js';
+import { buildEgg, identityColor, titleShot, ENTER_SHOT, vibeSwatch, FRAGMENT_SLOTS, worldTypeFor } from '../art/index.js';
 import {
   countHits, danceToTeach, encodeMove, hottest, judgeResponse, likedTag, movesItLikes, parseMove, personalityFrom,
   pickShown, popularity, repertoire, roomSlots, spreadOf, suggestBodyType, tagMoves,
@@ -98,6 +98,22 @@ export async function runGame(G) {
   /** A resident's marker colour: its own, unless that reads as white (you) or gold (rewards). */
   const colorOf = (row) => identityColor(row) ?? row.parts?.color ?? RING_COLORS[hashOf(row.id) % RING_COLORS.length];
   const rowOf = (id) => creatures.find((c) => c.id === id);
+  /** The vibe a creature's heart turns the laundromat into. */
+  const heartOf = (row) => G.vibes.find((v) => v.id === config.heartWorld?.[worldTypeFor(row)]) ?? null;
+  /** What the creature hung up when it moved in, in words. */
+  const garmentOf = (row) => { const key = `garment.${worldTypeFor(row)}`; return G.i18n.has(key) ? t(key) : null; };
+  const pictures = new Map();
+  /** A small picture of a creature for its photo, or null when it has none to show. */
+  function pictureOf(row) {
+    if (pictures.has(row.id)) return pictures.get(row.id);
+    let url = null;
+    try {
+      if (typeof row.image === 'string' && row.image.startsWith('data:')) url = row.image;
+      else if (row.parts?.native && row.parts?.look) url = shrinkPicture(nativePicture(row), { imageSize: 128, imageQuality: 0.8 });
+    } catch { url = null; }
+    pictures.set(row.id, url);
+    return url;
+  }
   const myLearners = () => (S.me ? popularity(learns).get(S.me.id)?.learners ?? [] : []);
 
   // ---------- whose dance is it ----------
@@ -339,12 +355,33 @@ export async function runGame(G) {
     for (const id of S.friends) befriendLook(residents.get(id));
     for (const c of residents.values()) setCrowdDance(c);
     showRoomInfo();
+    showWhoseWorld();
   }
 
   function befriendLook(c) {
     if (!c) return;
     c.setRing(FRIEND_RING, config.room.ringRadius, true);
     hud.nameTag(c, `♥ ${nameOf(c.row)}`, 'friend');
+  }
+
+  // ---------- whose world: every creature carries one in its heart (design/game-brief.md) ----------
+
+  /** Photos of the player and its friends over the boombox, and the boombox button's label. */
+  function showWhoseWorld() {
+    if (!S.me) return;
+    const people = [S.me.row, ...S.friends.map(rowOf).filter(Boolean)];
+    G.room.setPortraits?.(people.map((row) => ({ id: row.id, name: nameOf(row), color: colorOf(row), picture: pictureOf(row) })), S.worldOf ?? null);
+  }
+  /** Turns the room into the world in a creature's heart, the wave spreading from where it stands. */
+  function enterWorldOf(row, at, toastKey) {
+    const heart = heartOf(row);
+    S.worldOf = row.id;
+    if (heart && heart.id !== G.song.id) {
+      if (at) G.room.waveFrom(at.x, at.z);
+      G.setSong(heart);
+    }
+    if (heart && toastKey) hud.toast(t(toastKey, { name: esc(nameOf(row)), vibe: esc(G.i18n.pick(heart, 'label')) }), 4);
+    showWhoseWorld();
   }
 
   /** Adds a motion the V2Fun adapter returned to the library if it is not a bundled one. */
@@ -510,7 +547,7 @@ export async function runGame(G) {
     // (a comet flies from the creature to the wall, and the camera goes to watch it land)
     const at = me.group.position;
     const piece = G.room.addResident(row, { fanfare: true, delaySec: 0.9, from: [at.x, 1.0, at.z] });
-    if (piece && G.i18n.has(`world.${piece.world}`)) hud.toast(t('fragment.mine', { name: esc(S.name), world: esc(t(`world.${piece.world}`)) }), 4);
+    if (piece && garmentOf(row)) hud.toast(t('fragment.mine', { name: esc(S.name), world: esc(garmentOf(row)) }), 4);
     const shot = piece && !G.auto.enabled ? G.room.fragmentShot(row.id, stage.camera.aspect) : null;
     if (shot) {
       stage.shotTo(shot, shot.sec);
@@ -518,12 +555,7 @@ export async function runGame(G) {
       stage.setShot('wide', shot.backSec);
     }
     // then it turns the whole room into the world in its heart, spreading out from where it stands
-    const heart = G.vibes.find((v) => v.id === config.heartWorld?.[piece?.world]);
-    if (heart && heart.id !== G.song.id) {
-      G.room.waveFrom(at.x, at.z);
-      G.setSong(heart);
-      hud.toast(t('heart.room', { name: esc(S.name), vibe: esc(G.i18n.pick(heart, 'label')) }), 4);
-    }
+    enterWorldOf(row, at, 'heart.room');
     await sched.wait(2.6);
     await mark('joined');
   }
@@ -624,6 +656,8 @@ export async function runGame(G) {
     const E = config.encounter;
     const showGoal = () => hud.setGoal(S.friends.length < goal ? t('goal.progress', { goal, n: S.friends.length }) : t('goal.done', { n: S.friends.length, m: S.known.length }));
     const idleDance = () => dance(me, S.known.slice(-3).map(myDance), { exaggeration: 1.35 });
+    /** The boombox button: whose world the room is in, or the question. */
+    const jukeboxLabel = () => { const who = S.worldOf ? (S.worldOf === S.me.row.id ? S.me.row : rowOf(S.worldOf)) : null; return who ? t('jukebox.nowWorld', { name: nameOf(who) }) : t(S.finale ? 'jukebox.change' : 'jukebox.pick'); };
     showGoal();
     stage.setShot('wide');
     dance(me, [myDance(S.signature), ...S.known.filter((id) => id !== S.signature).slice(0, 2).map(myDance)], { exaggeration: 1.35 });
@@ -651,7 +685,7 @@ export async function runGame(G) {
       const hit = G.room.pick(e.clientX, e.clientY, stage.camera, stage.canvas);
       if (hit?.kind === 'jukebox' && unlocked) openJukebox();
       else if (hit?.kind === 'jukebox') hud.toast(esc(t('jukebox.locked', { goal: jukeboxAt, n: jukeboxAt })), 3);
-      else if (hit?.kind === 'fragment' && hit.owner) { const owner = rowOf(hit.owner.id); const world = G.i18n.has(`world.${hit.world}`) ? t(`world.${hit.world}`) : null; if (owner) hud.toast(world ? t('fragment.ownerWorld', { name: esc(nameOf(owner)), world: esc(world) }) : t('fragment.owner', { name: esc(nameOf(owner)) }), 3); }
+      else if (hit?.kind === 'fragment' && hit.owner) { const owner = rowOf(hit.owner.id); const world = garmentOf(owner ?? { id: hit.owner.id, world: hit.world }); if (owner) hud.toast(world ? t('fragment.ownerWorld', { name: esc(nameOf(owner)), world: esc(world) }) : t('fragment.owner', { name: esc(nameOf(owner)) }), 3); }
     });
 
     function afterVisit() {
@@ -663,7 +697,7 @@ export async function runGame(G) {
         S.readyTold = true;
         hud.banner(t('jukebox.ready'), t('jukebox.readySub'), 3.5);
       }
-      if (unlocked) hud.jukebox(t(S.finale ? 'jukebox.change' : 'jukebox.pick'), openJukebox, !S.finale);
+      if (unlocked) hud.jukebox(jukeboxLabel(), openJukebox, !S.finale);
     }
 
     async function visit(c) {
@@ -929,6 +963,9 @@ export async function runGame(G) {
         }
       }
       showRoomInfo();
+      // and the room becomes the world in the new friend's heart
+      enterWorldOf(row, c.group.position, 'heart.friend');
+      if (unlocked) hud.jukebox(jukeboxLabel(), openJukebox, !S.finale && S.friends.length >= goal);
       await mark(`friend${S.friends.length}`);
     }
 
@@ -999,30 +1036,40 @@ export async function runGame(G) {
       hud.jukebox(null);
       music.sfx.play('jukebox');
       const songTitle = (v) => (G.i18n.lang === 'zh' ? v.music.titleZh : v.music.titleEn) ?? v.music.title ?? '';
-      const pick = hud.choice({
-        title: t('jukebox.title'),
-        sub: t('jukebox.sub'),
-        cls: 'songs',
-        options: G.vibes.map((v) => ({
-          id: v.id, title: G.i18n.pick(v, 'label'), sub: t('jukebox.optionSub', { title: songTitle(v), bpm: v.bpm }),
-          swatch: vibeSwatch(v.id)?.chip, badge: v.id === G.song.id ? t('jukebox.now') : '', cls: v.id === G.song.id ? 'current' : '',
-        })),
+      const face = (row) => { const url = pictureOf(row); return url ? `<img class="face" src="${url}" alt="">` : `<span class="face" style="background:${colorOf(row)}">${esc(nameOf(row).slice(0, 1))}</span>`; };
+      const people = [S.me.row, ...S.friends.map(rowOf).filter(Boolean)];
+      const home = G.vibes.find((v) => v.id === 'cozy') ?? G.vibes[0];
+      const options = people.map((row) => {
+        const v = heartOf(row) ?? home;
+        const now = S.worldOf === row.id;
+        return {
+          id: `${v.id}|${row.id}`, title: t(row.id === S.me.row.id ? 'jukebox.you' : 'jukebox.whose', { name: nameOf(row) }),
+          sub: `${G.i18n.pick(v, 'label')} · ${songTitle(v)}`, html: face(row),
+          badge: now ? t('jukebox.now') : '', cls: now ? 'current' : '',
+        };
       });
+      options.push({ id: `${home.id}|`, title: t('jukebox.home'), sub: t('jukebox.homeSub'), swatch: vibeSwatch(home.id)?.chip, badge: !S.worldOf ? t('jukebox.now') : '', cls: !S.worldOf ? 'current' : '' });
+      const pick = hud.choice({ title: t('jukebox.title'), sub: t('jukebox.sub'), cls: 'songs whose', options });
       await mark(S.jukeboxSeen ? 'jukebox2' : 'jukebox');
       if (G.auto.enabled) {
-        // a scripted run changes the vibe early, then puts its song on for the group dance
-        const early = G.vibes.find((v) => v.id !== G.auto.song && v.id !== G.song.id)?.id;
-        document.querySelector(`.choice .option[data-id="${S.friends.length >= goal ? G.auto.song : early}"]`)?.click();
+        // a scripted run changes the world early, then puts its song on for the group dance
+        const want = S.friends.length >= goal ? G.auto.song : G.vibes.find((v) => v.id !== G.auto.song && v.id !== G.song.id)?.id;
+        const opts = [...document.querySelectorAll('.choice .option')];
+        (opts.find((b) => b.dataset.id.startsWith(`${want}|`)) ?? opts.find((b) => !b.classList.contains('current')) ?? opts[0])?.click();
       }
       S.jukeboxSeen = true;
-      const songId = await pick;
+      const [songId, whoId] = String(await pick).split('|');
       const song = G.vibes.find((v) => v.id === songId) ?? G.vibes[0];
+      const who = whoId ? rowOf(whoId) ?? (whoId === S.me.row.id ? S.me.row : null) : null;
+      S.worldOf = who?.id ?? null;
+      if (who) { const c = who.id === S.me.row.id ? S.me : residents.get(who.id); if (c) G.room.waveFrom(c.group.position.x, c.group.position.z); }
       G.setSong(song);
-      hud.banner(`♪ ${G.i18n.pick(song, 'label')}`, songTitle(song), 3);
+      showWhoseWorld();
+      hud.banner(`♪ ${who ? t('jukebox.whose', { name: nameOf(who) }) : G.i18n.pick(song, 'label')}`, `${G.i18n.pick(song, 'label')} · ${songTitle(song)}`, 3);
       if (S.friends.length >= goal && !S.finale) await groupDance();
       else { await sched.wait(2.5); await mark('vibe'); }
       busy = false;
-      hud.jukebox(t(S.finale ? 'jukebox.change' : 'jukebox.pick'), openJukebox, !S.finale && S.friends.length >= goal);
+      hud.jukebox(jukeboxLabel(), openJukebox, !S.finale && S.friends.length >= goal);
     }
 
     /** Resolves on the next bar line (every fourth beat). */

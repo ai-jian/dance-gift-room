@@ -20,7 +20,7 @@ import { LAYOUT } from './shell.js';
 import { makeWorldView } from './worldView.js';
 
 export const WORLD_TYPES = ['sea', 'stars', 'forest', 'desert', 'snow', 'candy'];
-export const FRAGMENT_KINDS = ['window', 'floor', 'ceiling'];
+export const FRAGMENT_KINDS = ['window', 'floor', 'ceiling', 'garment'];
 
 const LOOK_WORLD = { fish: 'sea', drop: 'sea', star: 'stars', moon: 'stars', ghost: 'stars', mushroom: 'forest', cat: 'forest', orange: 'desert', cloud: 'snow', heart: 'candy' };
 const MODEL_WORLD = { dango: 'candy', mug: 'desert', carton: 'snow' };
@@ -44,14 +44,65 @@ export function worldTypeFor(row) {
   return WORLD_TYPES[hashOf(row?.id ?? '') % WORLD_TYPES.length];
 }
 
-/** Where fragments can go, most visible first. `at` is [x, y, z]; windows face `rotY`. */
+/**
+ * Where fragments can go, most visible first. In the laundromat every resident
+ * brings one special garment made of its world and hangs it on a hook: `at`
+ * is the hook [x, y, z] on a wall, `rotY` the way the wall faces, `size` the
+ * garment [width, length].
+ */
 export const FRAGMENT_SLOTS = [
   // slot 0 is kept for the player's own creature (see addResident)
-  { kind: 'window', at: [3.3, 4.4, LAYOUT.backZ + 0.02], rotY: 0, size: [1.15, 1.2] },
-  { kind: 'window', at: [5.15, 3.9, LAYOUT.backZ + 0.02], rotY: 0, size: [1.1, 1.3] },
-  { kind: 'window', at: [LAYOUT.leftX + 0.02, 3.7, -0.7], rotY: Math.PI / 2, size: [1.3, 1.5] },
-  { kind: 'window', at: [LAYOUT.leftX + 0.02, 3.7, 3.8], rotY: Math.PI / 2, size: [1.3, 1.5] },
+  { kind: 'garment', at: [3.3, 5.35, LAYOUT.backZ + 0.02], rotY: 0, size: [1.15, 1.15] },
+  { kind: 'garment', at: [5.15, 5.2, LAYOUT.backZ + 0.02], rotY: 0, size: [1.0, 1.2] },
+  { kind: 'garment', at: [LAYOUT.leftX + 0.02, 5.2, -0.7], rotY: Math.PI / 2, size: [1.15, 1.25] },
+  { kind: 'garment', at: [LAYOUT.leftX + 0.02, 5.2, 3.8], rotY: Math.PI / 2, size: [1.15, 1.25] },
+  { kind: 'garment', at: [LAYOUT.rightX - 0.02, 5.35, 0.2], rotY: -Math.PI / 2, size: [1.1, 1.2] },
+  { kind: 'garment', at: [LAYOUT.rightX - 0.02, 5.35, 4.8], rotY: -Math.PI / 2, size: [1.1, 1.2] },
 ];
+
+/** Which garment each world makes. */
+export const GARMENT_CUT = { sea: 'tee', forest: 'tee', snow: 'sweater', candy: 'dress', stars: 'cape', desert: 'cape' };
+
+/**
+ * The outline of a garment hanging from its top centre (0, 0) down to y = -h.
+ * @param {'tee'|'sweater'|'dress'|'cape'} cut
+ */
+function garmentShape(cut, w, h) {
+  const a = w / 2, b = w * 0.31;
+  const s = new Shape();
+  s.moveTo(-0.15 * w, 0);
+  s.quadraticCurveTo(0, -0.13 * h, 0.15 * w, 0);
+  if (cut === 'dress') {
+    s.lineTo(0.24 * w, -0.04 * h); s.lineTo(0.2 * w, -0.4 * h); s.lineTo(a, -h);
+    s.quadraticCurveTo(0, -h * 1.05, -a, -h);
+    s.lineTo(-0.2 * w, -0.4 * h); s.lineTo(-0.24 * w, -0.04 * h);
+  } else if (cut === 'cape') {
+    s.lineTo(0.22 * w, -0.05 * h); s.lineTo(a, -h);
+    s.quadraticCurveTo(0, -h * 1.08, -a, -h);
+    s.lineTo(-0.22 * w, -0.05 * h);
+  } else if (cut === 'sweater') {
+    s.lineTo(a * 0.86, -0.1 * h); s.lineTo(a, -0.86 * h); s.lineTo(a - 0.17 * w, -0.88 * h); s.lineTo(b, -0.32 * h);
+    s.lineTo(b, -h); s.lineTo(-b, -h); s.lineTo(-b, -0.32 * h);
+    s.lineTo(-a + 0.17 * w, -0.88 * h); s.lineTo(-a, -0.86 * h); s.lineTo(-a * 0.86, -0.1 * h);
+  } else {
+    s.lineTo(a, -0.1 * h); s.lineTo(a, -0.33 * h); s.lineTo(b, -0.28 * h);
+    s.lineTo(b, -h); s.lineTo(-b, -h); s.lineTo(-b, -0.28 * h);
+    s.lineTo(-a, -0.33 * h); s.lineTo(-a, -0.1 * h);
+  }
+  s.closePath();
+  return s;
+}
+
+/** A ShapeGeometry whose UVs run 0..1 over its bounding box, so a world view fills it. */
+function filledShape(shape) {
+  const g = new ShapeGeometry(shape, 6);
+  g.computeBoundingBox();
+  const { min, max } = g.boundingBox;
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - min.x) / (max.x - min.x), (pos.getY(i) - min.y) / (max.y - min.y));
+  uv.needsUpdate = true;
+  return g;
+}
 
 /**
  * Chooses a free slot for a world: one of the kind that suits it if there is one, else the first free.
@@ -494,7 +545,48 @@ export function buildFragment(kind, world, { color, size, floorDrop = 1.6, seed 
   let view = null;
   let hit;
 
-  if (kind === 'window') {
+  if (kind === 'garment') {
+    const [w, h] = size;
+    // a chrome hook on the wall, a wire hanger on it, and the garment, cut from its world
+    const peg = solid(new CylinderGeometry(0.035, 0.035, 0.24, 8), '#bdbfc2', o);
+    peg.rotation.x = Math.PI / 2;
+    peg.position.z = 0.12;
+    inner.add(peg);
+    const swing = new Group();
+    swing.position.set(0, 0, 0.22);
+    inner.add(swing);
+    const wire = '#c6c8cb';
+    const crook = solid(new TorusGeometry(0.065, 0.013, 6, 14, Math.PI * 1.3), wire, o);
+    crook.rotation.z = -Math.PI * 0.15;
+    crook.position.y = -0.04;
+    swing.add(crook);
+    for (const sgn of [-1, 1]) {
+      const len = Math.hypot(w * 0.46, 0.2);
+      const arm = solid(new CylinderGeometry(0.012, 0.012, len, 5), wire, o);
+      arm.position.set(sgn * w * 0.23, -0.2, 0);
+      arm.rotation.z = sgn * Math.atan2(w * 0.46, 0.2);
+      swing.add(arm);
+    }
+    const cut = GARMENT_CUT[world] ?? 'tee';
+    const rim = new Mesh(filledShape(garmentShape(cut, w + 0.1, h + 0.08)), toon(color, { side: DoubleSide }));
+    rim.position.set(0, -0.22, -0.004);
+    swing.add(rim);
+    view = makeWorldView(world, { width: w, height: h, seed });
+    view.side = DoubleSide;
+    const cloth = new Mesh(filledShape(garmentShape(cut, w, h)), view);
+    cloth.position.set(0, -0.26, 0.004);
+    swing.add(cloth);
+    hit = cloth;
+    // a little name label sewn in at the collar, in its owner's colour
+    const label = new Mesh(new PlaneGeometry(0.15, 0.11), new MeshBasicMaterial({ color: new Color(color).lerp(new Color('#ffffff'), 0.25), side: DoubleSide }));
+    label.position.set(0, -0.4, 0.012);
+    swing.add(label);
+    const ph = rand() * 6;
+    anim.push((t, beat) => {
+      swing.rotation.z = Math.sin(t * 1.1 + ph) * 0.05 + beat * 0.02;
+      swing.rotation.x = 0.04 + Math.sin(t * 0.8 + ph) * 0.03;
+    });
+  } else if (kind === 'window') {
     const [w, h] = size;
     const back = paper(w + 0.36, h + 0.36, rand);
     back.position.z = 0.012;

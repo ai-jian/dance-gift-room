@@ -97,9 +97,9 @@ describe('world fragments', () => {
     expect(pickSlot('sea', taken)).toBe(-1);
   });
 
-  it('test_pickSlot_hangs_every_world_as_a_window_on_the_laundromat_walls', () => {
-    // the laundromat keeps its floor and ceiling clear: every world is a window on a wall
-    for (const world of WORLD_TYPES) expect(FRAGMENT_SLOTS[pickSlot(world, new Set())].kind).toBe('window');
+  it('test_pickSlot_hangs_every_world_as_a_garment_on_the_laundromat_walls', () => {
+    // in the laundromat every resident brings one special garment and hangs it on a hook
+    for (const world of WORLD_TYPES) expect(FRAGMENT_SLOTS[pickSlot(world, new Set())].kind).toBe('garment');
   });
 
   it('test_fragment_slots_use_known_kinds', () => {
@@ -157,7 +157,8 @@ describe('camera', () => {
     expect(dist(shot)).toBeLessThan(ORBIT_MAX);
     expect(shot.pos[1]).toBeGreaterThan(0.5);
     // in front: a wall piece is seen from the room side, a floor piece from above
-    if (slot.rotY) expect(shot.pos[0]).toBeGreaterThan(slot.at[0] + 3);
+    if (slot.rotY > 0) expect(shot.pos[0]).toBeGreaterThan(slot.at[0] + 3);
+    else if (slot.rotY < 0) expect(shot.pos[0]).toBeLessThan(slot.at[0] - 3);
     else expect(shot.pos[2]).toBeGreaterThan(slot.at[2] + 3);
     expect(shot.sec).toBe(FRAGMENT_SHOT.sec);
   });

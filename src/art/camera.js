@@ -66,9 +66,13 @@ export function fragmentShot(piece, aspect) {
     target = [x, 0.35, z];
     pos = [x * 0.6, 0.35 + 2.3 * widen, z + 5.0 * widen];
   } else if (piece.rotY) {
-    // it hangs on the left wall and faces into the room
-    target = [x, y - 0.3, z];
-    pos = [x + 5.6 * widen, y - 0.4, z + 0.8 * widen];
+    // it hangs on a side wall and faces into the room (a garment hangs below its hook)
+    const drop = piece.kind === 'garment' ? 0.85 : 0.3;
+    target = [x, y - drop, z];
+    pos = [x + Math.sign(piece.rotY) * 5.6 * widen, y - drop - 0.1, z + 0.8 * widen];
+  } else if (piece.kind === 'garment') {
+    target = [x, y - 0.85, z];
+    pos = [x * 0.55, y - 1.2, z + 6.0 * widen];
   } else if (piece.kind === 'ceiling') {
     target = [x, y - 0.5, z];
     pos = [x * 0.6, 1.5, z + 6.2 * widen];

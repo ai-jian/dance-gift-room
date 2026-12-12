@@ -27,7 +27,7 @@
  * Implements design/art/art-bible.md and design/game-brief.md, Features:
  * "歌 = 氛围" and the look of "共享房间".
  */
-import { Color, Raycaster, Vector2, Vector3 } from 'three';
+import { CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Raycaster, SRGBColorSpace, Vector2, Vector3 } from 'three';
 import { backOut, clamp01, disposeDeep, hashOf, smooth } from './kit.js';
 import { buildShell, LAYOUT } from './shell.js';
 import { loadVibes } from './vibes.js';
@@ -78,6 +78,30 @@ export function createRoomArt({ render, doorX, vibes: vibesConfig, vibe: startVi
   const background = new Color();
   const listeners = new Map();
   const say = (event) => { for (const fn of listeners.get('react') ?? []) fn(event); };
+
+  // friends' photos clipped on a string over the boombox: whose world the room is in, and whose it could be
+  const portraits = new Group();
+  portraits.position.set(PROP_DEFS.jukebox.at[0], PROP_DEFS.jukebox.height + 0.75, PROP_DEFS.jukebox.at[1] + 0.05);
+  group.add(portraits);
+  const portraitCards = [];
+  function photoTexture({ picture, color, name }, current) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#f3f1ec'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = color ?? '#e8893a'; g.fillRect(10, 10, 108, 108);
+    const tex = new CanvasTexture(c);
+    tex.colorSpace = SRGBColorSpace;
+    const initial = () => { g.fillStyle = '#ffffff'; g.font = 'bold 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((name ?? '?').slice(0, 1).toUpperCase(), 64, 68); tex.needsUpdate = true; };
+    if (picture) {
+      const img = new Image();
+      img.onload = () => { g.fillStyle = '#fbfaf7'; g.fillRect(10, 10, 108, 108); g.drawImage(img, 14, 14, 100, 100); tex.needsUpdate = true; };
+      img.onerror = initial;
+      img.src = picture;
+    } else initial();
+    if (current) { g.strokeStyle = '#e8893a'; g.lineWidth = 10; g.strokeRect(5, 5, 118, 118); }
+    return tex;
+  }
   const emit = (type, event) => { for (const fn of listeners.get(type) ?? []) fn(event); };
 
   const bursts = buildBursts();
@@ -329,6 +353,42 @@ export function createRoomArt({ render, doorX, vibes: vibesConfig, vibe: startVi
      * @param {number} z
      */
     waveFrom(x, z) { waveOrigin = new Vector3(x, 0, z); },
+
+    /**
+     * Clips photos of the player and their friends on a string over the
+     * boombox; the one whose world the room is in now hangs bigger, framed.
+     * @param {{id: string, name: string, color?: string, picture?: string|null}[]} people
+     * @param {string|null} currentId
+     */
+    setPortraits(people, currentId) {
+      for (const card of portraitCards) { portraits.remove(card); disposeDeep(card); }
+      portraitCards.length = 0;
+      const n = people.length;
+      const gap = Math.min(0.5, 2.2 / Math.max(1, n));
+      people.forEach((p, i) => {
+        const current = p.id === currentId;
+        const card = new Group();
+        const size = current ? 0.5 : 0.38;
+        const photo = new Mesh(new PlaneGeometry(size, size), new MeshBasicMaterial({ map: photoTexture(p, current), toneMapped: false }));
+        photo.position.y = -size / 2;
+        card.add(photo);
+        const clip = new Mesh(new PlaneGeometry(0.06, 0.09), new MeshBasicMaterial({ color: '#7d5bd6' }));
+        clip.position.set(0, 0, 0.005);
+        card.add(clip);
+        const x = (i - (n - 1) / 2) * gap;
+        card.position.set(x, -0.04 * (1 - Math.abs(x) / 1.3), 0.01 * i);
+        card.userData.phase = i * 1.7;
+        portraits.add(card);
+        portraitCards.push(card);
+      });
+      if (n) {
+        const width = (n - 1) * gap + 0.5;
+        const string = new Mesh(new PlaneGeometry(width, 0.012), new MeshBasicMaterial({ color: '#3a3940' }));
+        string.position.z = -0.01;
+        portraits.add(string);
+        portraitCards.push(string);
+      }
+    },
 
     /**
      * Changes the vibe. The room holds its breath, then a wave of the new
@@ -687,11 +747,13 @@ export function createRoomArt({ render, doorX, vibes: vibesConfig, vibe: startVi
         b.b.scale.setScalar(1 + env.pulse * 0.25 * on);
       });
       shell.update(t, dt, look.float);
+      for (const card of portraitCards) if (card.userData.phase !== undefined) card.rotation.z = Math.sin(t * 1.3 + card.userData.phase) * 0.06 + env.pulse * 0.03;
       shell.view.uniforms.uDim.value = hush * back;
       const field = fields.get(currentId);
       if (field && !change) field.opacity.value = 1 - 0.5 * focus.amount;
       for (const f of fragments.values()) {
-        if (FRAGMENT_SLOTS[f.slot].rotY) f.fragment.group.visible = f.fragment.shown && !shell.outsideLeft; // it hangs on the left wall
+        const ry = FRAGMENT_SLOTS[f.slot].rotY ?? 0; // one on a side wall hides with that wall when the camera is outside it
+        if (ry) f.fragment.group.visible = f.fragment.shown && !(ry > 0 ? shell.outsideLeft : shell.outsideRight);
         f.fragment.update(t, dt, env);
       }
       for (let i = arrivals.length - 1; i >= 0; i--) {

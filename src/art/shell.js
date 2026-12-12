@@ -672,6 +672,7 @@ export function buildShell(render, doorX) {
     bulbs, drifters: [], rug,
     /** True while the camera is beyond the left wall; whatever hangs on that wall steps out of the way. */
     get outsideLeft() { return seen.outsideLeft; },
+    get outsideRight() { return seen.outsideRight; },
     /** Lights the door with a colour, or closes it with null. */
     setDoor(color) {
       doorState.target.set(color ?? '#2e2350');
