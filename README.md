@@ -5,6 +5,8 @@ Draw a little someone, give it a dance in your name, and make friends who bring 
 
 **Play:** https://ai-jian.github.io/dance-gift-room/laundromat/
 
+**Watch:** [gameplay video, 2:50 with game sound](https://github.com/ai-jian/dance-gift-room/releases/download/v1.0/dance-in-a-laundromat-gameplay.mp4) (from the [v1.0 release](https://github.com/ai-jian/dance-gift-room/releases/tag/v1.0))
+
 V2Fun 2026 3D AI Hackathon entry · theme *One Room, Infinite Worlds*
 
 ![The laundromat seen from the night street](docs/screenshots/18-title-dance-in-a-laundromat.jpg)
