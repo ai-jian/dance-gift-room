@@ -328,8 +328,8 @@ export function createRoomArt({ render, doorX, vibes: vibesConfig, vibe: startVi
   ];
   /** V2Fun models that simply stand somewhere: [model, height, x, y, z, rotY]. */
   const V2FUN_DECOR = [
-    ['mug', 0.55, LAYOUT.leftX + 0.75, LAYOUT.washer.h, 3.95, 1.2],
-    ['carton', 0.7, LAYOUT.leftX + 0.7, LAYOUT.washer.h, 1.2, 1.4],
+    ['mug', 0.24, LAYOUT.leftX + 0.75, LAYOUT.washer.h, 3.95, 1.2],
+    ['carton', 0.5, LAYOUT.leftX + 0.7, LAYOUT.washer.h, 1.2, 1.4],
   ];
   if (models) {
     for (const s of V2FUN_SWAPS) {

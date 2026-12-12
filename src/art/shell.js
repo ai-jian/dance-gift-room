@@ -596,8 +596,8 @@ export function buildShell(render, doorX) {
 
   // ---- a folding table under the boombox ----
   const boomTable = new Group();
-  box(1.7, 0.08, 0.8, mat('#dedad2'), 0, 1.91, 0, boomTable);
-  for (const sx of [-0.75, 0.75]) for (const sz of [-0.32, 0.32]) box(0.06, 1.9, 0.06, steelDark, sx, 0.95, sz, boomTable, false);
+  box(1.5, 0.08, 0.8, mat('#dedad2'), 0, 1.51, 0, boomTable);
+  for (const sx of [-0.66, 0.66]) for (const sz of [-0.32, 0.32]) box(0.06, 1.5, 0.06, steelDark, sx, 0.75, sz, boomTable, false);
   boomTable.position.set(1.15, 0, -2.55);
   boomTable.visible = false; // shown when the V2Fun boombox arrives (the stand-in has its own table)
   group.add(boomTable);

@@ -110,9 +110,9 @@ const STAND_INS = {
 
 /** Where the furniture stands, how tall it is, and how it behaves. */
 export const PROP_DEFS = {
-  jukebox: { at: [1.15, -2.55], height: 3.08, model: 'boombox', withModel: { base: 1.95, height: 1.1 }, face: 0, floatLift: 0.55, breath: 0.04, reach: 1.5, watchBend: 0, watchTurn: 0 },
-  sofa: { at: [-2.3, -2.45], height: 2.72, model: 'cart', withModel: { height: 2.5 }, face: 0, floatLift: 0.9, breath: 0.035, reach: 1.35, watchBend: 0, watchTurn: 0 },
-  lamp: { at: [4.75, -2.6], height: 3.1, model: 'tv', withModel: { height: 2.9 }, face: -0.4, floatLift: 0.7, breath: 0.02, reach: 1.6, watchBend: 0.15, watchTurn: 1 },
+  jukebox: { at: [1.15, -2.55], height: 3.08, model: 'boombox', withModel: { base: 1.55, height: 0.8 }, face: 0, floatLift: 0.55, breath: 0.04, reach: 1.5, watchBend: 0, watchTurn: 0 },
+  sofa: { at: [-2.3, -2.45], height: 2.72, model: 'cart', withModel: { height: 2.1 }, face: 0, floatLift: 0.9, breath: 0.035, reach: 1.35, watchBend: 0, watchTurn: 0 },
+  lamp: { at: [4.75, -2.6], height: 3.1, model: 'tv', withModel: { height: 2.7 }, face: -0.4, floatLift: 0.7, breath: 0.02, reach: 1.6, watchBend: 0.15, watchTurn: 1 },
   plant: { at: [-0.6, -2.6], height: 1.5, model: 'plant', face: 0.5, floatLift: 1.1, breath: 0.03, gain: 1.7, reach: 1.4, watchBend: 0.05, watchTurn: 0.5 },
 };
 

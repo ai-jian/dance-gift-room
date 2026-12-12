@@ -16,7 +16,7 @@
 export const TITLE_SHOT = { pos: [-7.0, 2.3, -18.5], target: [-0.9, 3.0, -1.0], fov: 40, free: true };
 
 /** Where the push-in from the title ends: the stage's `wide` shot. */
-export const ENTER_SHOT = { pos: [0, 2.7, 8.6], target: [0, 1.0, 0], fov: 34, sec: 2.6 };
+export const ENTER_SHOT = { pos: [0, 1.2, 8.6], target: [0, 0.8, 0], fov: 34, sec: 2.6 };
 
 const REF_ASPECT = 16 / 9;
 const MAX_FOV = 58;

@@ -67,11 +67,12 @@ const GRADE = {
 };
 
 const SHOTS = {
-  wide: { pos: [0, 2.7, 8.6], target: [0, 1.0, 0] },
-  close: { pos: [0, 1.75, 5.4], target: [0, 0.85, 0.4] },
-  meet: { pos: [0.2, 1.9, 6.2], target: [0.05, 0.85, 0.4] },
-  door: { pos: [1.4, 2.0, 6.6], target: [1.6, 0.9, -0.8] },
-  party: { pos: [0, 3.2, 9.4], target: [0, 1.0, -0.2] },
+  // eye level with the creatures (about 1 m tall): the camera looks across the floor, not down on it
+  wide: { pos: [0, 1.2, 8.6], target: [0, 0.8, 0] },
+  close: { pos: [0, 0.95, 5.4], target: [0, 0.7, 0.4] },
+  meet: { pos: [0.2, 1.0, 6.2], target: [0.05, 0.7, 0.4] },
+  door: { pos: [1.4, 1.2, 6.6], target: [1.6, 0.9, -0.8] },
+  party: { pos: [0, 1.3, 9.4], target: [0, 0.85, -0.2] },
 };
 
 /**
@@ -201,8 +202,8 @@ export function createStage(canvas, render, opts = {}) {
       shot.freeFrom = shot.free; shot.free = false;
       shot.from = { pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
       // aim low so the pair sits in the upper half, clear of the cards at the bottom
-      const target = new Vector3(x, 0.1, z);
-      const pos = new Vector3(x * 0.85 + 0.2, 2.3, z + 5.6).sub(target).multiplyScalar(shot.widen).add(target);
+      const target = new Vector3(x, 0.35, z);
+      const pos = new Vector3(x * 0.85 + 0.2, 1.0, z + 5.6).sub(target).multiplyScalar(shot.widen).add(target);
       shot.to = { pos, target, fov: baseFov };
       shot.k = 0;
       shot.duration = Math.max(1e-3, sec);
