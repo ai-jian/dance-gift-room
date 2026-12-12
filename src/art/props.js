@@ -85,10 +85,10 @@ const STAND_INS = {
 
 /** Where the furniture stands, how tall it is, and how it behaves. */
 export const PROP_DEFS = {
-  jukebox: { at: [1.75, -2.72], height: 1.75, model: 'jukebox', face: 0, floatLift: 0.55, breath: 0.04, reach: 1.5, watchBend: 0, watchTurn: 0 },
-  sofa: { at: [-2.2, -2.72], height: 0.98, model: 'sofa', face: 0, floatLift: 0.9, breath: 0.035, reach: 1.35, watchBend: 0, watchTurn: 0 },
-  lamp: { at: [4.35, -2.75], height: 2.15, model: 'lamp', face: -0.4, floatLift: 0.7, breath: 0.02, reach: 1.6, watchBend: 0.15, watchTurn: 1 },
-  plant: { at: [-5.3, -2.55], height: 1.3, model: 'plant', face: 0.5, floatLift: 1.1, breath: 0.03, gain: 1.7, reach: 1.4, watchBend: 0.05, watchTurn: 0.5 },
+  jukebox: { at: [1.15, -2.6], height: 2.9, model: 'jukebox', face: 0, floatLift: 0.55, breath: 0.04, reach: 1.5, watchBend: 0, watchTurn: 0 },
+  sofa: { at: [-2.4, -2.45], height: 1.75, model: 'sofa', face: 0, floatLift: 0.9, breath: 0.035, reach: 1.35, watchBend: 0, watchTurn: 0 },
+  lamp: { at: [4.6, -2.55], height: 3.3, model: 'lamp', face: -0.4, floatLift: 0.7, breath: 0.02, reach: 1.6, watchBend: 0.15, watchTurn: 1 },
+  plant: { at: [-4.45, -2.55], height: 1.3, model: 'plant', face: 0.5, floatLift: 1.1, breath: 0.03, gain: 1.7, reach: 1.4, watchBend: 0.05, watchTurn: 0.5 },
 };
 
 /** The furthest each of a prop's springs may go: squash is height (1 = at rest), hop is a quarter of the jump's height in room units. */

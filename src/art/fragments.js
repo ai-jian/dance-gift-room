@@ -46,17 +46,11 @@ export function worldTypeFor(row) {
 
 /** Where fragments can go, most visible first. `at` is [x, y, z]; windows face `rotY`. */
 export const FRAGMENT_SLOTS = [
-  { kind: 'window', at: [-4.6, 2.35, LAYOUT.backZ + 0.02], rotY: 0, size: [1.25, 1.45] },
-  { kind: 'floor', at: [-3.5, 0, 2.75], size: [0.8] },
-  { kind: 'ceiling', at: [1.75, 3.3, -2.2], size: [1.6, 1.05] },
-  { kind: 'window', at: [0.1, 2.5, LAYOUT.backZ + 0.02], rotY: 0, size: [1.15, 1.35] },
-  { kind: 'floor', at: [4.5, 0, 0.75], size: [0.7] },
-  { kind: 'ceiling', at: [4.35, 3.2, -1.1], size: [1.4, 0.95] },
-  { kind: 'floor', at: [-5.0, 0, -0.9], size: [0.75] },
-  { kind: 'window', at: [LAYOUT.leftX + 0.02, 2.4, -0.8], rotY: Math.PI / 2, size: [1.3, 1.5] },
-  { kind: 'floor', at: [3.3, 0, 2.85], size: [0.8] },
-  { kind: 'ceiling', at: [-4.9, 3.25, 0.5], size: [1.4, 0.95] },
-  { kind: 'window', at: [LAYOUT.leftX + 0.02, 2.4, 1.9], rotY: Math.PI / 2, size: [1.3, 1.5] },
+  // slot 0 is kept for the player's own creature (see addResident)
+  { kind: 'window', at: [1.0, 4.15, LAYOUT.backZ + 0.02], rotY: 0, size: [1.15, 1.35] },
+  { kind: 'window', at: [5.15, 3.9, LAYOUT.backZ + 0.02], rotY: 0, size: [1.1, 1.3] },
+  { kind: 'window', at: [LAYOUT.leftX + 0.02, 3.7, -0.7], rotY: Math.PI / 2, size: [1.3, 1.5] },
+  { kind: 'window', at: [LAYOUT.leftX + 0.02, 3.7, 3.8], rotY: Math.PI / 2, size: [1.3, 1.5] },
 ];
 
 /**

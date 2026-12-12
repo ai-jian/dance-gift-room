@@ -97,10 +97,9 @@ describe('world fragments', () => {
     expect(pickSlot('sea', taken)).toBe(-1);
   });
 
-  it('test_pickSlot_prefers_the_kind_that_suits_the_world', () => {
-    expect(FRAGMENT_SLOTS[pickSlot('sea', new Set())].kind).toBe('window');
-    expect(FRAGMENT_SLOTS[pickSlot('stars', new Set())].kind).toBe('ceiling');
-    expect(FRAGMENT_SLOTS[pickSlot('forest', new Set())].kind).toBe('floor');
+  it('test_pickSlot_hangs_every_world_as_a_window_on_the_laundromat_walls', () => {
+    // the laundromat keeps its floor and ceiling clear: every world is a window on a wall
+    for (const world of WORLD_TYPES) expect(FRAGMENT_SLOTS[pickSlot(world, new Set())].kind).toBe('window');
   });
 
   it('test_fragment_slots_use_known_kinds', () => {

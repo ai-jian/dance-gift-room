@@ -6,7 +6,7 @@
  */
 import {
   BackSide, Color, DataTexture, Group, Mesh, MeshBasicMaterial, MeshDepthMaterial,
-  MeshToonMaterial, NearestFilter, RGBADepthPacking, RedFormat, Vector2,
+  MeshToonMaterial, LinearFilter, NearestFilter, RGBADepthPacking, RedFormat, Vector2,
 } from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -15,10 +15,10 @@ let gradientMap = null;
 /** Returns the shared 4-step toon light ramp. */
 export function getGradientMap() {
   if (gradientMap) return gradientMap;
-  const data = new Uint8Array([70, 140, 205, 255]);
+  const data = new Uint8Array([96, 128, 158, 186, 210, 230, 246, 255]);
   gradientMap = new DataTexture(data, data.length, 1, RedFormat);
-  gradientMap.minFilter = NearestFilter;
-  gradientMap.magFilter = NearestFilter;
+  gradientMap.minFilter = LinearFilter;
+  gradientMap.magFilter = LinearFilter;
   gradientMap.generateMipmaps = false;
   gradientMap.needsUpdate = true;
   return gradientMap;

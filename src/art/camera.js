@@ -12,7 +12,7 @@
  */
 
 /** The title shot at 16:9 and wider. Distance 13.9: just inside the stage's orbit limit of 14. */
-export const TITLE_SHOT = { pos: [0, 4.15, 13.3], target: [0, 1.0, -0.2], fov: 34 };
+export const TITLE_SHOT = { pos: [0, 3.9, 10.05], target: [0, 2.3, -1.2], fov: 52 };
 
 /** Where the push-in from the title ends: the stage's `wide` shot. */
 export const ENTER_SHOT = { pos: [0, 2.7, 8.6], target: [0, 1.0, 0], fov: 34, sec: 2.6 };

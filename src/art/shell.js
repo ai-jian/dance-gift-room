@@ -1,146 +1,135 @@
 /**
- * The frame of the impossible room: a warm wooden floor and two papered
- * walls, with the right-hand side missing. There the planks break off one by
- * one and drift into whatever sky the current song has put outside. The big
- * window, the rug, the string lights, the magic door and the room's lights
- * live here too.
+ * The frame of the room: an American coin laundromat at 3 a.m. Four walls and
+ * a ceiling, so the player is inside a real room, not looking into a cutaway.
+ * The back wall is the storefront (a big plate-glass window and the glass
+ * door friends come in through), front-loading washers line the left wall,
+ * stacked dryers with warm tumbling windows line the right wall, fluorescent
+ * panels light the ceiling, and the floor is checkered vinyl.
  *
- * Implements design/art/art-bible.md, "Visual Identity Statement" P2 (the
- * frame is always there) and "Shape Language" (the missing side lets go of
- * whole planks, it does not tear like paper).
+ * Scale: one room unit is about 0.45 m, so a resident (about 0.8 units) is a
+ * toy-sized thing that came alive, and the machines are their real size
+ * around it.
+ *
+ * The returned object keeps the interface the rest of the art expects
+ * (surface tints, sky, the window's world view, lights, blinking bulbs, the
+ * door), so the vibes still transform this room.
+ *
+ * Implements design/art/art-bible.md (the room is always there) and the
+ * 2026-12-12 decision: the room is a laundromat the player stands inside.
  */
 import {
-  BackSide, BoxGeometry, CatmullRomCurve3, CircleGeometry, ClampToEdgeWrapping, Color, DirectionalLight,
-  ExtrudeGeometry, Group, HemisphereLight, Mesh, MeshBasicMaterial, PlaneGeometry, PointLight, RepeatWrapping,
-  ShaderMaterial, Shape, SphereGeometry, TubeGeometry, Vector3,
- Vector2,
+  BackSide, BoxGeometry, CircleGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry,
+  FrontSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, PlaneGeometry, PointLight, RepeatWrapping,
+  ShaderMaterial, Shape, SphereGeometry, TorusGeometry, Vector2,
 } from 'three';
-import { canvasTexture, glow, outlineOf, rng, solid, toon } from './kit.js';
+import { canvasTexture, glow, toon } from './kit.js';
 import { createSurfaceUniforms, patchSurface } from './surfaceFx.js';
 import { makeWorldView } from './worldView.js';
 
 /** Where things are in the room (world units). Other art modules place themselves against these. */
 export const LAYOUT = {
   backZ: -3.2,
-  leftX: -6,
-  wallHeight: 5.6,
-  wallEndX: 4.75,
-  floorEndX: 5.35,
-  frontZ: 12.8,
-  mainWindow: { x: -2.2, y: 2.5, z: -3.14, w: 2.4, h: 1.8 },
+  frontZ: 10.4,
+  leftX: -6.2,
+  rightX: 6.2,
+  ceiling: 6.0,
+  wallHeight: 6.0,
+  wallEndX: 6.2,
+  floorEndX: 6.2,
+  mainWindow: { x: -2.4, y: 3.35, z: -3.14, w: 4.6, h: 2.5 },
   rug: { x: 0, z: 0.4 },
+  washer: { w: 1.3, h: 2.0, d: 1.35 },
+  dryer: { w: 1.45, h: 1.6, d: 1.45 },
 };
 
-const PLANK = 0.5;
+const ROOM_W = LAYOUT.rightX - LAYOUT.leftX;
+const ROOM_D = LAYOUT.frontZ - LAYOUT.backZ;
 
+// ---------------------------------------------------------------- textures
+
+/** Checkered vinyl tiles, a little worn. One texture repeat = 2 x 2 tiles. */
 function floorTexture() {
-  const t = canvasTexture(512, 512, (g) => {
-    const tones = ['#d9a877', '#d29f6d', '#ddb083', '#cf9a66'];
-    for (let i = 0; i < 8; i++) {
-      let x = -((i * 97) % 120);
-      let k = i;
-      while (x < 512) {
-        const len = 150 + ((k * 73) % 130);
-        g.fillStyle = tones[(i + k) % tones.length];
-        g.fillRect(x, i * 64, len, 64);
-        g.fillStyle = 'rgba(90,55,30,0.35)';
-        g.fillRect(x + len - 2, i * 64, 2, 64);
-        x += len; k++;
-      }
-      g.fillStyle = 'rgba(90,55,30,0.45)';
-      g.fillRect(0, i * 64, 512, 2);
+  const t = canvasTexture(256, 256, (g) => {
+    const a = '#efe6d2';
+    const b = '#2f6f73';
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      g.fillStyle = (i + j) % 2 ? b : a;
+      g.fillRect(i * 128, j * 128, 128, 128);
     }
+    // scuffs
+    for (let k = 0; k < 90; k++) {
+      g.fillStyle = `rgba(60,50,40,${0.03 + (k % 5) * 0.01})`;
+      const x = (k * 97) % 256; const y = (k * 61) % 256;
+      g.fillRect(x, y, 2 + (k % 7), 1 + (k % 3));
+    }
+    g.fillStyle = 'rgba(0,0,0,0.12)';
+    g.fillRect(0, 0, 256, 2); g.fillRect(0, 128, 256, 2);
+    g.fillRect(0, 0, 2, 256); g.fillRect(128, 0, 2, 256);
   });
   t.wrapS = t.wrapT = RepeatWrapping;
-  t.repeat.set(0.25, 0.25);
-  t.offset.set(0, -0.05);
+  t.repeat.set(ROOM_W / 1.4, ROOM_D / 1.4);
   t.anisotropy = 8;
   return t;
 }
 
-function wallTexture(base, stripe, panel, groove) {
-  const t = canvasTexture(256, 512, (g, w, h) => {
-    g.fillStyle = base; g.fillRect(0, 0, w, h);
-    g.fillStyle = stripe;
-    for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 12, h);
-    // wainscot along the bottom (canvas y grows downwards)
-    const top = h - (1.0 / LAYOUT.wallHeight) * h;
-    g.fillStyle = panel; g.fillRect(0, top, w, h - top);
-    g.fillStyle = groove;
-    for (let x = 0; x < w; x += 64) g.fillRect(x, top + 10, 3, h - top);
-    g.fillRect(0, top, w, 7);
-    g.fillStyle = 'rgba(255,255,255,0.35)';
-    g.fillRect(0, top + 7, w, 3);
+/** Wall: glossy mint tile up to the dado line, painted cream above. The texture covers the whole wall height. */
+function wallTexture(widthUnits) {
+  const H = 1024;
+  const t = canvasTexture(256, H, (g, w, h) => {
+    g.fillStyle = '#f4ecd9'; g.fillRect(0, 0, w, h);
+    const tileTop = h - (2.3 / LAYOUT.wallHeight) * h;
+    g.fillStyle = '#a9d8cf'; g.fillRect(0, tileTop, w, h - tileTop);
+    g.fillStyle = 'rgba(255,255,255,0.55)';
+    const s = (0.32 / LAYOUT.wallHeight) * h;
+    for (let y = h; y > tileTop; y -= s) g.fillRect(0, y - 2, w, 2);
+    for (let x = 0; x < w; x += 64) g.fillRect(x, tileTop, 2, h - tileTop);
+    g.fillStyle = '#2f6f73'; g.fillRect(0, tileTop - 10, w, 12);
+    g.fillStyle = '#e0d4bb'; g.fillRect(0, 0, w, 14);
   });
   t.wrapS = RepeatWrapping;
-  t.wrapT = ClampToEdgeWrapping;
-  t.repeat.set(0.5, 1 / LAYOUT.wallHeight);
+  t.repeat.set(widthUnits / 4, 1);
   return t;
 }
 
-/** The floor outline seen from above: straight on three sides, planks broken off at different lengths on the right. */
-function floorShape(rand) {
-  const s = new Shape();
-  const left = LAYOUT.leftX - 0.4;
-  s.moveTo(left, -LAYOUT.backZ);
-  const rows = Math.round((LAYOUT.frontZ - LAYOUT.backZ) / PLANK);
-  const ends = [];
-  for (let i = 0; i < rows; i++) {
-    const end = LAYOUT.floorEndX + (rand() - 0.35) * 1.5;
-    ends.push(end);
-    const yTop = -LAYOUT.backZ - i * PLANK;
-    s.lineTo(end, yTop);
-    s.lineTo(end, yTop - PLANK);
-  }
-  s.lineTo(left, -LAYOUT.frontZ);
-  s.closePath();
-  return { shape: s, ends };
+/** Ceiling: drop-ceiling acoustic tiles. */
+function ceilingTexture() {
+  const t = canvasTexture(256, 256, (g) => {
+    g.fillStyle = '#ecebe4'; g.fillRect(0, 0, 256, 256);
+    for (let k = 0; k < 400; k++) {
+      g.fillStyle = 'rgba(120,115,100,0.18)';
+      g.fillRect((k * 53) % 256, (k * 131) % 256, 2, 2);
+    }
+    g.fillStyle = '#c9c6ba';
+    g.fillRect(0, 0, 256, 5); g.fillRect(0, 0, 5, 256);
+  });
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.repeat.set(ROOM_W / 1.4, ROOM_D / 1.4);
+  return t;
 }
 
-/** The back wall: whole on the left, missing in blocks on the right and along the top. */
-function backWallShape(rand) {
-  const s = new Shape();
-  const left = LAYOUT.leftX - 0.25;
-  s.moveTo(left, 0);
-  s.lineTo(LAYOUT.wallEndX + 0.5, 0);
-  let y = 0;
-  let x = LAYOUT.wallEndX + 0.5;
-  while (y < LAYOUT.wallHeight - 0.6) {
-    const stepY = 0.45 + rand() * 0.5;
-    y = Math.min(LAYOUT.wallHeight - 0.4, y + stepY);
-    s.lineTo(x, y);
-    x = LAYOUT.wallEndX + (rand() - 0.5) * 0.9 - (y / LAYOUT.wallHeight) * 0.8;
-    s.lineTo(x, y);
-  }
-  while (x > left + 1) {
-    const nx = Math.max(left, x - (0.8 + rand() * 1.6));
-    s.lineTo(nx, y);
-    y = LAYOUT.wallHeight - 0.5 + rand() * 0.5;
-    s.lineTo(nx, y);
-    x = nx;
-  }
-  s.lineTo(left, y);
-  s.closePath();
-  return s;
+/** A sign drawn on a canvas. */
+function signTexture(w, h, draw) {
+  return canvasTexture(w, h, (g) => draw(g, w, h));
 }
 
-function leftWallShape(rand) {
-  const s = new Shape();
-  s.moveTo(-LAYOUT.frontZ, 0);
-  s.lineTo(-LAYOUT.backZ + 0.02, 0);
-  s.lineTo(-LAYOUT.backZ + 0.02, LAYOUT.wallHeight - 0.2);
-  let x = -LAYOUT.backZ;
-  let y = LAYOUT.wallHeight - 0.2;
-  while (x > -LAYOUT.frontZ + 1) {
-    x -= 1 + rand() * 1.8;
-    s.lineTo(x, y);
-    y = LAYOUT.wallHeight - 0.5 + rand() * 0.5;
-    s.lineTo(x, y);
-  }
-  s.lineTo(-LAYOUT.frontZ, y);
-  s.closePath();
-  return s;
+/** The swirl of clothes behind a dryer's glass. */
+function tumbleTexture(seed) {
+  const cols = ['#ff8f6b', '#7fb8ff', '#ffd24d', '#f4f1ea', '#9ad18c', '#e88ad8', '#5b6b8c'];
+  return canvasTexture(128, 128, (g) => {
+    g.fillStyle = '#3a2a22'; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 14; i++) {
+      const k = (seed * 7 + i * 13) % cols.length;
+      g.fillStyle = cols[k];
+      const a = (i / 14) * Math.PI * 2 + seed;
+      const r = 20 + ((i * 37 + seed * 11) % 36);
+      g.beginPath();
+      g.ellipse(64 + Math.cos(a) * r, 64 + Math.sin(a) * r, 16 + (i % 4) * 5, 9 + (i % 3) * 4, a, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
 }
+
+// ---------------------------------------------------------------- sky (seen only through the glass)
 
 const SKY_VERT = /* glsl */`
 varying vec3 vDir;
@@ -153,121 +142,344 @@ uniform vec3 uTopB; uniform vec3 uHorB; uniform vec3 uBotB;
 uniform vec2 uStars; uniform vec2 uClouds;
 uniform float uMix; uniform float uTime;
 float h2(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float vnoise(vec2 p) {
-  vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y);
-}
 void main() {
   vec3 d = normalize(vDir);
   vec3 top = mix(uTopA, uTopB, uMix), hor = mix(uHorA, uHorB, uMix), bot = mix(uBotA, uBotB, uMix);
   vec3 col = d.y > 0.0 ? mix(hor, top, smoothstep(0.0, 0.7, d.y)) : mix(hor, bot, smoothstep(0.0, -0.5, d.y));
   float stars = mix(uStars.x, uStars.y, uMix);
-  float clouds = mix(uClouds.x, uClouds.y, uMix);
   vec2 sp = vec2(atan(d.z, d.x) * 3.0, d.y * 4.0);
   if (stars > 0.001) {
     vec2 g = sp * 9.0; vec2 id = floor(g); vec2 f = fract(g) - 0.5;
     float r = h2(id);
-    float s = (1.0 - smoothstep(0.0, 0.05 + 0.1 * r, length(f - (vec2(h2(id + 3.0), h2(id + 8.0)) - 0.5) * 0.7))) * step(0.5, r);
-    col += vec3(1.0, 0.96, 0.85) * s * (0.6 + 0.4 * sin(uTime * (1.0 + r * 3.0) + r * 40.0)) * stars * 1.6;
-  }
-  if (clouds > 0.001) {
-    float n = vnoise(sp * vec2(1.2, 2.6) + vec2(uTime * 0.02, 0.0)) * 0.65 + vnoise(sp * vec2(2.6, 5.0) - vec2(uTime * 0.03, 0.0)) * 0.35;
-    col = mix(col, vec3(1.0), smoothstep(0.63, 0.67, n) * clouds * 0.9 * smoothstep(-0.25, 0.1, d.y));
+    float s = (1.0 - smoothstep(0.0, 0.05 + 0.1 * r, length(f))) * step(0.5, r);
+    col += vec3(1.0, 0.96, 0.85) * s * stars * 1.4;
   }
   gl_FragColor = vec4(col, 1.0);
 }
 `;
 
+// ---------------------------------------------------------------- builder
+
 /**
  * Builds the room's frame.
  * @param {{outlineWidth: number, outlineColor: string, shadowMapSize: number}} render `config.render`
- * @param {number} doorX Where the magic door stands on the back wall.
+ * @param {number} doorX Where the glass front door stands on the back (storefront) wall.
  */
 export function buildShell(render, doorX) {
   const group = new Group();
-  const o = { outlineWidth: render.outlineWidth * 1.4, outlineColor: render.outlineColor };
-  const rand = rng(20261210);
   const surface = createSurfaceUniforms({ main: LAYOUT.mainWindow });
+  const bulbs = [];
+  const tumblers = [];
+  const L = LAYOUT;
+
+  const mat = (color, extra = {}) => toon(color, extra);
+  const box = (w, h, d, material, x, y, z, parent = group, shadow = true) => {
+    const m = new Mesh(new BoxGeometry(w, h, d), material);
+    m.position.set(x, y, z);
+    m.castShadow = shadow; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  };
 
   // ---- floor ----
-  const floorMat = toon('#ffffff', { map: floorTexture() });
+  const floorMat = mat('#ffffff', { map: floorTexture() });
   const floorTint = patchSurface(floorMat, surface, 'floor');
-  const { shape: fShape, ends } = floorShape(rand);
-  const floorGeo = new ExtrudeGeometry(fShape, { depth: 0.3, bevelEnabled: false });
-  const floor = new Mesh(floorGeo, [floorMat, toon('#b7804f')]);
+  const floor = new Mesh(new PlaneGeometry(ROOM_W, ROOM_D), floorMat);
   floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -0.3;
+  floor.position.set(0, 0, (L.backZ + L.frontZ) / 2);
   floor.receiveShadow = true;
   group.add(floor);
   // the floor is always drawn, so it is where the shell learns where the camera is
-  const seen = { outsideLeft: false };
-  floor.onBeforeRender = (renderer, scene, camera) => { seen.outsideLeft = camera.position.x < LAYOUT.leftX + 0.4; };
-  const floorLine = outlineOf(floorGeo, o.outlineWidth, o.outlineColor);
-  floorLine.rotation.copy(floor.rotation);
-  floorLine.position.copy(floor.position);
-  group.add(floorLine);
+  const seen = { outsideLeft: false, outsideRight: false };
+  floor.onBeforeRender = (renderer, scene, camera) => {
+    seen.outsideLeft = camera.position.x < L.leftX + 0.3;
+    seen.outsideRight = camera.position.x > L.rightX - 0.3;
+  };
 
-  // ---- walls ----
-  const backMat = toon('#ffffff', { map: wallTexture('#f7e3c7', '#f2d9b8', '#f0c9a4', '#dba982') });
+  // ---- walls (one-sided, facing in: from outside they step out of the way) ----
+  const backMat = mat('#ffffff', { map: wallTexture(ROOM_W) });
   const backTint = patchSurface(backMat, surface, 'wall');
-  const backGeo = new ExtrudeGeometry(backWallShape(rand), { depth: 0.24, bevelEnabled: false });
-  const back = new Mesh(backGeo, [backMat, toon('#e2bd9a')]);
-  back.position.z = LAYOUT.backZ - 0.24;
+  const sideMat = mat('#ffffff', { map: wallTexture(ROOM_D) });
+  const sideTint = patchSurface(sideMat, surface, 'wall');
+
+  // back wall with holes for the storefront window and the door
+  const mw = L.mainWindow;
+  const bs = new Shape();
+  bs.moveTo(L.leftX, 0); bs.lineTo(L.rightX, 0); bs.lineTo(L.rightX, L.ceiling); bs.lineTo(L.leftX, L.ceiling); bs.closePath();
+  const hole = (x0, y0, x1, y1) => { const h = new Shape(); h.moveTo(x0, y0); h.lineTo(x0, y1); h.lineTo(x1, y1); h.lineTo(x1, y0); h.closePath(); bs.holes.push(h); };
+  hole(mw.x - mw.w / 2, mw.y - mw.h / 2, mw.x + mw.w / 2, mw.y + mw.h / 2);
+  const DOOR = { w: 1.6, h: 3.4 };
+  hole(doorX - DOOR.w / 2, 0.02, doorX + DOOR.w / 2, DOOR.h);
+  const backGeo = new ExtrudeGeometry(bs, { depth: 0.2, bevelEnabled: false });
+  // map UVs from shape coordinates to 0..1 so the wall texture lines up with its height
+  const uv = backGeo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - L.leftX) / ROOM_W, uv.getY(i) / L.ceiling);
+  backMat.map.repeat.set(ROOM_W / 4, 1);
+  const back = new Mesh(backGeo, [backMat, mat('#d9cdb4')]);
+  back.position.z = L.backZ - 0.2;
   back.receiveShadow = true;
   group.add(back);
-  const backLine = outlineOf(backGeo, o.outlineWidth, o.outlineColor);
-  backLine.position.copy(back.position);
-  group.add(backLine);
 
-  const sideMat = toon('#ffffff', { map: wallTexture('#f3d4c4', '#eec7b4', '#e9b9a0', '#d49c80') });
-  const sideTint = patchSurface(sideMat, surface, 'wall');
-  const sideGeo = new ExtrudeGeometry(leftWallShape(rand), { depth: 0.24, bevelEnabled: false });
-  const side = new Mesh(sideGeo, [sideMat, toon('#dcae90')]);
-  side.rotation.y = Math.PI / 2;
-  side.position.x = LAYOUT.leftX - 0.24;
-  side.receiveShadow = true;
-  group.add(side);
-
-  const skirting = solid(new BoxGeometry(LAYOUT.wallEndX - LAYOUT.leftX + 0.4, 0.16, 0.07), '#fff3e0', o);
-  skirting.position.set((LAYOUT.wallEndX + LAYOUT.leftX) / 2 + 0.2, 0.08, LAYOUT.backZ + 0.035);
-  group.add(skirting);
-  const skirtingL = solid(new BoxGeometry(0.07, 0.16, 16), '#fff3e0', o);
-  skirtingL.position.set(LAYOUT.leftX + 0.035, 0.08, LAYOUT.backZ + 8);
-  group.add(skirtingL);
-  const leftSet = [side, skirtingL];
-
-  // ---- planks and bits of wall that have let go ----
-  const drifters = [];
-  const woods = ['#d9a877', '#d29f6d', '#ddb083', '#cf9a66'];
-  for (let i = 0; i < 11; i++) {
-    const row = 1 + Math.floor(rand() * 9);
-    const z = LAYOUT.backZ + (row + 0.5) * PLANK;
-    const len = 0.7 + rand() * 1.0;
-    const k = i / 10;
-    const m = solid(new BoxGeometry(len, 0.1, PLANK * 0.92), woods[i % 4], o);
-    const base = new Vector3(ends[row] + 0.6 + k * 4.6 + rand() * 0.6, 0.1 + k * k * 3.2 + rand() * 0.5, z - k * 1.2);
-    m.position.copy(base);
-    m.scale.setScalar(1 - k * 0.55);
+  const sideWall = (x, rotY) => {
+    const m = new Mesh(new PlaneGeometry(ROOM_D, L.ceiling), sideMat);
+    m.rotation.y = rotY;
+    m.position.set(x, L.ceiling / 2, (L.backZ + L.frontZ) / 2);
+    m.receiveShadow = true;
     group.add(m);
-    drifters.push({ m, base, phase: rand() * 6.28, spin: (rand() - 0.5) * 0.5, k });
-  }
-  for (let i = 0; i < 5; i++) {
-    const k = i / 4;
-    const m = solid(new BoxGeometry(0.5 + rand() * 0.5, 0.4 + rand() * 0.4, 0.2), i % 2 ? '#f7e3c7' : '#f2d9b8', o);
-    const base = new Vector3(LAYOUT.wallEndX + 0.9 + k * 3.6 + rand() * 0.5, 1.6 + rand() * 2.6, LAYOUT.backZ - 0.1 - k * 0.8);
-    m.position.copy(base);
-    m.scale.setScalar(1 - k * 0.5);
-    group.add(m);
-    drifters.push({ m, base, phase: rand() * 6.28, spin: (rand() - 0.5) * 0.4, k });
+    return m;
+  };
+  const leftWall = sideWall(L.leftX, Math.PI / 2);
+  const rightWall = sideWall(L.rightX, -Math.PI / 2);
+  const frontWall = new Mesh(new PlaneGeometry(ROOM_W, L.ceiling), backMat);
+  frontWall.rotation.y = Math.PI;
+  frontWall.position.set(0, L.ceiling / 2, L.frontZ);
+  group.add(frontWall);
+
+  // ---- ceiling and fluorescent panels ----
+  const ceilMat = mat('#ffffff', { map: ceilingTexture(), side: FrontSide });
+  const ceiling = new Mesh(new PlaneGeometry(ROOM_W, ROOM_D), ceilMat);
+  ceiling.rotation.x = Math.PI / 2;
+  ceiling.position.set(0, L.ceiling, (L.backZ + L.frontZ) / 2);
+  group.add(ceiling);
+  const tubeMat = glow('#f2fff8', 1.5);
+  const panelRim = mat('#d8d8d0');
+  for (const x of [-3.4, 0, 3.4]) {
+    for (const z of [-1.2, 2.6, 6.4]) {
+      box(1.2, 0.06, 2.2, panelRim, x, L.ceiling - 0.03, z, group, false);
+      const tube = new Mesh(new PlaneGeometry(1.05, 2.05), tubeMat);
+      tube.rotation.x = Math.PI / 2;
+      tube.position.set(x, L.ceiling - 0.065, z);
+      group.add(tube);
+    }
   }
 
-  // ---- sky outside ----
+  // ---- storefront window ----
+  const win = new Group();
+  win.position.set(mw.x, mw.y, mw.z);
+  const viewMat = makeWorldView('meadow', { width: mw.w, height: mw.h, seed: 3 });
+  const view = new Mesh(new PlaneGeometry(mw.w, mw.h), viewMat);
+  view.position.z = -0.05;
+  win.add(view);
+  const alu = mat('#c9ccd0');
+  const bar = (w, h, x, y) => box(w, h, 0.14, alu, x, y, 0.02, win, false);
+  bar(mw.w + 0.2, 0.12, 0, mw.h / 2 + 0.06);
+  bar(mw.w + 0.2, 0.12, 0, -mw.h / 2 - 0.06);
+  bar(0.12, mw.h, -mw.w / 2 - 0.06, 0);
+  bar(0.12, mw.h, mw.w / 2 + 0.06, 0);
+  bar(0.08, mw.h, 0, 0);
+  // "OPEN 24 HRS" neon in the corner of the glass
+  const neonTex = signTexture(512, 192, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.lineJoin = 'round';
+    g.font = '700 92px "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = '#ff3b5c'; g.shadowBlur = 24;
+    g.fillStyle = '#ffd0d8';
+    g.fillText('OPEN', w * 0.5, h * 0.33);
+    g.font = '700 58px "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif';
+    g.shadowColor = '#3fd0ff';
+    g.fillStyle = '#d8f6ff';
+    g.fillText('24 HOURS', w * 0.5, h * 0.76);
+  });
+  const neon = new Mesh(new PlaneGeometry(1.25, 0.47), new MeshBasicMaterial({ map: neonTex, transparent: true, depthWrite: false, color: new Color(1.6, 1.6, 1.6) }));
+  neon.position.set(mw.w / 2 - 0.85, mw.h / 2 - 0.45, 0.04);
+  win.add(neon);
+  group.add(win);
+
+  // backlit "LAUNDROMAT" sign over the window
+  const signTex = signTexture(1024, 160, (g, w, h) => {
+    g.fillStyle = '#1f4f5a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#fff6e0';
+    g.font = '800 92px "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if ('letterSpacing' in g) g.letterSpacing = '18px';
+    g.fillText('LAUNDROMAT', w / 2, h / 2 + 6, w - 80);
+    g.fillStyle = '#ffcf5a'; g.fillRect(0, h - 10, w, 10); g.fillRect(0, 0, w, 10);
+  });
+  const sign = new Mesh(new PlaneGeometry(4.4, 0.69), new MeshBasicMaterial({ map: signTex, color: new Color(1.25, 1.25, 1.25) }));
+  sign.position.set(mw.x, mw.y + mw.h / 2 + 0.6, L.backZ + 0.03);
+  group.add(sign);
+
+  // ---- the glass front door friends come in through ----
+  const door = new Group();
+  const frameW = 0.12;
+  box(DOOR.w + frameW * 2, frameW, 0.16, alu, 0, DOOR.h + frameW / 2, 0, door, false);
+  box(frameW, DOOR.h, 0.16, alu, -DOOR.w / 2 - frameW / 2, DOOR.h / 2, 0, door, false);
+  box(frameW, DOOR.h, 0.16, alu, DOOR.w / 2 + frameW / 2, DOOR.h / 2, 0, door, false);
+  const portalMat = new MeshBasicMaterial({ color: new Color('#2b3a4a') });
+  const portal = new Mesh(new PlaneGeometry(DOOR.w, DOOR.h), portalMat);
+  portal.position.set(0, DOOR.h / 2, -0.04);
+  door.add(portal);
+  box(DOOR.w * 0.8, 0.08, 0.1, mat('#e6e8ea'), 0, 1.7, 0.1, door, false); // push bar
+  const knob = new Mesh(new SphereGeometry(0.06, 12, 8), glow('#ffd24d'));
+  knob.position.set(-DOOR.w * 0.32, 1.7, 0.16);
+  door.add(knob);
+  door.position.set(doorX, 0, L.backZ + 0.02);
+  group.add(door);
+  const doorLight = new PointLight('#ffffff', 0, 6, 2);
+  doorLight.position.set(doorX, 1.6, L.backZ + 1.0);
+  group.add(doorLight);
+  const doorState = { color: new Color('#2b3a4a'), target: new Color('#2b3a4a'), glow: 0, glowTarget: 0 };
+
+  // ---- washers along the left wall ----
+  const W = L.washer;
+  const enamel = mat('#f3f1ec');
+  const chrome = mat('#c3c8cc');
+  const glassMat = mat('#2c3c4c');
+  const panelMat = mat('#4a5560');
+  const leftSet = [leftWall];
+  const washers = new Group();
+  for (let i = 0; i < 8; i++) {
+    const z = -1.45 + i * (W.w + 0.08);
+    const g = new Group();
+    box(W.d, W.h, W.w, enamel, 0, W.h / 2, 0, g);
+    box(0.05, 0.38, W.w * 0.96, panelMat, W.d / 2 + 0.01, W.h - 0.26, 0, g, false);
+    const ring = new Mesh(new TorusGeometry(0.42, 0.07, 10, 32), chrome);
+    ring.rotation.y = Math.PI / 2;
+    ring.position.set(W.d / 2 + 0.04, 0.95, 0);
+    g.add(ring);
+    const glass = new Mesh(new CircleGeometry(0.4, 32), glassMat);
+    glass.rotation.y = Math.PI / 2;
+    glass.position.set(W.d / 2 + 0.03, 0.95, 0);
+    g.add(glass);
+    const slot = box(0.04, 0.16, 0.32, chrome, W.d / 2 + 0.03, W.h - 0.26, -0.3, g, false);
+    slot.castShadow = false;
+    const ledMat = glow(i % 3 === 0 ? '#ff5a4d' : '#7dff9a', 1.6);
+    const led = new Mesh(new SphereGeometry(0.035, 8, 6), ledMat);
+    led.position.set(W.d / 2 + 0.05, W.h - 0.2, 0.32);
+    g.add(led);
+    bulbs.push({ m: ledMat, b: led, base: new Color(i % 3 === 0 ? '#ff5a4d' : '#7dff9a'), phase: i * 1.7 });
+    g.position.set(L.leftX + W.d / 2 + 0.02, 0, z);
+    washers.add(g);
+  }
+  group.add(washers);
+  leftSet.push(washers);
+
+  // price sign above the washers
+  const priceTex = signTexture(768, 256, (g, w, h) => {
+    g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#c8342d'; g.lineWidth = 12; g.strokeRect(8, 8, w - 16, h - 16);
+    g.fillStyle = '#c8342d';
+    g.font = '800 86px "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('WASH  $3.50', w / 2, h * 0.36);
+    g.fillStyle = '#1f4f5a';
+    g.font = '700 60px "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
+    g.fillText('DRY  25¢ / 8 MIN', w / 2, h * 0.74);
+  });
+  const price = new Mesh(new PlaneGeometry(2.4, 0.8), mat('#ffffff', { map: priceTex }));
+  price.rotation.y = Math.PI / 2;
+  price.position.set(L.leftX + 0.03, 3.4, 1.6);
+  group.add(price);
+  leftSet.push(price);
+
+  // wall clock, stuck at 3:00
+  const clockTex = signTexture(256, 256, (g) => {
+    g.fillStyle = '#fffdf6'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#2a2a2a'; g.lineWidth = 14; g.stroke();
+    g.fillStyle = '#2a2a2a';
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.fillRect(128 + Math.sin(a) * 96 - 4, 128 - Math.cos(a) * 96 - 4, 8, 8); }
+    g.lineCap = 'round';
+    g.lineWidth = 12; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + 58, 128); g.stroke();
+    g.lineWidth = 8; g.beginPath(); g.moveTo(128, 128); g.lineTo(128, 128 - 88); g.stroke();
+  });
+  const clock = new Mesh(new CircleGeometry(0.45, 32), new MeshBasicMaterial({ map: clockTex }));
+  clock.rotation.y = Math.PI / 2;
+  clock.position.set(L.leftX + 0.03, 4.3, 5.2);
+  group.add(clock);
+  leftSet.push(clock);
+
+  // ---- stacked dryers along the right wall ----
+  const D = L.dryer;
+  const steel = mat('#b9bfc4');
+  const steelDark = mat('#8e959b');
+  const rightSet = [rightWall];
+  const dryers = new Group();
+  for (let i = 0; i < 6; i++) {
+    const z = -1.35 + i * (D.w + 0.06);
+    for (let row = 0; row < 2; row++) {
+      const g = new Group();
+      box(D.d, D.h - 0.04, D.w, steel, 0, (D.h - 0.04) / 2, 0, g);
+      box(0.04, 0.22, D.w * 0.94, steelDark, -D.d / 2 - 0.01, D.h - 0.2, 0, g, false);
+      const ring = new Mesh(new TorusGeometry(0.47, 0.06, 10, 32), chrome);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(-D.d / 2 - 0.03, D.h * 0.45, 0);
+      g.add(ring);
+      const tex = tumbleTexture(i * 2 + row);
+      tex.center.set(0.5, 0.5);
+      const drumMat = new MeshBasicMaterial({ map: tex, color: new Color('#ffd9a0').multiplyScalar(1.05) });
+      const drum = new Mesh(new CircleGeometry(0.45, 32), drumMat);
+      drum.rotation.y = -Math.PI / 2;
+      drum.position.set(-D.d / 2 - 0.02, D.h * 0.45, 0);
+      g.add(drum);
+      tumblers.push({ tex, speed: 1.4 + ((i + row) % 3) * 0.35, mat: drumMat });
+      const ledMat = glow('#ffb44d', 1.6);
+      const led = new Mesh(new SphereGeometry(0.03, 8, 6), ledMat);
+      led.position.set(-D.d / 2 - 0.04, D.h - 0.2, -0.45);
+      g.add(led);
+      bulbs.push({ m: ledMat, b: led, base: new Color('#ffb44d'), phase: i * 1.3 + row });
+      g.position.set(L.rightX - D.d / 2 - 0.02, row * D.h, z);
+      dryers.add(g);
+    }
+  }
+  group.add(dryers);
+  rightSet.push(dryers);
+
+  const noticeTex = signTexture(768, 160, (g, w, h) => {
+    g.fillStyle = '#ffe25a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2a2a2a';
+    g.font = '700 44px "Helvetica Neue", Arial, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('PLEASE DO NOT LEAVE', w / 2, h * 0.34);
+    g.fillText('LAUNDRY UNATTENDED', w / 2, h * 0.72);
+  });
+  const notice = new Mesh(new PlaneGeometry(2.0, 0.42), mat('#ffffff', { map: noticeTex }));
+  notice.rotation.y = -Math.PI / 2;
+  notice.position.set(L.rightX - 0.03, 4.1, 2.4);
+  group.add(notice);
+  rightSet.push(notice);
+
+  // ---- front wall: soda machine and change machine (seen when looking round) ----
+  const soda = new Group();
+  box(1.5, 3.6, 1.2, mat('#c8342d'), 0, 1.8, 0, soda);
+  const sodaFace = new Mesh(new PlaneGeometry(1.1, 2.2), glow('#ffe9e0', 1.1));
+  sodaFace.position.set(0, 2.3, -0.61);
+  sodaFace.rotation.y = Math.PI;
+  soda.add(sodaFace);
+  soda.position.set(4.6, 0, L.frontZ - 0.65);
+  group.add(soda);
+  const change = new Group();
+  box(1.0, 2.6, 0.7, mat('#8e959b'), 0, 1.3, 0, change);
+  change.position.set(-4.6, 0, L.frontZ - 0.4);
+  group.add(change);
+
+  // ---- folding table along the front, with a basket ----
+  const table = new Group();
+  box(4.0, 0.08, 1.2, mat('#e9e2d0'), 0, 1.4, 0, table);
+  for (const sx of [-1.85, 1.85]) for (const sz of [-0.5, 0.5]) box(0.07, 1.4, 0.07, steelDark, sx, 0.7, sz, table);
+  box(0.9, 0.45, 0.6, mat('#6aa6d8'), -0.8, 1.66, 0, table);
+  table.position.set(0, 0, L.frontZ - 1.2);
+  group.add(table);
+
+  // ---- rug: the round mat in the middle (the dance spot) ----
+  const rug = new Group();
+  for (const [r, y, c] of [[1.9, 0.004, '#f6b6a8'], [1.62, 0.006, '#fff0ea'], [1.05, 0.008, '#9ad1c8'], [0.82, 0.01, '#e8f6f2']]) {
+    const ring = new Mesh(new CircleGeometry(r, 56), mat(c));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = y;
+    ring.receiveShadow = true;
+    rug.add(ring);
+  }
+  rug.position.set(L.rug.x, 0, L.rug.z);
+  group.add(rug);
+
+  // ---- sky behind the glass ----
   const skyMat = new ShaderMaterial({
     vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: BackSide, depthWrite: false,
     uniforms: {
-      uTopA: { value: new Color('#a8d8f0') }, uHorA: { value: new Color('#ffe9c4') }, uBotA: { value: new Color('#ffd7a8') },
-      uTopB: { value: new Color('#a8d8f0') }, uHorB: { value: new Color('#ffe9c4') }, uBotB: { value: new Color('#ffd7a8') },
-      uStars: { value: new Vector2(0, 0) }, uClouds: { value: new Vector2(1, 1) },
+      uTopA: { value: new Color('#1b2140') }, uHorA: { value: new Color('#3a3f6a') }, uBotA: { value: new Color('#202030') },
+      uTopB: { value: new Color('#1b2140') }, uHorB: { value: new Color('#3a3f6a') }, uBotB: { value: new Color('#202030') },
+      uStars: { value: new Vector2(0, 0) }, uClouds: { value: new Vector2(0, 0) },
       uMix: { value: 0 }, uTime: surface.uSurfTime,
     },
   });
@@ -275,134 +487,59 @@ export function buildShell(render, doorX) {
   sky.frustumCulled = false;
   group.add(sky);
 
-  // ---- the big window: what is outside changes with the song ----
-  const mw = LAYOUT.mainWindow;
-  const win = new Group();
-  win.position.set(mw.x, mw.y, mw.z);
-  const viewMat = makeWorldView('meadow', { width: mw.w, height: mw.h, seed: 3 });
-  const view = new Mesh(new PlaneGeometry(mw.w, mw.h), viewMat);
-  view.position.z = 0.02;
-  win.add(view);
-  const bar = (w, h, x, y) => { const b = solid(new BoxGeometry(w, h, 0.1), '#fff6ea', o); b.position.set(x, y, 0.05); win.add(b); return b; };
-  bar(mw.w + 0.24, 0.12, 0, mw.h / 2 + 0.06);
-  bar(mw.w + 0.24, 0.12, 0, -mw.h / 2 - 0.06);
-  bar(0.12, mw.h, -mw.w / 2 - 0.06, 0);
-  bar(0.12, mw.h, mw.w / 2 + 0.06, 0);
-  bar(0.07, mw.h, 0, 0);
-  bar(mw.w, 0.07, 0, 0);
-  const sill = solid(new BoxGeometry(mw.w + 0.5, 0.09, 0.26), '#fff6ea', o);
-  sill.position.set(0, -mw.h / 2 - 0.15, 0.13);
-  win.add(sill);
-  group.add(win);
-
-  // ---- rug ----
-  const rug = new Group();
-  for (const [r, y, c] of [[1.9, 0.004, '#f6b6a8'], [1.62, 0.006, '#fff0ea'], [1.05, 0.008, '#9ad1c8'], [0.82, 0.01, '#e8f6f2']]) {
-    const ring = new Mesh(new CircleGeometry(r, 56), toon(c));
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = y;
-    ring.receiveShadow = true;
-    rug.add(ring);
-  }
-  rug.position.set(LAYOUT.rug.x, 0, LAYOUT.rug.z);
-  group.add(rug);
-
-  // ---- the magic door friends arrive through ----
-  const door = new Group();
-  const doorFrame = solid(new BoxGeometry(1.25, 2.3, 0.12), '#c98f5e', o);
-  doorFrame.position.y = 1.15;
-  door.add(doorFrame);
-  const portalMat = new MeshBasicMaterial({ color: new Color('#8a6a55') });
-  const portal = new Mesh(new PlaneGeometry(0.98, 2.0), portalMat);
-  portal.position.set(0, 1.08, 0.07);
-  door.add(portal);
-  const knob = new Mesh(new SphereGeometry(0.05, 12, 8), glow('#ffd24d'));
-  knob.position.set(-0.36, 1.05, 0.1);
-  door.add(knob);
-  door.position.set(doorX, 0, LAYOUT.backZ + 0.08);
-  group.add(door);
-  const doorLight = new PointLight('#ffffff', 0, 4.5, 2);
-  doorLight.position.set(doorX, 1.2, LAYOUT.backZ + 0.8);
-  group.add(doorLight);
-  const doorState = { color: new Color('#8a6a55'), target: new Color('#8a6a55'), glow: 0, glowTarget: 0 };
-
-  // ---- string lights along the back wall ----
-  const bulbs = [];
-  const bulbColors = ['#ffd27a', '#ff9e9e', '#9ee6ff', '#c8ff9e'];
-  const wirePts = [];
-  const N = 24;
-  for (let i = 0; i < N; i++) {
-    const k = i / (N - 1);
-    const x = LAYOUT.leftX + 0.3 + k * (LAYOUT.wallEndX - LAYOUT.leftX - 0.9);
-    const y = 3.72 - Math.sin(((k * 3) % 1) * Math.PI) * 0.22;
-    wirePts.push(new Vector3(x, y + 0.05, LAYOUT.backZ + 0.07));
-    const m = glow(bulbColors[i % 4], 1.8);
-    const b = new Mesh(new SphereGeometry(0.05, 10, 8), m);
-    b.position.set(x, y, LAYOUT.backZ + 0.09);
-    group.add(b);
-    bulbs.push({ m, b, base: new Color(bulbColors[i % 4]), phase: i * 1.7 });
-  }
-  const wire = new Mesh(new TubeGeometry(new CatmullRomCurve3(wirePts), 80, 0.012, 5), new MeshBasicMaterial({ color: render.outlineColor }));
-  group.add(wire);
-
-  // ---- lights ----
+  // ---- lights: fluorescent wash from above, plus the vibe's accents ----
   const hemi = new HemisphereLight('#fff1dc', '#b48a6a', 1.25);
   group.add(hemi);
   const sun = new DirectionalLight('#ffe2b8', 2.4);
-  sun.position.set(-3.5, 6.5, 4.5);
+  sun.position.set(-1.5, 11, 5.5);
+  sun.target.position.set(0, 0, 1.5);
+  group.add(sun.target);
   sun.castShadow = true;
   sun.shadow.mapSize.set(render.shadowMapSize, render.shadowMapSize);
-  Object.assign(sun.shadow.camera, { left: -6.5, right: 6.5, top: 5, bottom: -4, near: 0.5, far: 22 });
+  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 8, bottom: -7, near: 1, far: 24 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
-  sun.shadow.radius = 3;
+  sun.shadow.radius = 5;
   group.add(sun);
   const lamp = new PointLight('#ffb070', 2.2, 5.5, 2);
   lamp.position.set(4.4, 2.0, -1.6);
   group.add(lamp);
-  const accents = [new PointLight('#ff3ea5', 0, 9, 1.6), new PointLight('#2de2e6', 0, 9, 1.6)];
-  accents[0].position.set(-3.2, 3.2, 1.4);
-  accents[1].position.set(3.2, 3.2, 1.4);
+  const accents = [new PointLight('#ff3ea5', 0, 10, 1.6), new PointLight('#2de2e6', 0, 10, 1.6)];
+  accents[0].position.set(-3.2, 4.2, 1.4);
+  accents[1].position.set(3.2, 4.2, 1.4);
   group.add(...accents);
+  // the dryers' warm glow spills onto the floor on the right
+  const dryerGlow = new PointLight('#ffb36b', 1.4, 7, 2);
+  dryerGlow.position.set(L.rightX - 2.2, 1.4, 2.6);
+  group.add(dryerGlow);
 
   return {
     group, surface, sky: skyMat, view: viewMat, window: win,
     tints: { floor: floorTint, back: backTint, side: sideTint },
     lights: { hemi, sun, lamp, accents },
-    bulbs, drifters, rug,
-    /**
-     * True while the camera is beyond the left wall. The wall then steps out of
-     * the way (doll's-house style), and so should whatever hangs on it.
-     */
+    bulbs, drifters: [], rug,
+    /** True while the camera is beyond the left wall; whatever hangs on that wall steps out of the way. */
     get outsideLeft() { return seen.outsideLeft; },
     /** Lights the door with a colour, or closes it with null. */
     setDoor(color) {
-      doorState.target.set(color ?? '#8a6a55');
+      doorState.target.set(color ?? '#2b3a4a');
       doorState.glowTarget = color ? 1 : 0;
     },
     /**
-     * Advances what moves by itself: the door glow, the drifting planks.
+     * Advances what moves by itself: the door glow, the tumbling dryers.
      * @param {number} t Seconds since start.
      * @param {number} dt
-     * @param {number} float 0..1, how weightless the room is.
      */
-    update(t, dt, float) {
+    update(t, dt) {
       for (const m of leftSet) m.visible = !seen.outsideLeft;
+      for (const m of rightSet) m.visible = !seen.outsideRight;
       const k = 1 - Math.exp(-dt / 0.3);
       doorState.color.lerp(doorState.target, k);
       doorState.glow += (doorState.glowTarget - doorState.glow) * k;
       portalMat.color.copy(doorState.color).multiplyScalar(1 + doorState.glow * (0.5 + 0.25 * Math.sin(t * 5)));
       doorLight.color.copy(doorState.color);
       doorLight.intensity = doorState.glow * 6;
-      for (const d of drifters) {
-        const lift = float * (0.4 + d.k * 0.8);
-        d.m.position.set(
-          d.base.x + Math.sin(t * 0.21 + d.phase) * 0.12,
-          d.base.y + Math.sin(t * 0.5 + d.phase) * (0.08 + d.k * 0.1) + lift,
-          d.base.z + Math.cos(t * 0.17 + d.phase) * 0.08,
-        );
-        d.m.rotation.set(Math.sin(t * 0.3 + d.phase) * 0.12 * (1 + d.k * 2), d.phase + t * d.spin * 0.3 * d.k, Math.cos(t * 0.26 + d.phase) * 0.1 * (1 + d.k * 3));
-      }
+      for (const d of tumblers) d.tex.rotation = t * d.speed;
     },
   };
 }

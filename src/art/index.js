@@ -400,7 +400,7 @@ export function createRoomArt({ render, doorX, vibes: vibesConfig, vibe: startVi
     addResident(row, { fanfare = false, delaySec = 0, from = null } = {}) {
       if (!row?.id || fragments.has(row.id)) return null;
       const world = worldTypeFor(row);
-      const slot = pickSlot(world, takenSlots);
+      const slot = pickSlot(world, fanfare ? takenSlots : new Set([...takenSlots, 0]));
       if (slot < 0) return null;
       takenSlots.add(slot);
       const def = FRAGMENT_SLOTS[slot];
