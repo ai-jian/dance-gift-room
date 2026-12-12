@@ -462,7 +462,7 @@ export async function runGame(G) {
       { label: t('hatch.step.to3d'), v2: 'imageTo3D' },
       { label: t(`hatch.step.${usesShapes ? 'shapes' : S.bodyType === 'morph' ? 'morph' : S.bodyType === 'limb' ? 'limb' : 'rig'}`), v2: null },
     ];
-    const list = hud.panel('hatch-steps chip-card', `<h3>${t('hatch.title', { name: esc(S.name) })}</h3><ol>${steps.map((s) => `<li><span>${esc(s.label)}</span>${s.v2 ? '<em>V2Fun</em>' : ''}</li>`).join('')}</ol><p>${esc(t('hatch.tap'))}</p>`);
+    const list = hud.panel('hatch-steps chip-card', `<h3>${t('hatch.title', { name: esc(S.name) })}</h3><ol>${steps.map((s) => `<li><span>${esc(s.label)}</span>${s.v2 ? `<em>V2Fun${v2fun.state.mode === 'real' ? '' : ` · ${esc(t('v2.via.mock'))}`}</em>` : ''}</li>`).join('')}</ol><p>${esc(t('hatch.tap'))}</p>`);
     await mark('hatch');
     const items = list.querySelectorAll('li');
     let front = pictureUrl;
