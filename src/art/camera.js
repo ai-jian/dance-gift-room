@@ -12,7 +12,8 @@
  */
 
 /** The title shot at 16:9 and wider. Distance 13.9: just inside the stage's orbit limit of 14. */
-export const TITLE_SHOT = { pos: [0, 3.9, 10.05], target: [0, 2.3, -1.2], fov: 52 };
+/** Out on the night street, looking in through the storefront glass (free: the orbit limits do not apply). */
+export const TITLE_SHOT = { pos: [-7.0, 2.3, -18.5], target: [-0.9, 3.0, -1.0], fov: 40, free: true };
 
 /** Where the push-in from the title ends: the stage's `wide` shot. */
 export const ENTER_SHOT = { pos: [0, 2.7, 8.6], target: [0, 1.0, 0], fov: 34, sec: 2.6 };
@@ -35,7 +36,7 @@ export function titleShot(aspect) {
   const halfH = Math.tan((TITLE_SHOT.fov * Math.PI) / 360) * REF_ASPECT; // tan of half the horizontal angle at 16:9
   const want = (Math.atan(halfH / a) * 360) / Math.PI;
   const fov = Math.min(MAX_FOV, want);
-  const fits = want <= MAX_FOV + 0.5;
+  const fits = true;
   return {
     pos: [...TITLE_SHOT.pos],
     target: fits ? [...TITLE_SHOT.target] : [1.9, 1.0, -0.2],

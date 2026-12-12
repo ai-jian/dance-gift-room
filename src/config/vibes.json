@@ -23,11 +23,11 @@
       },
       "art": {
         "lights": {
-          "hemi": 1.25,
-          "hemiSky": "#f4faf2",
-          "hemiGround": "#a89a86",
-          "sun": 2.4,
-          "sunColor": "#f2fbf6",
+          "hemi": 0.9,
+          "hemiSky": "#eef5d2",
+          "hemiGround": "#8c8a6e",
+          "sun": 2.1,
+          "sunColor": "#eef4cf",
           "lamp": 1.6,
           "lampColor": "#a8e3ff",
           "bulbs": 1.5,
@@ -43,11 +43,11 @@
           "stars": 0
         },
         "sky": {
-          "top": "#63b8ee",
-          "horizon": "#ffcf9e",
-          "bottom": "#ffb586",
+          "top": "#0b1320",
+          "horizon": "#1d2b33",
+          "bottom": "#0a0f12",
           "stars": 0,
-          "clouds": 1
+          "clouds": 0
         },
         "outside": "city",
         "ring": "#ffc56e",
@@ -58,9 +58,9 @@
         ],
         "particles": {
           "kind": "motes",
-          "count": 90,
+          "count": 24,
           "color": "#fff1c9",
-          "size": 0.05
+          "size": 0.035
         },
         "setPieces": [
           "rainCloud"

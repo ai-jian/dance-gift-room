@@ -4,7 +4,7 @@
  * scripted test runs advance everything together).
  */
 import {
-  ACESFilmicToneMapping, HalfFloatType, PCFShadowMap, PerspectiveCamera, Scene, Vector2, Vector3,
+  ACESFilmicToneMapping, Color, HalfFloatType, PCFShadowMap, PerspectiveCamera, Scene, Vector2, Vector3,
   WebGLRenderTarget, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -12,6 +12,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 /** Waits and tweens measured in game seconds. */
 export class Scheduler {
@@ -40,6 +41,30 @@ export class Scheduler {
     return new Promise((resolve) => this.tasks.push({ start: this.time, duration: sec, fn, resolve }));
   }
 }
+
+/**
+ * The painterly finish, in display colours: pulls saturation down, tints
+ * shadows and highlights (night teal under fluorescent yellow-green), adds a
+ * soft vignette and a moving grain like canvas texture.
+ */
+const GRADE = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `
+    uniform sampler2D tDiffuse; uniform float uSat, uGrain, uVignette, uTime; uniform vec3 uShadow, uHigh; varying vec2 vUv;
+    float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec4 c = texture2D(tDiffuse, vUv);
+      float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+      vec3 col = mix(vec3(l), c.rgb, uSat);
+      col *= mix(uShadow, uHigh, smoothstep(0.05, 0.85, l));
+      vec2 d = vUv - 0.5;
+      col *= 1.0 - uVignette * smoothstep(0.25, 0.8, dot(d, d) * 2.2);
+      float n = h(floor(vUv * vec2(900.0, 520.0)) + fract(uTime) * 17.0) - 0.5;
+      col += n * uGrain;
+      gl_FragColor = vec4(col, c.a);
+    }`,
+};
 
 const SHOTS = {
   wide: { pos: [0, 2.7, 8.6], target: [0, 1.0, 0] },
@@ -85,8 +110,19 @@ export function createStage(canvas, render, opts = {}) {
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new UnrealBloomPass(new Vector2(1, 1), render.bloomStrength, render.bloomRadius, render.bloomThreshold));
   composer.addPass(new OutputPass());
+  const grade = render.grade ? new ShaderPass(GRADE) : null;
+  if (grade) {
+    const g = render.grade;
+    Object.assign(grade.uniforms, {
+      uSat: { value: g.saturation }, uGrain: { value: g.grain }, uVignette: { value: g.vignette },
+      uShadow: { value: new Color(g.shadowTint) }, uHigh: { value: new Color(g.highlightTint) }, uTime: { value: 0 },
+    });
+    grade.material.uniforms = grade.uniforms;
+    composer.addPass(grade);
+  }
 
-  const shot = { from: null, to: null, k: 1, duration: 1, widen: 1 };
+  // `free`: a scripted shot the orbit limits must not clamp (the title shot stands out on the street)
+  const shot = { from: null, to: null, k: 1, duration: 1, widen: 1, free: false, freeFrom: false };
   const baseFov = camera.fov;
   const setFov = (f) => { if (Math.abs(camera.fov - f) > 1e-3) { camera.fov = f; camera.updateProjectionMatrix(); } };
   const tmpA = new Vector3(), tmpB = new Vector3(), tmpP = new Vector3();
@@ -133,6 +169,7 @@ export function createStage(canvas, render, opts = {}) {
      */
     setShot(name, sec = 1.4) {
       const s = SHOTS[name] ?? SHOTS.wide;
+      shot.freeFrom = shot.free; shot.free = false;
       shot.from = { pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
       const target = new Vector3(...s.target);
       const pos = new Vector3(...s.pos).sub(target).multiplyScalar(shot.widen).add(target);
@@ -147,6 +184,7 @@ export function createStage(canvas, render, opts = {}) {
      * @param {number} [sec] Real seconds the move takes; 0 cuts.
      */
     shotTo(s, sec = 1.4) {
+      shot.freeFrom = shot.free; shot.free = !!s.free;
       shot.from = { pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
       shot.to = { pos: new Vector3(...s.pos), target: new Vector3(...s.target), fov: s.fov ?? baseFov };
       shot.k = sec <= 0 ? 1 : 0;
@@ -160,6 +198,7 @@ export function createStage(canvas, render, opts = {}) {
      * @param {number} [sec] Real seconds the move takes.
      */
     focusOn(x, z, sec = 1.2) {
+      shot.freeFrom = shot.free; shot.free = false;
       shot.from = { pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
       // aim low so the pair sits in the upper half, clear of the cards at the bottom
       const target = new Vector3(x, 0.1, z);
@@ -186,7 +225,11 @@ export function createStage(canvas, render, opts = {}) {
         controls.target.copy(tmpB.copy(shot.from.target).lerp(shot.to.target, e));
         setFov(shot.from.fov + (shot.to.fov - shot.from.fov) * e);
       }
-      controls.update();
+      const free = shot.free || (shot.freeFrom && shot.k < 1);
+      controls.enabled = !free;
+      if (free) camera.lookAt(controls.target);
+      else controls.update();
+      if (grade) grade.uniforms.uTime.value = (grade.uniforms.uTime.value + 0.37) % 1000;
       composer.render();
     },
     /**

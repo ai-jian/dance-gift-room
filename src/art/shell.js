@@ -19,8 +19,8 @@
  */
 import {
   BackSide, BoxGeometry, CircleGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry,
-  FrontSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, PlaneGeometry, PointLight, RepeatWrapping,
-  ShaderMaterial, Shape, SphereGeometry, TorusGeometry, Vector2,
+  FrontSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, RepeatWrapping,
+  ShaderMaterial, Shape, ShapeGeometry, SphereGeometry, TorusGeometry, Vector2,
 } from 'three';
 import { canvasTexture, glow, toon } from './kit.js';
 import { createSurfaceUniforms, patchSurface } from './surfaceFx.js';
@@ -36,7 +36,7 @@ export const LAYOUT = {
   wallHeight: 6.0,
   wallEndX: 6.2,
   floorEndX: 6.2,
-  mainWindow: { x: -2.4, y: 3.35, z: -3.14, w: 4.6, h: 2.5 },
+  mainWindow: { x: -1.9, y: 2.7, z: -3.14, w: 7.2, h: 4.3 },
   rug: { x: 0, z: 0.4 },
   washer: { w: 1.3, h: 2.0, d: 1.35 },
   dryer: { w: 1.45, h: 1.6, d: 1.45 },
@@ -50,8 +50,8 @@ const ROOM_D = LAYOUT.frontZ - LAYOUT.backZ;
 /** Checkered vinyl tiles, a little worn. One texture repeat = 2 x 2 tiles. */
 function floorTexture() {
   const t = canvasTexture(256, 256, (g) => {
-    const a = '#efe6d2';
-    const b = '#2f6f73';
+    const a = '#ddd6bd';
+    const b = '#6f8f86';
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
       g.fillStyle = (i + j) % 2 ? b : a;
       g.fillRect(i * 128, j * 128, 128, 128);
@@ -76,14 +76,14 @@ function floorTexture() {
 function wallTexture(widthUnits) {
   const H = 1024;
   const t = canvasTexture(256, H, (g, w, h) => {
-    g.fillStyle = '#f4ecd9'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#d9dcb6'; g.fillRect(0, 0, w, h);
     const tileTop = h - (2.3 / LAYOUT.wallHeight) * h;
-    g.fillStyle = '#a9d8cf'; g.fillRect(0, tileTop, w, h - tileTop);
+    g.fillStyle = '#bcd2bd'; g.fillRect(0, tileTop, w, h - tileTop);
     g.fillStyle = 'rgba(255,255,255,0.55)';
     const s = (0.32 / LAYOUT.wallHeight) * h;
     for (let y = h; y > tileTop; y -= s) g.fillRect(0, y - 2, w, 2);
     for (let x = 0; x < w; x += 64) g.fillRect(x, tileTop, 2, h - tileTop);
-    g.fillStyle = '#2f6f73'; g.fillRect(0, tileTop - 10, w, 12);
+    g.fillStyle = '#4f6f68'; g.fillRect(0, tileTop - 10, w, 12);
     g.fillStyle = '#e0d4bb'; g.fillRect(0, 0, w, 14);
   });
   t.wrapS = RepeatWrapping;
@@ -158,6 +158,109 @@ void main() {
 }
 `;
 
+// ---------------------------------------------------------------- the street outside
+
+/**
+ * What is outside the storefront: the building's dark facade (with the same
+ * holes as the back wall, so the lit room shows through), a sidewalk, a wet
+ * street with a lamp post, and dark buildings with a few lit windows across
+ * the street. Seen on the title shot, from the street looking in.
+ * @param {Shape} storefront The back wall's outline with its window and door holes.
+ * @param {number} doorX
+ */
+function buildStreet(storefront, doorX) {
+  const group = new Group();
+  const L = LAYOUT;
+  const facadeMat = toon('#2f3f3c', { side: DoubleSide });
+  const facade = new Mesh(new ShapeGeometry(storefront), facadeMat);
+  facade.position.z = L.backZ - 0.22;
+  facade.castShadow = true;
+  facade.receiveShadow = true;
+  group.add(facade);
+  const add = (w, h, d, color, x, y, z, o = {}) => {
+    const m = new Mesh(new BoxGeometry(w, h, d), o.glow ? glow(color, o.glow) : toon(color));
+    m.position.set(x, y, z);
+    m.castShadow = !o.glow && o.shadow !== false;
+    m.receiveShadow = !o.glow;
+    group.add(m);
+    return m;
+  };
+  // the building around the shop: wider and taller than the room
+  const fz = L.backZ - 0.45;
+  add(1.6, 9.5, 0.5, '#1c2625', L.leftX - 0.8, 4.75, fz);
+  add(1.6, 9.5, 0.5, '#1c2625', L.rightX + 0.8, 4.75, fz);
+  add(ROOM_W + 3.2, 3.5, 0.5, '#1a2322', 0, L.ceiling + 1.75, fz);
+  add(ROOM_W + 3.4, 0.25, 0.8, '#2d3b39', 0, L.ceiling + 0.1, fz - 0.1);
+  // sidewalk, curb, street
+  const walk = add(40, 0.12, 4.2, '#6b756f', 0, -0.06, L.backZ - 2.3);
+  walk.castShadow = false;
+  add(40, 0.2, 0.25, '#5d6762', 0, -0.05, L.backZ - 4.4, { shadow: false });
+  const streetMat = new MeshStandardMaterial({ color: '#1e2a2c', roughness: 0.32, metalness: 0 });
+  const street = new Mesh(new PlaneGeometry(60, 16), streetMat);
+  street.rotation.x = -Math.PI / 2;
+  street.position.set(0, -0.12, L.backZ - 12.5);
+  street.receiveShadow = true;
+  group.add(street);
+  add(40, 0.12, 3.5, '#3c4542', 0, -0.06, L.backZ - 22.2, { shadow: false });
+  // lamp post on the corner
+  const lx = -9.5; const lz = L.backZ - 4.0;
+  add(0.16, 7.2, 0.16, '#202a2a', lx, 3.6, lz);
+  add(0.9, 0.12, 0.12, '#202a2a', lx + 0.4, 7.15, lz);
+  const head = new Mesh(new SphereGeometry(0.22, 14, 10), glow('#ffe2a8', 2.2));
+  head.position.set(lx + 0.8, 6.95, lz);
+  group.add(head);
+  const lampLight = new PointLight('#ffcf8a', 160, 22, 1.6);
+  lampLight.position.set(lx + 0.8, 6.7, lz);
+  // the block across the street, dark, with a few windows lit at 3 a.m.
+  const rand = (() => { let a = 7; return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; })();
+  const across = L.backZ - 25;
+  let x = -26;
+  while (x < 26) {
+    const w = 5 + rand() * 5;
+    const h = 7 + rand() * 9;
+    add(w, h, 6, rand() > 0.5 ? '#151d22' : '#1b2228', x + w / 2, h / 2, across - 3, { shadow: false });
+    for (let fy = 1.6; fy < h - 1; fy += 2.2) {
+      for (let fx = x + 0.9; fx < x + w - 0.9; fx += 1.5) {
+        if (rand() < 0.16) add(0.7, 1.0, 0.05, rand() > 0.3 ? '#e8b86a' : '#9fc4c8', fx + 0.35, fy, across + 0.02, { glow: 1.3 });
+      }
+    }
+    x += w + 0.3;
+  }
+  // a building on the near corner, running down the side street like in the painting
+  add(8, 11, 14, '#161e21', -18, 5.5, L.backZ - 5, { shadow: false });
+  // an old car parked by the curb
+  const car = new Group();
+  const body = toon('#2b3a3f');
+  const c1 = new Mesh(new BoxGeometry(4.4, 0.75, 1.9), body); c1.position.y = 0.75; car.add(c1);
+  const c2 = new Mesh(new BoxGeometry(2.3, 0.65, 1.7), body); c2.position.set(-0.2, 1.42, 0); car.add(c2);
+  for (const [wx, wz] of [[-1.4, 0.95], [1.4, 0.95], [-1.4, -0.95], [1.4, -0.95]]) {
+    const wheel = new Mesh(new CylinderGeometry(0.38, 0.38, 0.25, 16), toon('#0d1112'));
+    wheel.rotation.x = Math.PI / 2; wheel.position.set(wx, 0.38, wz); car.add(wheel);
+  }
+  car.position.set(-12.5, -0.12, L.backZ - 6.2);
+  car.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  group.add(car);
+  // the shop's sign over the glass, and the light the room throws onto the sidewalk
+  const signTex = canvasTexture(1024, 180, (g, w, h) => {
+    g.fillStyle = '#16302f'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f6efd2';
+    g.font = '800 110px "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    if ('letterSpacing' in g) g.letterSpacing = '22px';
+    g.fillText('LAUNDROMAT', w / 2, h / 2 + 6, w - 80);
+  });
+  const sign = new Mesh(new PlaneGeometry(6.2, 1.09), new MeshBasicMaterial({ map: signTex, color: new Color(1.15, 1.15, 1.05) }));
+  sign.rotation.y = Math.PI;
+  const mw = L.mainWindow;
+  sign.position.set(mw.x, L.ceiling + 0.8, L.backZ - 0.72);
+  group.add(sign);
+  const spill = new PointLight('#e9f0c8', 14, 9, 1.6);
+  spill.position.set(mw.x, 0.7, L.backZ - 1.6);
+  group.add(spill);
+  void doorX;
+  return { group, lampLight };
+}
+
 // ---------------------------------------------------------------- builder
 
 /**
@@ -192,8 +295,9 @@ export function buildShell(render, doorX) {
   // the floor is always drawn, so it is where the shell learns where the camera is
   const seen = { outsideLeft: false, outsideRight: false };
   floor.onBeforeRender = (renderer, scene, camera) => {
-    seen.outsideLeft = camera.position.x < L.leftX + 0.3;
-    seen.outsideRight = camera.position.x > L.rightX - 0.3;
+    const inZ = camera.position.z > L.backZ;
+    seen.outsideLeft = inZ && camera.position.x < L.leftX + 0.3;
+    seen.outsideRight = inZ && camera.position.x > L.rightX - 0.3;
   };
 
   // ---- walls (one-sided, facing in: from outside they step out of the way) ----
@@ -281,7 +385,7 @@ export function buildShell(render, doorX) {
     g.fillStyle = '#d8f6ff';
     g.fillText('24 HOURS', w * 0.5, h * 0.76);
   });
-  const neon = new Mesh(new PlaneGeometry(1.25, 0.47), new MeshBasicMaterial({ map: neonTex, transparent: true, depthWrite: false, color: new Color(1.6, 1.6, 1.6) }));
+  const neon = new Mesh(new PlaneGeometry(1.25, 0.47), new MeshBasicMaterial({ map: neonTex, transparent: true, depthWrite: false, side: DoubleSide, color: new Color(1.6, 1.6, 1.6) }));
   neon.position.set(mw.w / 2 - 0.85, mw.h / 2 - 0.45, 0.04);
   win.add(neon);
   group.add(win);
@@ -296,8 +400,8 @@ export function buildShell(render, doorX) {
     g.fillText('LAUNDROMAT', w / 2, h / 2 + 6, w - 80);
     g.fillStyle = '#ffcf5a'; g.fillRect(0, h - 10, w, 10); g.fillRect(0, 0, w, 10);
   });
-  const sign = new Mesh(new PlaneGeometry(4.4, 0.69), new MeshBasicMaterial({ map: signTex, color: new Color(1.25, 1.25, 1.25) }));
-  sign.position.set(mw.x, mw.y + mw.h / 2 + 0.6, L.backZ + 0.03);
+  const sign = new Mesh(new PlaneGeometry(4.0, 0.62), new MeshBasicMaterial({ map: signTex, color: new Color(1.25, 1.25, 1.25) }));
+  sign.position.set(mw.x, mw.y + mw.h / 2 + 0.55, L.backZ + 0.03);
   group.add(sign);
 
   // ---- the glass front door friends come in through ----
@@ -325,7 +429,7 @@ export function buildShell(render, doorX) {
 
   // ---- washers along the left wall ----
   const W = L.washer;
-  const enamel = mat('#f3f1ec');
+  const enamel = mat('#e8eae2');
   const chrome = mat('#c3c8cc');
   const glassMat = mat('#2c3c4c');
   const panelMat = mat('#4a5560');
@@ -508,6 +612,10 @@ export function buildShell(render, doorX) {
     leftSet.push(b);
   }
 
+  // ---- outside: the storefront's dark facade, the sidewalk, the wet street and the block across it ----
+  const outside = buildStreet(bs, doorX);
+  group.add(outside.group);
+
   // ---- sky behind the glass ----
   const skyMat = new ShaderMaterial({
     vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: BackSide, depthWrite: false,
@@ -531,7 +639,7 @@ export function buildShell(render, doorX) {
   group.add(sun.target);
   sun.castShadow = true;
   sun.shadow.mapSize.set(render.shadowMapSize, render.shadowMapSize);
-  Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 8, bottom: -7, near: 1, far: 24 });
+  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -11, near: 1, far: 30 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
   sun.shadow.radius = 5;
@@ -548,6 +656,7 @@ export function buildShell(render, doorX) {
   dryerGlow.position.set(L.rightX - 2.2, 1.4, 2.6);
   group.add(dryerGlow);
 
+  group.add(outside.lampLight);
   return {
     group, surface, sky: skyMat, view: viewMat, window: win,
     tints: { floor: floorTint, back: backTint, side: sideTint },

@@ -47,7 +47,7 @@ export function worldTypeFor(row) {
 /** Where fragments can go, most visible first. `at` is [x, y, z]; windows face `rotY`. */
 export const FRAGMENT_SLOTS = [
   // slot 0 is kept for the player's own creature (see addResident)
-  { kind: 'window', at: [1.0, 4.15, LAYOUT.backZ + 0.02], rotY: 0, size: [1.15, 1.35] },
+  { kind: 'window', at: [3.3, 4.4, LAYOUT.backZ + 0.02], rotY: 0, size: [1.15, 1.2] },
   { kind: 'window', at: [5.15, 3.9, LAYOUT.backZ + 0.02], rotY: 0, size: [1.1, 1.3] },
   { kind: 'window', at: [LAYOUT.leftX + 0.02, 3.7, -0.7], rotY: Math.PI / 2, size: [1.3, 1.5] },
   { kind: 'window', at: [LAYOUT.leftX + 0.02, 3.7, 3.8], rotY: Math.PI / 2, size: [1.3, 1.5] },
