@@ -566,13 +566,7 @@ export function buildShell(render, doorX) {
   change.position.set(-4.6, 0, L.frontZ - 0.4);
   group.add(change);
 
-  // ---- folding table along the front, with a basket ----
-  const table = new Group();
-  box(4.0, 0.08, 1.2, mat('#dedad2'), 0, 1.4, 0, table);
-  for (const sx of [-1.85, 1.85]) for (const sz of [-0.5, 0.5]) box(0.07, 1.4, 0.07, steelDark, sx, 0.7, sz, table);
-  box(0.9, 0.45, 0.6, mat('#7d5bd6'), -0.8, 1.66, 0, table);
-  table.position.set(0, 0, L.frontZ - 1.2);
-  group.add(table);
+  // (no folding table along the front: the eye-level camera stands there, and its top cut across every shot)
 
   // ---- no rug: the middle of the floor is bare vinyl, with a drain ----
   const rug = new Group();

@@ -66,6 +66,9 @@ const GRADE = {
     }`,
 };
 
+/** The camera never backs further toward the front wall than this (narrow screens widen every shot). */
+const MAX_CAMERA_Z = 9.6;
+
 const SHOTS = {
   // eye level with the creatures (about 1 m tall): the camera looks across the floor, not down on it
   wide: { pos: [0, 1.2, 8.6], target: [0, 0.8, 0] },
@@ -174,6 +177,7 @@ export function createStage(canvas, render, opts = {}) {
       shot.from = { pos: camera.position.clone(), target: controls.target.clone(), fov: camera.fov };
       const target = new Vector3(...s.target);
       const pos = new Vector3(...s.pos).sub(target).multiplyScalar(shot.widen).add(target);
+      pos.z = Math.min(pos.z, MAX_CAMERA_Z);
       shot.to = { pos, target, fov: baseFov };
       shot.k = sec <= 0 ? 1 : 0;
       shot.duration = Math.max(1e-3, sec);
@@ -204,6 +208,7 @@ export function createStage(canvas, render, opts = {}) {
       // aim low so the pair sits in the upper half, clear of the cards at the bottom
       const target = new Vector3(x, 0.35, z);
       const pos = new Vector3(x * 0.85 + 0.2, 1.0, z + 5.6).sub(target).multiplyScalar(shot.widen).add(target);
+      pos.z = Math.min(pos.z, MAX_CAMERA_Z);
       shot.to = { pos, target, fov: baseFov };
       shot.k = 0;
       shot.duration = Math.max(1e-3, sec);

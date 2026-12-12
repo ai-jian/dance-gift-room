@@ -10,7 +10,7 @@
     "catchUpSec": 0.6
   },
   "latency": { "maxOutputSec": 0.3, "limiterSec": 0.004 },
-  "buses": { "master": 0.9, "music": 0.6, "sfx": 1.4, "voice": 1.3, "ambience": 0.5 },
+  "buses": { "master": 0.9, "music": 0.6, "sfx": 1.4, "voice": 1.3, "ambience": 0 },
   "limiter": { "threshold": -9, "knee": 6, "ratio": 12, "attack": 0.003, "release": 0.14, "makeup": 0.62 },
   "softClip": { "knee": 0.7, "ceiling": 0.95 },
   "start": { "doorSec": 1.6, "doorFromHz": 280 },
