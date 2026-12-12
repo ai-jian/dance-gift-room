@@ -324,7 +324,7 @@ export function createRoomArt({ render, doorX, vibes: vibesConfig, vibe: startVi
   const V2FUN_SWAPS = [
     { model: 'washer', slots: () => shell.machines.washers.children, box: [LAYOUT.washer.d, LAYOUT.washer.h, LAYOUT.washer.w], rotY: Math.PI / 2 },
     { model: 'dryer', slots: () => shell.machines.dryers.children, box: [LAYOUT.dryer.d, LAYOUT.dryer.h - 0.04, LAYOUT.dryer.w], rotY: -Math.PI / 2 },
-    { model: 'chairs', slots: () => [shell.machines.chairs], box: [1.9, 1.9, 0.9], rotY: 0 },
+    { model: 'chairs', slots: () => [shell.machines.chairs], box: [2.0, 1.7, 2.6], rotY: 0 },
   ];
   /** V2Fun models that simply stand somewhere: [model, height, x, y, z, rotY]. */
   const V2FUN_DECOR = [

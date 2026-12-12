@@ -47,5 +47,13 @@
 `tools/blender/optimize_glb.py` 减面。调用走开发服务器的 `/api/v2fun` 代理（密钥只在服务器端）。
 生成脚本：每个物件 文生图 → 图生 3D → 下载 GLB；任务号记在下表。
 
-| 文件 | 用途 | 文生图任务 | 图生 3D 任务 |
-|---|---|---|---|
+| 文件 | 用途 | V2Fun 任务号（文生图 / 图生 3D） |
+|---|---|---|
+| `washer.glb` | 左墙 8 台投币洗衣机 | d09e2688-dba9-40bd-a2d2-2b25fae5daae / 15522c10-0133-4725-bb12-8f1b47fed55f / 26ab8445-a2ad-432a-8b65-47e603605afb |
+| `dryer.glb` | 右墙 12 台烘干机 | 02a0a568-e7ab-4332-96fb-2764701717c9 / 5463c18f-5003-4c10-9c4f-32c023f50c52 / b19f6f34-0cde-42c1-8ce1-0c304e310a38 |
+| `boombox.glb` | 收录机（换歌 / “谁的世界？”） | 437ae653-6185-4b20-aaa3-310a7f5fc7cd / aaad6612-e4d6-480c-a3ab-0ad077c90ed4 / ea9690ea-c017-4879-bd9e-143179f7c26f |
+| `cart.glb` | 洗衣推车 | b35bf146-f22d-48e5-930a-ebd28066d6d0 / 3a9d494e-2ecd-4082-837f-74cd17f5e254 / aa2fdcd4-12a5-4354-b4ff-1b3f68d4cc27 |
+| `tv.glb` | 推车上的旧电视 | 3c5dcdc0-101d-4972-b413-5f7f8fae7e43 / ba78fae2-808a-4b6c-991c-67d0b41fc6f5 / 6e7394a8-cf42-48e7-9d19-8f33d42135bd |
+| `chairs.glb` | 窗下的橙色连排椅 | 7eb92c47-e30a-4dd8-b377-ab7d73c81c7a / d854a6de-9268-46d5-9234-fcdbd8b65c03 / 517f10cc-f8b6-4b06-948b-2eccbfc8276a |
+
+植物 `plant.glb`、马克杯 `mug.glb`、牛奶盒 `carton.glb` 是上面 2026-12-10 用 V2Fun 网页版做的，现在也摆进了洗衣房（植物在后墙中间，杯子和牛奶盒在洗衣机顶上）。
