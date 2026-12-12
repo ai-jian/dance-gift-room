@@ -1,9 +1,9 @@
 {
-  "name": "dance-gift-room",
+  "name": "dance-in-a-laundromat",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "舞礼小屋 — your favourite thing comes alive in one small room, makes friends, and friendship becomes a dance. V2Fun 2026 3D AI Hackathon entry.",
+  "description": "Dance in a Laundromat — a 24-hour coin laundromat everyone shares: draw a little someone, give it a dance, make friends who bring their worlds in. V2Fun 2026 3D AI Hackathon entry.",
   "scripts": {
     "dev": "vite --port 5180 --strictPort --host 127.0.0.1",
     "build": "vite build",

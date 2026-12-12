@@ -1143,7 +1143,7 @@ export async function runGame(G) {
           const blob = await G.recordClip(config.share, (left) => { btn.textContent = t('share.recording', { left }); });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = `dance-gift-room-${S.name}.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`;
+          a.download = `dance-in-a-laundromat-${S.name}.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(a.href), 1000);
           music.sfx.play('share', { voice: myVoice() });

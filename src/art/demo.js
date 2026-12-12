@@ -226,11 +226,11 @@ if (params.has('sheet')) {
   }).join('');
   sheet.innerHTML = `<div style="display:flex;gap:28px">${chips}</div>
     <div style="margin-top:22px;font-family:${FONT_ROUND.replace(/"/g, '&quot;')}">
-      <div style="font-size:50px;font-weight:700;letter-spacing:.08em;text-shadow:3px 3px 0 #ffd24d">舞礼小屋 Dance Gift Room</div>
+      <div style="font-size:50px;font-weight:700;letter-spacing:.08em;text-shadow:3px 3px 0 #ffd24d">Dance in a Laundromat</div>
       <div style="font-size:25px;font-weight:700">交到朋友了！ You made a friend! 0123456789 ♪ ★ ♥</div>
       <div style="font-size:19px">如果这间小屋里住着全世界的舞步呢？ What if one room held every dance in the world?</div>
     </div>
-    <div style="margin-top:14px;font-family:'Kaiti SC','STKaiti',serif;font-size:50px;font-weight:700;letter-spacing:.08em;opacity:.55">舞礼小屋 Dance Gift Room <span style="font-size:15px;font-family:sans-serif">(before: kaiti)</span></div>`;
+    <div style="margin-top:14px;font-family:'Kaiti SC','STKaiti',serif;font-size:50px;font-weight:700;letter-spacing:.08em;opacity:.55">Dance in a Laundromat <span style="font-size:15px;font-family:sans-serif">(before: kaiti)</span></div>`;
   document.body.append(sheet);
 }
 

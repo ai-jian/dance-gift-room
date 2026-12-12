@@ -1,5 +1,5 @@
 /**
- * 舞礼小屋 — music, sound effects and creature voices.
+ * Dance in a Laundromat — music, sound effects and creature voices.
  *
  *   import { createMusic } from './audio/index.js';
  *   const music = createMusic();          // the beat clock starts running at once, silently
