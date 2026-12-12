@@ -1,0 +1,477 @@
+{
+  "places": [
+    {
+      "id": "home",
+      "nameZh": "家，03:47",
+      "nameEn": "Home, 03:47",
+      "hue": "orange",
+      "describe": "A small city apartment at 3:47 in the night, one tungsten lamp, a humming fridge, an unmade bed, a quiet place to rest.",
+      "describeZh": "凌晨三点四十七分的小公寓，一盏钨丝灯，冰箱嗡嗡响，床没有铺，是休息的地方。",
+      "arrivalLineZh": "03:47。家里只有冰箱在响。",
+      "arrivalLineEn": "03:47. Only the fridge is making a sound."
+    },
+    {
+      "id": "corridor",
+      "nameZh": "没有门牌的楼道",
+      "nameEn": "The Corridor Without Numbers",
+      "hue": "green",
+      "describe": "An apartment building corridor late at night with identical locked doors and no door numbers, neighbours' shoes and parked bicycles, a stairwell and a green exit sign.",
+      "describeZh": "深夜的居民楼楼道，一模一样上了锁的门，没有门牌，邻居的鞋和自行车，楼梯间，绿色的安全出口灯。",
+      "arrivalLineZh": "每扇门都一样，没有门牌。",
+      "arrivalLineEn": "Every door is the same. None has a number."
+    },
+    {
+      "id": "laundromat",
+      "nameZh": "凌晨三点的自助洗衣房",
+      "nameEn": "The 3 a.m. Laundromat",
+      "hue": "green",
+      "describe": "A self-service laundromat at three in the morning, rows of washing machines and dryers with round glass doors turning, wet clothes, detergent smell, plastic chairs under fluorescent tubes, nobody waiting.",
+      "describeZh": "凌晨三点的自助洗衣房，一排排滚筒洗衣机和烘干机在转，湿衣服，洗衣粉的味道，日光灯下的塑料椅，没有人在等。",
+      "arrivalLineZh": "滚筒空转着，没有人等。",
+      "arrivalLineEn": "The drums turn. Nobody is waiting."
+    },
+    {
+      "id": "platform",
+      "nameZh": "末班车开走以后的站台",
+      "nameEn": "The Platform After the Last Train",
+      "hue": "orange",
+      "describe": "An empty railway station platform just after the last train has left, a timetable board, a clock, cold benches, rails in the rain under sodium lamps, the daily commute and waiting.",
+      "describeZh": "末班车刚开走的空站台，时刻表，站钟，冰凉的长椅，钠灯下淋着雨的铁轨，每天的通勤和等待。",
+      "arrivalLineZh": "末班车刚走，灯还亮着。",
+      "arrivalLineEn": "The last train has gone. The lamps are still on."
+    },
+    {
+      "id": "konbini",
+      "nameZh": "不打烊的便利店",
+      "nameEn": "The Shop That Never Closes",
+      "hue": "violet",
+      "describe": "A twenty-four hour convenience store at night, bright shelves of instant noodles, snacks and packaged food, a drinks fridge, a hot food counter, a neon sign, late night errands.",
+      "describeZh": "夜里二十四小时营业的便利店，货架上摆满泡面、零食和包装食品，饮料冷柜，热食柜台，霓虹招牌，深夜出来买东西。",
+      "arrivalLineZh": "欢迎光临。没有人说话。",
+      "arrivalLineEn": "A chime says welcome. Nobody speaks."
+    },
+    {
+      "id": "rooftop",
+      "nameZh": "水箱天台",
+      "nameEn": "The Water-Tank Rooftop",
+      "hue": "violet",
+      "describe": "The flat rooftop of an apartment block before dawn, a big water tank, television antennas, empty clotheslines in the wind, plants in old basins, the open sky and the city far below, a place to be alone.",
+      "describeZh": "天亮以前的居民楼天台，大水箱，电视天线，风里空着的晾衣绳，旧盆里种的菜，开阔的天和脚下很远的城市，一个人待着的地方。",
+      "arrivalLineZh": "水箱在响，城市在下面。",
+      "arrivalLineEn": "The tank ticks. The city is underneath."
+    },
+    {
+      "id": "unnamed",
+      "nameZh": "还没有名字的地方",
+      "nameEn": "The Place Not Yet Named",
+      "hue": "violet",
+      "describe": "A wide empty plaza in fog with no signs and no buildings, where one unfamiliar object stands as tall as a tower.",
+      "describeZh": "雾里一片空旷的广场，没有招牌，没有楼，只有一样说不清的东西立在那里，像楼一样高。",
+      "arrivalLineZh": "这里还没有人来得及命名。",
+      "arrivalLineEn": "Nobody has had time to name this yet."
+    }
+  ],
+  "things": [
+    {
+      "id": "keys",
+      "nameZh": "钥匙",
+      "nameEn": "Keys",
+      "foundIn": "home",
+      "caption": "A bunch of house keys on a worn ring, the jingle of leaving home and of coming back past the neighbours' doors.",
+      "captionZh": "一串磨旧了的家门钥匙，出门和回家路过邻居门口时都会响。",
+      "keywords": ["keys", "front door", "lock", "neighbours", "stairwell", "going out", "jingle"],
+      "prompt": "A single bunch of three worn brass house keys on a scratched steel key ring, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of orange rim light",
+      "affinity": { "corridor": 0.82, "laundromat": 0.10, "platform": 0.30, "konbini": 0.15, "rooftop": 0.22 }
+    },
+    {
+      "id": "umbrella",
+      "nameZh": "伞",
+      "nameEn": "Umbrella",
+      "foundIn": "home",
+      "caption": "A folded black umbrella still damp from rain, the thing you hold while waiting outdoors for something to arrive.",
+      "captionZh": "一把收起来的黑伞，还带着雨水，是在外面等什么的时候拿在手里的东西。",
+      "keywords": ["umbrella", "rain", "waiting", "outdoors", "commute", "wet", "sky"],
+      "prompt": "A single folded black umbrella with a curved wooden handle, fabric slightly damp and faded, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of violet rim light",
+      "affinity": { "corridor": 0.34, "laundromat": 0.12, "platform": 0.52, "konbini": 0.28, "rooftop": 0.46 }
+    },
+    {
+      "id": "kettle",
+      "nameZh": "水壶",
+      "nameEn": "Kettle",
+      "foundIn": "home",
+      "caption": "A small electric kettle with limescale inside, hot water for the morning before the commute or for a late instant meal.",
+      "captionZh": "一只结了水垢的小电水壶，早上出门前烧水，或者夜里泡一碗面。",
+      "keywords": ["kettle", "hot water", "steam", "morning", "tea", "boiling", "warm"],
+      "prompt": "A single small stainless steel electric kettle with a black handle, a few water stains and scratches, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of orange rim light",
+      "affinity": { "corridor": 0.18, "laundromat": 0.14, "platform": 0.40, "konbini": 0.36, "rooftop": 0.16 }
+    },
+    {
+      "id": "single-sock",
+      "nameZh": "单只袜子",
+      "nameEn": "Single Sock",
+      "foundIn": "home",
+      "caption": "One grey sock whose pair was lost in the wash, laundry that is still waiting to be finished.",
+      "captionZh": "一只灰袜子，另一只洗丢了，是一件还没洗完的事。",
+      "keywords": ["sock", "laundry", "washing machine", "lost pair", "clothes", "chores"],
+      "prompt": "A single grey cotton ankle sock lying flat, slightly pilled and stretched, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of green rim light",
+      "affinity": { "corridor": 0.12, "laundromat": 0.88, "platform": 0.10, "konbini": 0.08, "rooftop": 0.30 }
+    },
+    {
+      "id": "goldfish-bowl",
+      "nameZh": "金鱼缸",
+      "nameEn": "Goldfish Bowl",
+      "foundIn": "home",
+      "caption": "A round glass bowl of water with one goldfish circling in it, a small living thing behind curved glass.",
+      "captionZh": "一只圆玻璃缸，一条金鱼在水里绕圈，弧形玻璃后面一个小小的活物。",
+      "keywords": ["goldfish", "glass bowl", "water", "alive", "circling", "round glass", "pet"],
+      "prompt": "A single round glass fishbowl filled with water with one small orange goldfish inside, faint limescale line on the glass, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of orange rim light",
+      "affinity": { "corridor": 0.15, "laundromat": 0.34, "platform": 0.12, "konbini": 0.20, "rooftop": 0.38 }
+    },
+    {
+      "id": "alarm-clock",
+      "nameZh": "闹钟",
+      "nameEn": "Alarm Clock",
+      "foundIn": "home",
+      "caption": "A twin-bell wind-up alarm clock set for the first train, loud ticking, the fear of being late.",
+      "captionZh": "一只双铃发条闹钟，定在头班车的时间，走得很响，怕迟到。",
+      "keywords": ["alarm clock", "time", "ticking", "ringing", "timetable", "late", "commute"],
+      "prompt": "A single small twin-bell wind-up alarm clock with a cream dial, chipped green enamel paint, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of green rim light",
+      "affinity": { "corridor": 0.20, "laundromat": 0.22, "platform": 0.66, "konbini": 0.18, "rooftop": 0.14 }
+    },
+    {
+      "id": "cup-noodles",
+      "nameZh": "杯面",
+      "nameEn": "Cup Noodles",
+      "foundIn": "home",
+      "caption": "An unopened cup of instant noodles bought from a convenience store, a three-minute dinner for one.",
+      "captionZh": "一杯没拆封的泡面，便利店买的，一个人三分钟的晚饭。",
+      "keywords": ["instant noodles", "convenience store", "snack", "late night", "hot water", "packaged food", "dinner"],
+      "prompt": "A single sealed paper cup of instant noodles with a foil lid and a plain faded label, slightly dented, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of orange rim light",
+      "affinity": { "corridor": 0.14, "laundromat": 0.16, "platform": 0.26, "konbini": 0.86, "rooftop": 0.20 }
+    },
+    {
+      "id": "potted-plant",
+      "nameZh": "盆栽",
+      "nameEn": "Potted Plant",
+      "foundIn": "home",
+      "caption": "A leggy green houseplant in a terracotta pot, leaning toward wherever there is open sky and light.",
+      "captionZh": "一盆长得有点歪的绿植，种在陶盆里，朝着有天有光的方向。",
+      "keywords": ["houseplant", "leaves", "pot", "sunlight", "growing", "open air", "alive"],
+      "prompt": "A single leggy green pothos houseplant in a chipped terracotta pot, a few yellowing leaves, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of green rim light",
+      "affinity": { "corridor": 0.36, "laundromat": 0.08, "platform": 0.10, "konbini": 0.16, "rooftop": 0.58 }
+    },
+    {
+      "id": "radio",
+      "nameZh": "收音机",
+      "nameEn": "Radio",
+      "foundIn": "home",
+      "caption": "A small transistor radio with a bent antenna, a night broadcast and a far-off voice for someone alone.",
+      "captionZh": "一台天线有点弯的小半导体收音机，夜间广播，很远的人声，给一个人听。",
+      "keywords": ["radio", "antenna", "broadcast", "voice", "music", "night", "signal", "static"],
+      "prompt": "A single small vintage transistor radio with a bent telescopic antenna and a cloth speaker grille, scuffed plastic case, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of violet rim light",
+      "affinity": { "corridor": 0.30, "laundromat": 0.32, "platform": 0.36, "konbini": 0.24, "rooftop": 0.44 }
+    },
+    {
+      "id": "bicycle-bell",
+      "nameZh": "车铃",
+      "nameEn": "Bicycle Bell",
+      "foundIn": "corridor",
+      "caption": "A chrome bicycle bell that has come off a neighbour's bike parked in the hallway, one bright ring on the way to work.",
+      "captionZh": "一只镀铬车铃，从邻居停在楼道里的自行车上掉下来的，上班路上清脆的一声。",
+      "keywords": ["bicycle bell", "ring", "neighbour", "hallway", "bike", "commute", "chrome"],
+      "prompt": "A single round chrome bicycle bell with a thumb lever and a steel clamp, light rust spots, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of green rim light",
+      "affinity": { "corridor": 0.58, "laundromat": 0.10, "platform": 0.40, "konbini": 0.14, "rooftop": 0.18 }
+    },
+    {
+      "id": "damp-shirt",
+      "nameZh": "湿衬衫",
+      "nameEn": "Damp Shirt",
+      "foundIn": "laundromat",
+      "caption": "A damp white shirt left behind in a washing machine, washed but never hung out, belonging to nobody yet.",
+      "captionZh": "一件忘在洗衣机里的湿白衬衫，洗好了，没人晾，暂时不属于谁。",
+      "keywords": ["shirt", "wet laundry", "washing machine", "forgotten", "clothesline", "drying", "clothes"],
+      "prompt": "A single damp wrinkled white cotton button shirt loosely folded, slightly greyed collar, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of green rim light",
+      "affinity": { "corridor": 0.12, "laundromat": 0.84, "platform": 0.10, "konbini": 0.08, "rooftop": 0.48 }
+    },
+    {
+      "id": "train-ticket",
+      "nameZh": "车票",
+      "nameEn": "Train Ticket",
+      "foundIn": "platform",
+      "caption": "A paper ticket for the last train, punched once and never used, a departure that happened without you.",
+      "captionZh": "一张末班车的纸车票，检过一次，没有用上，车自己开走了。",
+      "keywords": ["train ticket", "last train", "station", "departure", "journey", "platform", "missed"],
+      "prompt": "A single small rectangular paper train ticket with faded print and one punched hole, creased corner, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of orange rim light",
+      "affinity": { "corridor": 0.16, "laundromat": 0.08, "platform": 0.92, "konbini": 0.22, "rooftop": 0.10 }
+    },
+    {
+      "id": "canned-coffee",
+      "nameZh": "热罐装咖啡",
+      "nameEn": "Hot Canned Coffee",
+      "foundIn": "konbini",
+      "caption": "A can of coffee from the heated shelf of a convenience store, hot in both hands on a cold wait.",
+      "captionZh": "便利店加热柜里的一罐咖啡，冷天等车的时候两只手捧着，是烫的。",
+      "keywords": ["canned coffee", "hot drink", "convenience store", "warm hands", "cold night", "waiting", "can"],
+      "prompt": "A single small steel can of coffee with a plain brown and cream label, slightly dented, faint condensation, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of orange rim light",
+      "affinity": { "corridor": 0.12, "laundromat": 0.14, "platform": 0.44, "konbini": 0.80, "rooftop": 0.24 }
+    },
+    {
+      "id": "spring-onions",
+      "nameZh": "一盆小葱",
+      "nameEn": "Basin of Spring Onions",
+      "foundIn": "rooftop",
+      "caption": "A chipped enamel basin of spring onions somebody grows on the rooftop, a few cut for supper, the rest still growing.",
+      "captionZh": "一只掉了瓷的搪瓷盆，有人在天台上种的小葱，剪了几根下锅，剩下的还在长。",
+      "keywords": ["spring onions", "enamel basin", "rooftop garden", "growing", "vegetable", "soil", "alive"],
+      "prompt": "A single chipped white enamel basin filled with soil and growing green spring onions, a few stalks cut short, plain light grey background, photoreal product shot, slightly worn, soft studio light with a hint of violet rim light",
+      "affinity": { "corridor": 0.22, "laundromat": 0.06, "platform": 0.06, "konbini": 0.46, "rooftop": 0.60 }
+    }
+  ],
+  "pairs": [
+    {
+      "things": ["umbrella", "goldfish-bowl"],
+      "place": "rooftop",
+      "bonus": 0.40,
+      "readingZh": "把雨还给天",
+      "readingEn": "Giving the rain back to the sky"
+    },
+    {
+      "things": ["umbrella", "kettle"],
+      "place": "platform",
+      "bonus": 0.30,
+      "readingZh": "等雨的站台",
+      "readingEn": "A platform waiting for rain"
+    },
+    {
+      "things": ["single-sock", "alarm-clock"],
+      "place": "laundromat",
+      "bonus": 0.30,
+      "readingZh": "三点整，另一只还在转",
+      "readingEn": "Three o'clock. The other one is still turning."
+    },
+    {
+      "things": ["kettle", "cup-noodles"],
+      "place": "konbini",
+      "bonus": 0.25,
+      "readingZh": "等三分钟，就算一顿",
+      "readingEn": "Wait three minutes. That counts as dinner."
+    },
+    {
+      "things": ["radio", "potted-plant"],
+      "place": "rooftop",
+      "bonus": 0.30,
+      "readingZh": "给叶子听的天气预报",
+      "readingEn": "A weather forecast, for the leaves"
+    },
+    {
+      "things": ["keys", "radio"],
+      "place": "corridor",
+      "bonus": 0.30,
+      "readingZh": "隔壁在听同一个台",
+      "readingEn": "Next door is tuned to the same station"
+    },
+    {
+      "things": ["goldfish-bowl", "single-sock"],
+      "place": "laundromat",
+      "bonus": 0.30,
+      "readingZh": "鱼以为那是另一口缸",
+      "readingEn": "The fish takes the drum for another bowl"
+    },
+    {
+      "things": ["alarm-clock", "train-ticket"],
+      "place": "platform",
+      "bonus": 0.25,
+      "readingZh": "闹钟响时，车已开走",
+      "readingEn": "When it rang, the train had already left"
+    },
+    {
+      "things": ["cup-noodles", "goldfish-bowl"],
+      "place": "konbini",
+      "bonus": 0.30,
+      "readingZh": "有保质期的海",
+      "readingEn": "A sea with a best-before date"
+    },
+    {
+      "things": ["keys", "umbrella"],
+      "place": "corridor",
+      "bonus": 0.25,
+      "readingZh": "有人刚到家，伞还在滴",
+      "readingEn": "Someone just got home. The umbrella still drips."
+    }
+  ],
+  "wishes": [
+    {
+      "place": "laundromat",
+      "signZh": "这里缺一点会响的东西",
+      "signEn": "What is missing here: something that makes a sound",
+      "query": "An object that makes a clear sound of its own: something that rings, jingles, ticks, plays music or speaks.",
+      "threshold": 0.50,
+      "fit": {
+        "keys": 0.56,
+        "umbrella": 0.12,
+        "kettle": 0.44,
+        "single-sock": 0.04,
+        "goldfish-bowl": 0.10,
+        "alarm-clock": 0.88,
+        "cup-noodles": 0.08,
+        "potted-plant": 0.05,
+        "radio": 0.92,
+        "bicycle-bell": 0.86,
+        "damp-shirt": 0.05,
+        "train-ticket": 0.06,
+        "canned-coffee": 0.20,
+        "spring-onions": 0.04
+      },
+      "grantedLineZh": "有声音了。浴室门后，多出一间。",
+      "grantedLineEn": "There is a sound now. Behind your bathroom door, one more room.",
+      "resident": {
+        "motionQuery": "a person sitting on a bench, slowly nodding their head in time to music",
+        "lineZh": "有人坐下来，跟着拍子点头"
+      },
+      "annexVia": "bathroom-door"
+    },
+    {
+      "place": "platform",
+      "signZh": "这里缺一点暖的东西",
+      "signEn": "What is missing here: something warm",
+      "query": "An object that is hot or gives warmth: a hot drink, hot food or boiling water to warm cold hands while waiting.",
+      "threshold": 0.55,
+      "fit": {
+        "keys": 0.08,
+        "umbrella": 0.10,
+        "kettle": 0.88,
+        "single-sock": 0.46,
+        "goldfish-bowl": 0.08,
+        "alarm-clock": 0.06,
+        "cup-noodles": 0.80,
+        "potted-plant": 0.12,
+        "radio": 0.22,
+        "bicycle-bell": 0.05,
+        "damp-shirt": 0.18,
+        "train-ticket": 0.06,
+        "canned-coffee": 0.86,
+        "spring-onions": 0.10
+      },
+      "grantedLineZh": "暖了一点。衣柜深处，有风。",
+      "grantedLineEn": "A little warmer. There is a draught at the back of your wardrobe.",
+      "resident": {
+        "motionQuery": "a person standing still, holding a hot cup in both hands and blowing on it",
+        "lineZh": "有人捧着什么，慢慢吹气"
+      },
+      "annexVia": "wardrobe"
+    },
+    {
+      "place": "konbini",
+      "signZh": "这里缺一样活的东西",
+      "signEn": "What is missing here: something alive",
+      "query": "A living thing that grows or breathes and needs looking after, such as a plant or a small animal, not packaged goods.",
+      "threshold": 0.60,
+      "fit": {
+        "keys": 0.04,
+        "umbrella": 0.05,
+        "kettle": 0.06,
+        "single-sock": 0.05,
+        "goldfish-bowl": 0.92,
+        "alarm-clock": 0.16,
+        "cup-noodles": 0.10,
+        "potted-plant": 0.88,
+        "radio": 0.12,
+        "bicycle-bell": 0.05,
+        "damp-shirt": 0.06,
+        "train-ticket": 0.04,
+        "canned-coffee": 0.06,
+        "spring-onions": 0.84
+      },
+      "grantedLineZh": "有东西在呼吸。冰箱的灯换了颜色。",
+      "grantedLineEn": "Something here is breathing. The light in your fridge has changed colour.",
+      "resident": {
+        "motionQuery": "a person crouching down to look closely at something on a low shelf",
+        "lineZh": "有人蹲在货架前，看了很久"
+      },
+      "annexVia": "fridge"
+    },
+    {
+      "place": "rooftop",
+      "signZh": "这里缺一件要晾的东西",
+      "signEn": "What is missing here: something to hang out to dry",
+      "query": "Something wet or freshly washed that needs to be hung up on a clothesline to dry in the wind.",
+      "threshold": 0.65,
+      "fit": {
+        "keys": 0.08,
+        "umbrella": 0.68,
+        "kettle": 0.06,
+        "single-sock": 0.90,
+        "goldfish-bowl": 0.14,
+        "alarm-clock": 0.05,
+        "cup-noodles": 0.05,
+        "potted-plant": 0.20,
+        "radio": 0.06,
+        "bicycle-bell": 0.05,
+        "damp-shirt": 0.94,
+        "train-ticket": 0.10,
+        "canned-coffee": 0.05,
+        "spring-onions": 0.16
+      },
+      "grantedLineZh": "风有事做了。阳台门外，不再是阳台。",
+      "grantedLineEn": "The wind has something to do. Beyond your balcony door, no longer a balcony.",
+      "resident": {
+        "motionQuery": "a person standing on tiptoe, reaching up to hang clothes on a clothesline",
+        "lineZh": "有人踮脚，把什么挂上去"
+      },
+      "annexVia": "balcony-door"
+    }
+  ],
+  "lines": {
+    "intro": [
+      { "zh": "03:47。睡不着。", "en": "03:47. Can't sleep." },
+      { "zh": "钥匙在玄关台上，和平时一样。", "en": "The keys are on the console, as always." },
+      { "zh": "门在读这个房间。", "en": "The door is reading the room." },
+      { "zh": "换一样东西放上去。", "en": "Leave something else there." }
+    ],
+    "emptyConsole": {
+      "zh": "台上什么也没有。门只读到了家。",
+      "en": "Nothing on the console. The door reads only home."
+    },
+    "ending": [
+      { "zh": "家还是那么大。", "en": "The flat is no bigger than it was." },
+      { "zh": "只是每扇门后面，都多了一点意思。", "en": "But behind each door there is a little more meaning." },
+      { "zh": "03:48。", "en": "03:48." }
+    ],
+    "goals": {
+      "pick": { "zh": "在屋里找一样东西，准星对准它，按 E 拿起来。", "en": "Find a thing in the flat, aim at it, press E to pick it up." },
+      "to-console": { "zh": "走到大门旁的玄关台，对准台面按 E，把它留在那里。", "en": "Go to the console by the front door, aim at it, press E to leave the thing there." },
+      "open": { "zh": "门读出了一个地方（看门上方的字）。对准大门按 E 开门。", "en": "The door has read a place. Aim at the front door and press E." },
+      "walk": { "zh": "门开了。走进去。", "en": "The door is open. Walk through." },
+      "no-wish": { "zh": "这里什么也不缺。回家，换一样东西放在玄关台上，门会通向别处。", "en": "Nothing is missing here. Go home and leave something else on the console." },
+      "wish-read": { "zh": "找到发光的牌子：这里缺一样东西。回家拿一件合适的，拿在手里走过来。", "en": "Find the glowing sign: this place lacks something. Fetch a fitting thing from home and carry it here." },
+      "offer": { "zh": "对准发光的牌子按 E，把手里的东西给这个地方。", "en": "Aim at the glowing sign and press E to offer what you hold." },
+      "granted-here": { "zh": "这里有人了。回家，让门通向下一个地方。", "en": "Someone is here now. Go home and send the door somewhere else." },
+      "carry": { "zh": "拿着它走进门，带给缺它的地方。或者放上玄关台，换一个去处。", "en": "Carry it through the door to the place that lacks it, or leave it on the console to go elsewhere." },
+      "explore": { "zh": "换玄关台上的东西，门就通向别处。还有 {n} 个地方在等。微波炉能把一个念头热成新东西。", "en": "Change what is on the console to go elsewhere. {n} places still waiting. The microwave makes new things." },
+      "done": { "zh": "四个地方都有人了。按 P 留一张明信片。", "en": "All four places have someone. Press P for a postcard." }
+    },
+    "hints": [
+      { "id": "pick-up", "zh": "拿起来。", "en": "Pick it up." },
+      { "id": "console", "zh": "放在玄关台上。", "en": "Leave it on the console." },
+      { "id": "transom", "zh": "看门上的气窗。", "en": "Look at the window above the door." },
+      { "id": "open-door", "zh": "开门。", "en": "Open the door." },
+      { "id": "near-tie", "zh": "门拿不定主意。再放一样。", "en": "The door cannot decide. Leave one more thing." },
+      { "id": "carry-through", "zh": "手里的东西可以带过去。", "en": "What is in your hand can come with you." },
+      { "id": "wish-sign", "zh": "这里在等一样东西。", "en": "This place is waiting for something." },
+      { "id": "wish-near", "zh": "差一点。它几乎就是了。", "en": "Close. It is almost that." },
+      { "id": "wish-far", "zh": "它放在这里，没有什么发生。", "en": "It sits here. Nothing happens." },
+      { "id": "secret-reading", "zh": "门读出了别的意思。", "en": "The door has read something else into it." },
+      { "id": "annexed", "zh": "家里有一扇门不一样了。", "en": "One door at home is no longer the same." },
+      { "id": "microwave", "zh": "微波炉可以把一个念头热成一样东西。", "en": "The microwave can heat a thought into a thing." },
+      { "id": "unnamed", "zh": "门读不懂。它还是开了。", "en": "The door cannot read it. It opens anyway." },
+      { "id": "postcard", "zh": "留一张明信片。", "en": "Keep a postcard." }
+    ]
+  },
+  "tuning": {
+    "consoleSlots": 3,
+    "nearTieMargin": 0.12,
+    "unnamedThreshold": 0.35,
+    "carryDistance": 0.9,
+    "reach": 2.4
+  }
+}

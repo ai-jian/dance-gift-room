@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Read the Room · 察言观室</title>
+  <style>
+    :root {
+      --o: #F09342; --o-e: #FFB370; --g: #5CD695; --g-e: #80FFBB; --v: #A467E9; --v-e: #C999FF;
+      --ink: #120F15; --paper: #EADFD7; --putty: #938476;
+      --serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif;
+      --sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--ink); color: var(--paper); font-family: var(--sans); overflow: hidden; }
+    canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #hud { position: fixed; inset: 0; pointer-events: none; user-select: none; }
+    #hud > * { position: absolute; }
+
+    #dot { left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--paper); opacity: .55; transition: transform .15s, opacity .15s, background .15s; }
+    #dot.hot { transform: scale(2.2); opacity: .95; background: var(--o-e); }
+    #prompt { left: 50%; top: calc(50% + 26px); transform: translateX(-50%); font-size: 14px; letter-spacing: .06em; white-space: nowrap; text-shadow: 0 1px 8px var(--ink); opacity: 0; transition: opacity .15s; }
+    #prompt.on { opacity: 1; }
+    #prompt kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; margin-right: 8px; border: 1px solid rgba(234,223,215,.5); border-radius: 3px; }
+    #prompt small { opacity: .6; margin-left: 8px; font-size: 11px; }
+
+    #line { left: 50%; bottom: 13%; transform: translateX(-50%); text-align: center; font-family: var(--serif); text-shadow: 0 1px 14px var(--ink), 0 0 2px var(--ink); opacity: 0; transition: opacity .6s; max-width: 80vw; }
+    #line.on { opacity: 1; }
+    #line .zh { font-size: clamp(18px, 2.1vw, 26px); letter-spacing: .12em; }
+    #line .en { font-size: clamp(11px, 1vw, 13px); letter-spacing: .08em; opacity: .62; margin-top: 6px; font-family: var(--sans); }
+
+    #goal { left: 22px; top: 20px; max-width: 340px; padding: 10px 14px 11px; background: rgba(18,15,21,.55); border-left: 2px solid #F09342; opacity: 0; transition: opacity .4s; }
+    #goal.on { opacity: 1; }
+    #goal.flash { animation: goalflash 1.2s ease-out; }
+    @keyframes goalflash { 0% { background: rgba(240,147,66,.5); } 100% { background: rgba(18,15,21,.55); } }
+    #goal .tag { font-family: var(--mono); font-size: 10px; letter-spacing: .22em; opacity: .6; margin-bottom: 4px; }
+    #goal .zh { font-size: 15px; letter-spacing: .04em; line-height: 1.45; }
+    #goal .en { font-size: 11px; opacity: .6; margin-top: 3px; line-height: 1.4; }
+    #reading { left: 50%; top: 5.5%; transform: translateX(-50%); text-align: center; opacity: 0; transition: opacity .4s; min-width: 320px; }
+    #reading.on { opacity: 1; }
+    #reading .sentence { font-family: var(--serif); font-size: 17px; letter-spacing: .1em; text-shadow: 0 1px 10px var(--ink); }
+    #reading .sentence b { font-weight: 600; }
+    #reading .sentence .arrow { opacity: .5; margin: 0 .5em; }
+    #reading .poem { font-family: var(--serif); font-size: 13px; letter-spacing: .2em; margin-top: 5px; opacity: .85; }
+    #reading .bars { margin: 9px auto 0; width: 300px; display: grid; gap: 3px; }
+    #reading .bar { display: grid; grid-template-columns: 96px 1fr 30px; align-items: center; gap: 8px; font-size: 10.5px; letter-spacing: .04em; opacity: .5; }
+    #reading .bar.top { opacity: 1; }
+    #reading .bar span:first-child { text-align: right; white-space: nowrap; }
+    #reading .bar i { display: block; height: 3px; background: currentColor; border-radius: 2px; transition: width .35s; }
+    #reading .bar em { font-style: normal; font-family: var(--mono); font-size: 9.5px; text-align: left; opacity: .7; }
+    #reading .src { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; opacity: .55; margin-top: 7px; }
+    .h-orange { color: var(--o-e); } .h-green { color: var(--g-e); } .h-violet { color: var(--v-e); }
+
+    #wishes { right: 22px; top: 20px; display: flex; gap: 9px; align-items: center; font-size: 11px; letter-spacing: .1em; opacity: .8; }
+    #wishes i { width: 9px; height: 9px; border: 1px solid currentColor; display: block; transform: rotate(45deg); transition: background .6s, box-shadow .6s; }
+    #wishes i.on { background: currentColor; box-shadow: 0 0 10px currentColor; }
+
+    #v2 { left: 18px; bottom: 16px; font-family: var(--mono); font-size: 10.5px; line-height: 1.55; letter-spacing: .02em; max-width: 46vw; }
+    #v2 .head { opacity: .75; letter-spacing: .14em; }
+    #v2 .head b { color: var(--g-e); font-weight: 500; }
+    #v2 .row { opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #v2 .row.running { opacity: 1; color: var(--g-e); }
+    #v2 .row.failed { color: var(--o-e); }
+    #keys { right: 22px; bottom: 16px; font-size: 10.5px; letter-spacing: .08em; opacity: .5; text-align: right; line-height: 1.7; }
+    #keys kbd { font-family: var(--mono); border: 1px solid rgba(234,223,215,.4); border-radius: 3px; padding: 0 5px; margin: 0 2px; }
+
+    .overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(18,15,21,.72); backdrop-filter: blur(6px); z-index: 5; }
+    .overlay.on { display: flex; }
+
+    #title { background: radial-gradient(ellipse at 50% 60%, rgba(104,62,152,.28), rgba(18,15,21,.94) 70%); flex-direction: column; text-align: center; padding: 6vh 6vw; }
+    #title .clock { font-family: var(--mono); color: var(--g-e); letter-spacing: .3em; font-size: 13px; opacity: .8; }
+    #title h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 8vw, 104px); letter-spacing: .18em; margin: 18px 0 2px; text-indent: .18em; }
+    #title h2 { font-weight: 300; font-size: clamp(13px, 1.5vw, 19px); letter-spacing: .5em; margin: 0; text-transform: uppercase; opacity: .7; text-indent: .5em; }
+    #title p.q { font-family: var(--serif); font-size: clamp(15px, 1.7vw, 21px); letter-spacing: .14em; margin: 5vh 0 6px; }
+    #title p.qe { font-size: 12px; letter-spacing: .12em; opacity: .55; margin: 0 0 5vh; }
+    #title .bar3 { display: flex; gap: 0; width: 132px; height: 3px; margin: 0 auto 5vh; }
+    #title .bar3 i { flex: 1; } #title .bar3 i:nth-child(1) { background: var(--o); } #title .bar3 i:nth-child(2) { background: var(--g); } #title .bar3 i:nth-child(3) { background: var(--v); }
+    button.go { pointer-events: auto; font: inherit; font-family: var(--serif); font-size: 17px; letter-spacing: .5em; text-indent: .5em; color: var(--ink); background: var(--o-e); border: 0; padding: 14px 44px; cursor: pointer; transition: background .2s, transform .2s; }
+    button.go:hover { background: var(--paper); transform: translateY(-1px); }
+    button.go:focus-visible, button.ghost:focus-visible, input:focus-visible { outline: 2px solid var(--g-e); outline-offset: 3px; }
+    #title .how { margin-top: 4vh; font-size: 11.5px; letter-spacing: .1em; opacity: .55; line-height: 2; }
+    #title .mode { margin-top: 2vh; font-family: var(--mono); font-size: 10.5px; opacity: .6; letter-spacing: .06em; }
+
+    .card { pointer-events: auto; background: #1b1722; border: 1px solid rgba(234,223,215,.16); padding: 26px 28px; width: min(520px, 92vw); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+    .card h3 { font-family: var(--serif); font-weight: 400; font-size: 22px; letter-spacing: .14em; margin: 0 0 4px; }
+    .card p { font-size: 12.5px; line-height: 1.8; opacity: .72; margin: 0 0 16px; letter-spacing: .04em; }
+    .card input[type=text] { width: 100%; font: inherit; font-family: var(--serif); font-size: 18px; letter-spacing: .08em; color: var(--paper); background: var(--ink); border: 1px solid rgba(128,255,187,.4); padding: 12px 14px; }
+    .card .rowb { display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end; align-items: center; }
+    .card .rowb .note { margin-right: auto; font-family: var(--mono); font-size: 10.5px; opacity: .6; }
+    button.ghost { pointer-events: auto; font: inherit; font-size: 13px; letter-spacing: .2em; color: var(--paper); background: transparent; border: 1px solid rgba(234,223,215,.35); padding: 9px 20px; cursor: pointer; }
+    button.ghost:hover { border-color: var(--paper); }
+    button.solid { pointer-events: auto; font: inherit; font-size: 13px; letter-spacing: .2em; color: var(--ink); background: var(--g-e); border: 1px solid var(--g-e); padding: 9px 20px; cursor: pointer; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chips button { pointer-events: auto; font: inherit; font-size: 11.5px; color: var(--paper); background: transparent; border: 1px solid rgba(234,223,215,.22); padding: 4px 10px; cursor: pointer; opacity: .75; }
+    .chips button:hover { opacity: 1; border-color: var(--g-e); }
+
+    #postcard .card { width: min(760px, 94vw); padding: 18px; }
+    #postcard img { width: 100%; display: block; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <div id="hud" aria-live="polite">
+    <div id="dot"></div>
+    <div id="prompt"></div>
+    <div id="goal"></div>
+    <div id="reading"></div>
+    <div id="line"><div class="zh"></div><div class="en"></div></div>
+    <div id="wishes" class="h-orange" title="愿望"></div>
+    <div id="v2"></div>
+    <div id="keys"><kbd>WASD</kbd>走 · <kbd>E</kbd>/点击 拿 / 放 / 开门 · <kbd>P</kbd>明信片 · <kbd>M</kbd>静音</div>
+  </div>
+
+  <div id="title" class="overlay on">
+    <div class="clock">03:47</div>
+    <h1>察言观室</h1>
+    <h2>Read the Room</h2>
+    <p class="q">如果门通向的不是隔壁，而是这间屋子的意思？</p>
+    <p class="qe">What if a door led not to what is next to it, but to what the room means?</p>
+    <div class="bar3"><i></i><i></i><i></i></div>
+    <button class="go" id="start">进屋</button>
+    <div class="how">① 在屋里拿一样东西（对准它按 <b>E</b>）　② 放到门口的玄关台上　③ 开门，走进去<br/>每个地方都缺一样东西，带对了，就有人来。　<b>WASD</b> 走 · 点一下画面后用鼠标看<br/>Pick something up (E), leave it on the console by the front door, open the door, walk through.</div>
+    <div class="mode" id="mode"></div>
+  </div>
+
+  <div id="microwave" class="overlay">
+    <div class="card">
+      <h3>把一个念头热成一样东西</h3>
+      <p>写下任何东西。V2Fun 会把这句话变成一张图，再把图变成一件能拿在手里的 3D 物件，并读出它的意思。<br/>Type anything. V2Fun turns the words into a picture, the picture into a thing you can carry, and reads what it means.</p>
+      <input type="text" id="thought" maxlength="80" placeholder="比如：一只生锈的口琴 / a paper boat" autocomplete="off" />
+      <div class="chips" id="thought-chips"></div>
+      <div class="rowb"><span class="note" id="mw-note"></span><button class="ghost" id="mw-cancel">算了</button><button class="solid" id="mw-go">加热</button></div>
+    </div>
+  </div>
+
+  <div id="postcard" class="overlay">
+    <div class="card">
+      <img id="postcard-img" alt="明信片" />
+      <div class="rowb"><span class="note">右键也可以另存 · right-click to save</span><button class="ghost" id="pc-close">收起</button><a id="pc-save" download="read-the-room.png"><button class="solid">保存</button></a></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

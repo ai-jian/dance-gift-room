@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "prototypes/dance-body-demo", "run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "read-the-room",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "read-the-room", "run", "dev"],
+      "port": 5196
     }
   ]
 }
