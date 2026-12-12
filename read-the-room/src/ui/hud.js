@@ -9,7 +9,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 export function createHud() {
   const el = {
-    dot: $('dot'), prompt: $('prompt'), goal: $('goal'), reading: $('reading'), line: $('line'), wishes: $('wishes'), v2: $('v2'),
+    dot: $('dot'), prompt: $('prompt'), goal: $('goal'), way: $('way'), aim: $('aim'), startMouse: $('start-mouse'), reading: $('reading'), line: $('line'), wishes: $('wishes'), v2: $('v2'),
     title: $('title'), start: $('start'), mode: $('mode'),
     microwave: $('microwave'), thought: $('thought'), chips: $('thought-chips'), mwGo: $('mw-go'), mwCancel: $('mw-cancel'), mwNote: $('mw-note'),
     postcard: $('postcard'), pcImg: $('postcard-img'), pcClose: $('pc-close'), pcSave: $('pc-save'),
@@ -39,14 +39,37 @@ export function createHud() {
     },
 
     /** Standing objective, top left: what to do next. Pass null to hide. Flashes when it changes. */
-    goal(g) {
-      const key = g ? g.zh : '';
+    goal(g, known = []) {
+      const key = g ? g.zh + '|' + known.map((k) => k.place + (k.granted ? '1' : '0')).join(',') : '';
       if (key === el.goal.dataset.key) return;
-      el.goal.dataset.key = key;
+      const textChanged = (g ? g.zh : '') !== el.goal.dataset.text;
+      el.goal.dataset.key = key; el.goal.dataset.text = g ? g.zh : '';
       el.goal.classList.toggle('on', !!g);
       if (!g) return;
-      el.goal.innerHTML = `<div class="tag">现在 · NOW</div><div class="zh">${esc(g.zh)}</div><div class="en">${esc(g.en ?? '')}</div>`;
-      el.goal.classList.remove('flash'); void el.goal.offsetWidth; el.goal.classList.add('flash');
+      const list = known.length ? `<div class="known">${known.map((k) => `<div class="${k.granted ? 'ok' : ''}"><b>${k.granted ? '✓' : '◇'} ${esc(k.place)}</b> 缺${esc(k.wish)}</div>`).join('')}</div>` : '';
+      el.goal.innerHTML = `<div class="tag">现在要做 · NOW</div><div class="zh">${esc(g.zh)}</div><div class="en">${esc(g.en ?? '')}</div>${list}`;
+      if (textChanged) { el.goal.classList.remove('flash'); void el.goal.offsetWidth; el.goal.classList.add('flash'); }
+    },
+    /**
+     * Waypoint for the current objective.
+     * @param {null|{x:number,y:number,label:string,dist:number,side?:'left'|'right'}} m screen position in px, or a side to turn to
+     */
+    way(m) {
+      el.way.classList.toggle('on', !!m);
+      if (!m) return;
+      const d = m.dist > 1.4 ? ` · ${Math.round(m.dist)} 米` : '';
+      if (m.side) {
+        el.way.className = `on side ${m.side}`; el.way.style.left = ''; el.way.style.top = '';
+        el.way.innerHTML = m.side === 'left' ? `<i>◀</i> 往左转 · ${esc(m.label)}${d}` : `${esc(m.label)}${d} · 往右转 <i>▶</i>`;
+      } else {
+        el.way.className = 'on'; el.way.style.left = `${m.x}px`; el.way.style.top = `${m.y}px`;
+        el.way.innerHTML = `<span>${esc(m.label)}${d}</span><i>◆</i>`;
+      }
+    },
+    /** Ring around whatever the action key would act on. */
+    aim(p) {
+      el.aim.classList.toggle('on', !!p);
+      if (p) { el.aim.style.left = `${p.x}px`; el.aim.style.top = `${p.y}px`; }
     },
     /** Crosshair prompt; pass null to clear. */
     prompt(p) {
@@ -55,7 +78,7 @@ export function createHud() {
       lastPrompt = key;
       el.dot.classList.toggle('hot', !!p);
       el.prompt.classList.toggle('on', !!p);
-      if (p) el.prompt.innerHTML = `${p.key === false ? '' : `<kbd>${esc(p.key ?? 'E')}</kbd>`}${esc(p.zh)}<small>${esc(p.en ?? '')}</small>`;
+      if (p) el.prompt.innerHTML = `${p.key === false ? '' : `<kbd>${esc(p.key ?? '空格')}</kbd>`}${esc(p.zh)}<small>${esc(p.en ?? '')}</small>`;
     },
 
     /**
@@ -92,7 +115,11 @@ export function createHud() {
     title: {
       show(modeText) { el.mode.textContent = modeText; el.title.classList.add('on'); },
       hide() { el.title.classList.remove('on'); },
-      onStart(fn) { el.start.addEventListener('click', fn); },
+      onStart(fn) {
+        el.start.addEventListener('click', () => { el.start.blur(); fn(false); });
+        el.startMouse.addEventListener('click', () => { el.startMouse.blur(); fn(true); });
+        setTimeout(() => el.start.focus(), 50);
+      },
     },
 
     microwave: {

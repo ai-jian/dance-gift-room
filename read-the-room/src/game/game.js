@@ -31,7 +31,7 @@ export function createGame({ world, player, hud, audio, v2, content }) {
   const T = content.tuning;
   const home = world.places.get('home');
   const state = {
-    started: false, held: null, granted: new Set(), visited: new Set(), hinted: new Set(), touchedConsole: false,
+    started: false, held: null, granted: new Set(), visited: new Set(), hinted: new Set(), touchedConsole: false, seen: new Set(),
     reading: null, readingToken: 0, readingShownUntil: 0, pendingLink: undefined, ended: false, made: 0, heating: false,
   };
 
@@ -390,31 +390,144 @@ export function createGame({ world, player, hud, audio, v2, content }) {
       const act = o.userData.act;
       if (act.type === 'spot' && !state.held) continue;
       if (act.type === 'door' && act.doorway.leafless && act.doorway.open > 0.5 && h.distance > 1.6) continue;
+      // the objective is to walk through this open door: do not offer to close it
+      if (act.type === 'door' && (act.doorway.leafless ? act.doorway.link : act.doorway)?.wantOpen && goalNow?.target?.walk && goalNow.target.match(act)) continue;
+      targetObj = o;
       return act;
     }
-    return null;
+    return findNear();
   }
-  /** The standing objective for the current situation (texts in content.lines.goals). */
+  const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _w = new THREE.Vector3();
+  const actOf = (o) => { while (o && !o.userData.act) o = o.parent; return o?.userData.act ?? null; };
+  let goalNow = null, targetObj = null;
+
+  /** What the action key acts on: the aimed-at thing if any, else the nearest one roughly ahead. No aiming needed. */
+  function findNear() {
+    let best = null, bestObj = null, bestScore = Infinity;
+    for (const o of targets()) {
+      const act = actOf(o); if (!act) continue;
+      if (act.type === 'spot' && !state.held) continue;
+      o.getWorldPosition(_p);
+      const dx = _p.x - player.position.x, dz = _p.z - player.position.z; const dist = Math.hypot(dx, dz);
+      if (dist > T.reach + 0.6) continue;
+      let ang = Math.atan2(-dx, -dz) - player.yaw; ang = Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang)));
+      if (ang > 1.05 && dist > 0.7) continue;
+      let score = ang + dist * 0.35;
+      if (act.type === 'door') {
+        const real = act.doorway.leafless ? act.doorway.link : act.doorway;
+        // closing a door takes deliberate aim, unless closing it is the objective
+        if (real?.wantOpen && !(goalNow?.target?.match?.(act) && !goalNow.target.walk)) continue;
+      }
+      if (goalNow?.target?.match?.(act)) score -= 0.7;
+      if (score < bestScore) { bestScore = score; best = act; bestObj = o; }
+    }
+    targetObj = bestObj;
+    return best;
+  }
+
+  /** Screen position (px) of a world point, and whether it is in view. */
+  function project(pos) {
+    _q.copy(pos).applyMatrix4(world.camera.matrixWorldInverse); const behind = _q.z > -0.05;
+    _q.copy(pos).project(world.camera);
+    return { x: (_q.x * 0.5 + 0.5) * window.innerWidth, y: (-_q.y * 0.5 + 0.5) * window.innerHeight, on: !behind && Math.abs(_q.x) < 0.9 && Math.abs(_q.y) < 0.86 };
+  }
+
+  const wantsSomething = (id) => !!wishes[id] && !state.granted.has(id);
+  const fits = (t, id) => judgeWish(t, wishes[id].def).verdict === 'granted';
+  const homeDist = (t) => Math.hypot(t.root.position.x + home.origin.x - player.position.x, t.root.position.z + home.origin.z - player.position.z);
+  let planKey = '', planned = null;
+  /**
+   * How to send the door to a place that still lacks something: add `thing` to the
+   * console, or swap it for `swapWith`. With `only`, plans for that thing alone.
+   * @returns {null|{thing: object, swapWith: object|null}}
+   */
+  function planConsole(only = null) {
+    const on = slots.map((s) => s.thing).filter(Boolean);
+    const key = `${only?.id}|${on.map((t) => t.id)}|${state.granted.size}`;
+    if (key === planKey && planned && (only || (planned.thing.placeId === 'home' && planned.thing.spot?.kind !== 'slot'))) return planned;
+    const pool = only ? [only] : things.filter((t) => t.placeId === 'home' && t.spot?.kind !== 'slot').sort((x, y) => homeDist(x) - homeDist(y));
+    const good = (list) => wantsSomething(readSentence(list, content).destination);
+    let plan = null;
+    if (on.length < slots.length) { const t = pool.find((x) => good([...on, x])); if (t) plan = { thing: t, swapWith: null }; }
+    if (!plan) for (const t of pool) { const c = on.find((x) => good(on.map((y) => (y === x ? t : y)))); if (c) { plan = { thing: t, swapWith: c }; break; } }
+    planKey = key; planned = plan;
+    return plan;
+  }
+  let fitKey = '', fitThing = null;
+  /** The nearest thing at home that the place `id` would accept. */
+  function suggestFit(id) {
+    const key = `${id}|${state.granted.size}`;
+    if (key === fitKey && fitThing && fitThing.placeId === 'home') return fitThing;
+    fitKey = key; fitThing = things.filter((t) => t.placeId === 'home' && fits(t, id)).sort((x, y) => homeDist(x) - homeDist(y))[0] ?? null;
+    return fitThing;
+  }
+
+  /**
+   * The standing objective for the current situation (texts in content.lines.goals),
+   * with the world target the waypoint should point at.
+   * @returns {{zh: string, en: string, target: null|{obj?: THREE.Object3D, pos?: THREE.Vector3, label: string, match: (act: object) => boolean}}}
+   */
   function currentGoal() {
     const G = content.lines.goals; const here = world.current; const total = content.wishes.length;
-    if (state.granted.size >= total) return G.done;
-    const left = total - state.granted.size;
-    const fill = (g) => ({ zh: g.zh.replace('{n}', left), en: g.en.replace('{n}', left) });
+    const fmt = (g, vars = {}, target = null) => ({ zh: g.zh.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''), en: g.en.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''), target });
+    if (state.granted.size >= total) return fmt(G.done);
+    const destInfo = placeInfo[state.reading?.destination];
+    const v = { dest: destInfo?.nameZh ?? '家', destEn: destInfo?.nameEn ?? 'home', thing: state.held?.nameZh, thingEn: state.held?.nameEn, n: total - state.granted.size };
+    const doorT = (d, pl, label) => ({ pos: new THREE.Vector3(pl.origin.x + pl.door.position.x, 1.2, pl.origin.z + pl.door.position.z), label, match: (a) => a.type === 'door' && a.doorway === d });
+    const thingT = (t) => t && ({ obj: t.root, label: t.nameZh, match: (a) => a.type === 'thing' && a.thing === t });
+    const wishWords = (id) => wishes[id].def.signZh.replace(/^这里缺/, '');
     if (here !== home) {
-      if (!wishes[here.id]) return G['no-wish'];
-      if (state.granted.has(here.id)) return G['granted-here'];
-      return state.held ? G.offer : G['wish-read'];
+      const back = { ...doorT(placeDoor[here.id], here, '回家的门'), walk: !!placeDoor[here.id].link?.wantOpen };
+      const w = wishes[here.id];
+      if (!w) return fmt(G['no-wish'], v, back);
+      if (state.granted.has(here.id)) return fmt(G['granted-here'], v, back);
+      const boardT = { obj: w.board, label: '发光的牌子', match: (a) => (a.type === 'spot' && a.spot === w.spot) || (a.type === 'thing' && a.thing.spot === w.spot) };
+      if (state.held) return fmt(G.offer, v, boardT);
+      if (!state.seen.has(here.id)) return fmt(G['wish-read'], v, boardT);
+      return fmt(G['fetch-away'], { ...v, wish: wishWords(here.id) }, back);
     }
-    if (state.visited.size <= 1) {
-      if (!state.touchedConsole) return state.held ? G['to-console'] : G.pick;
-      return frontDoor.wantOpen ? G.walk : (state.held ? G['to-console'] : G.open);
+    const front = doorT(frontDoor, home, '大门');
+    const freeSlot = slots.find((x) => !x.thing);
+    const slotT = (sl) => ({ obj: sl.hit, label: '玄关台', match: (a) => a.type === 'spot' && a.spot.kind === 'slot' });
+    const d = state.reading?.destination;
+    const throughDoor = () => fmt(frontDoor.wantOpen ? G.walk : G.open, v, { ...front, walk: frontDoor.wantOpen });
+    if (state.pendingLink !== undefined && frontDoor.wantOpen) return fmt(G['close-first'], v, front);
+    if (state.held) {
+      if (wantsSomething(d)) {
+        if (!state.seen.has(d)) return throughDoor();
+        if (fits(state.held, d)) return fmt(frontDoor.wantOpen ? G['carry-walk'] : G.carry, v, { ...front, walk: frontDoor.wantOpen });
+        return fmt(G.drop, { ...v, wish: wishWords(d) });
+      }
+      const plan = planConsole(state.held);
+      if (plan?.swapWith) return fmt(G.swap, { ...v, other: plan.swapWith.nameZh, otherEn: plan.swapWith.nameEn }, thingT(plan.swapWith));
+      return fmt(G['to-console'], v, freeSlot ? slotT(freeSlot) : thingT(slots[0].thing));
     }
-    if (state.held) return G.carry;
-    return fill(G.explore);
+    if (wantsSomething(d)) {
+      if (!state.seen.has(d)) return throughDoor();
+      const t = suggestFit(d);
+      if (t) return fmt(G.fetch, { ...v, place: placeInfo[d].nameZh, placeEn: placeInfo[d].nameEn, wish: wishWords(d), thing: t.nameZh, thingEn: t.nameEn }, thingT(t));
+    }
+    const plan = planConsole();
+    if (plan) return fmt(state.granted.size ? G['pick-next'] : G.pick, { ...v, thing: plan.thing.nameZh, thingEn: plan.thing.nameEn }, thingT(plan.thing));
+    return fmt(G.explore, v);
+  }
+
+  /** Points the HUD waypoint at the goal's target: a marker when it is in view, a side arrow when it is not. */
+  function updateWaypoint(goal, act) {
+    const gt = goal?.target;
+    if (!gt || (act && gt.match(act))) { hud.way(null); return; }
+    if (gt.obj) gt.obj.getWorldPosition(_w); else _w.copy(gt.pos);
+    const dx = _w.x - player.position.x, dz = _w.z - player.position.z; const dist = Math.hypot(dx, dz);
+    let ang = Math.atan2(-dx, -dz) - player.yaw; ang = Math.atan2(Math.sin(ang), Math.cos(ang));
+    _w.y += 0.35;
+    const pr = project(_w);
+    if (pr.on && Math.abs(ang) < 1.0) hud.way({ x: pr.x, y: Math.max(90, pr.y), label: gt.label, dist });
+    else hud.way({ side: ang > 0 ? 'left' : 'right', label: gt.label, dist });
   }
 
   function promptFor(a) {
     if (!a) return state.held ? { key: 'Q', zh: `放在地上`, en: `put ${state.held.nameEn} down` } : null;
+    if (a.type === 'thing' && state.held && a.thing.spot?.kind === 'wish') return { zh: `放在这里 · ${state.held.nameZh}`, en: 'offer it to this place' };
     if (a.type === 'thing') return state.held ? { zh: `换成 ${a.thing.nameZh}`, en: `swap for ${a.thing.nameEn}` } : { zh: `拿起 ${a.thing.nameZh}`, en: a.thing.nameEn };
     if (a.type === 'spot') {
       const where = a.spot.kind === 'slot' ? '留在玄关台上' : a.spot.kind === 'wish' ? '放在这里' : '放下';
@@ -492,20 +605,26 @@ export function createGame({ world, player, hud, audio, v2, content }) {
   /* ------------------------------------------------------------ input */
   document.addEventListener('keydown', (e) => {
     if (hud.modal || e.repeat) return;
-    if (e.code === 'KeyE') interact();
+    if (!state.started) return;
+    if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
+    if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyF') interact();
     else if (e.code === 'KeyQ' || e.code === 'KeyG') drop();
     else if (e.code === 'KeyP') postcard();
     else if (e.code === 'KeyM') audio.setMuted(!audio.muted);
   });
   world.renderer.domElement.addEventListener('mousedown', (e) => {
     if (!state.started || hud.modal || e.button !== 0) return;
-    if (!player.locked) { player.lock(); return; }
+    if (player.mouseLook && !player.locked) { player.lock(); return; }
     interact();
   });
 
   /* ------------------------------------------------------------ frame */
   const game = {
     state, things, slots, frontDoor, placeDoor, annex, wishes, interact, drop, postcard, onConsoleChanged, pickUp, setDown, heatThought,
+
+    /** Current objective and what the action key would act on (read-only, for checks). */
+    get goal() { return goalNow; },
+    get target() { return target; },
 
     start() {
       state.started = true; state.visited.add('home');
@@ -539,8 +658,14 @@ export function createGame({ world, player, hud, audio, v2, content }) {
       audio.setDoorOpen(here === home ? frontDoor.open : 0, frontDoor.link?.place.id);
       audio.update(dt);
       // interaction prompt
-      if (!hud.modal) { target = findTarget(); hud.prompt(promptFor(target)); } else hud.prompt(null);
-      hud.goal(hud.modal ? null : currentGoal());
+      const wHere = wishes[here.id];
+      if (wHere && !state.seen.has(here.id) && wHere.board.getWorldPosition(_p).distanceTo(player.position) < 3.4) state.seen.add(here.id);
+      if (hud.modal) { hud.prompt(null); hud.goal(null); hud.way(null); hud.aim(null); return; }
+      goalNow = currentGoal();
+      targetObj = null; target = findTarget(); hud.prompt(promptFor(target));
+      if (target && targetObj) { targetObj.getWorldPosition(_w); const pr = project(_w); hud.aim(pr.on ? pr : null); } else hud.aim(null);
+      hud.goal(goalNow, content.wishes.filter((w) => state.seen.has(w.place)).map((w) => ({ place: placeInfo[w.place].nameZh, wish: w.signZh.replace(/^这里缺/, ''), granted: state.granted.has(w.place) })));
+      updateWaypoint(goalNow, target);
       // reading banner: near the console, or just after a change
       const nearConsole = here === home && player.local.z > -0.6;
       hud.reading((nearConsole || world.time < state.readingShownUntil) && here === home ? state.hudReading : null);

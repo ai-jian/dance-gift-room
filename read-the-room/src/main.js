@@ -39,10 +39,12 @@ hud.title.show({ live: 'V2Fun 实时已连接 · live', baked: 'V2Fun 生成的�
 world.setCurrent('home');
 player.place(world.places.get('home'), 0.9, -2.6, -2.2);
 
-hud.title.onStart(() => {
+hud.title.onStart((mouse) => {
+  if (game.state.started) return;
   hud.title.hide();
+  player.mouseLook = !!mouse;
   game.start();
-  player.lock();
+  if (mouse) player.lock();
 });
 
 const clock = new THREE.Clock();

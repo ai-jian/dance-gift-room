@@ -1,5 +1,5 @@
 /**
- * First-person walker: pointer-lock look, WASD, circle-vs-rectangle collision
+ * First-person walker: arrow keys walk and turn (WASD and optional pointer-lock look too), circle-vs-rectangle collision
  * against the current place, and stepping through doorways.
  */
 import * as THREE from 'three';
@@ -25,6 +25,8 @@ export class Player {
     this.velocity = new THREE.Vector3();
     this.keys = new Set();
     this.locked = false;
+    /** When true a click captures the mouse for looking; otherwise the game is keyboard-first. */
+    this.mouseLook = false;
     this.enabled = true;
     this.bob = 0;
     /** Called after the player steps through a doorway: (from, to) => void */
@@ -93,7 +95,11 @@ export class Player {
     let f = 0, s = 0;
     if (this.enabled) {
       f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
-      s = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
+      s = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0);
+      // arrow keys turn, so the game can be played without a mouse
+      const turn = (k.has('ArrowLeft') ? 1 : 0) - (k.has('ArrowRight') ? 1 : 0);
+      if (turn) this.yaw += turn * (t.turn ?? 2.1) * dt;
+      if (!this.locked && (turn || f || s)) this.pitch += (0 - this.pitch) * (1 - Math.exp(-dt * 4));
     }
     const speed = k.has('ShiftLeft') || k.has('ShiftRight') ? t.run : t.walk;
     const len = Math.hypot(f, s) || 1;

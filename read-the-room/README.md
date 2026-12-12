@@ -21,11 +21,15 @@ npm run build
 
 | Key | Action |
 |---|---|
-| WASD / mouse | walk / look (click to lock the pointer; drag also works) |
-| E or click | pick up, set down, swap, open a door, offer a thing to a wish |
+| ↑ ↓ (or W S) | walk |
+| ← → | turn (A D sidestep) |
+| Space (or E, Enter, click) | pick up, set down, swap, open a door, offer a thing. Acts on the nearest thing in front of you: no aiming needed |
 | Q | put down what you hold |
-| P | postcard of where you are (for sharing) |
+| P | postcard of where you are |
 | M | mute |
+
+Keyboard only by default. "我有鼠标" on the title page turns on mouse look.
+The top-left panel always says what to do next, and an orange waypoint points at it.
 
 ## The loop
 
