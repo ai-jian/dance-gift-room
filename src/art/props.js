@@ -54,7 +54,7 @@ const STAND_INS = {
     parts.push(piece(new BoxGeometry(1.12, 0.06, 0.84), '#5a6068', { y: 1.72 }));
     parts.push(piece(new BoxGeometry(0.7, 0.18, 0.5), '#3a3a3e', { y: 0.54 })); // a VCR on the lower shelf
     parts.push(piece(new BoxGeometry(1.08, 0.9, 0.86), '#6b4a33', { y: 2.2 }));  // wood-grain cabinet
-    parts.push(piece(new BoxGeometry(0.78, 0.62, 0.05), '#a8e3f0', { x: -0.1, y: 2.22, z: 0.43 }));
+    parts.push(piece(new BoxGeometry(0.78, 0.62, 0.05), '#cbbcf2', { x: -0.1, y: 2.22, z: 0.43 }));
     parts.push(piece(new BoxGeometry(0.16, 0.62, 0.04), '#3a2a20', { x: 0.4, y: 2.22, z: 0.43 }));
     for (const y of [2.38, 2.14]) parts.push(piece(new CylinderGeometry(0.045, 0.045, 0.06, 10), '#d8d0c0', { x: 0.4, y, z: 0.46, rx: Math.PI / 2 }));
     parts.push(piece(new CylinderGeometry(0.012, 0.012, 0.75, 6), steel, { x: -0.18, y: 2.9, z: -0.1, rz: 0.45 }));
@@ -78,7 +78,7 @@ const STAND_INS = {
     parts.push(piece(new BoxGeometry(1.34, 0.05, 0.9), chrome, { y: 1.62 }).translate(0, 0, 0));
     for (const x of [-0.62, 0.62]) parts.push(piece(new CylinderGeometry(0.03, 0.03, 1.1, 8), chrome, { x, y: 2.15, z: -0.4 }));
     parts.push(piece(new CylinderGeometry(0.03, 0.03, 1.28, 8), chrome, { y: 2.7, z: -0.4, rz: Math.PI / 2 }));
-    const heap = [['#ff8f6b', -0.35, 1.62, 0.1, 0.34], ['#7fb8ff', 0.2, 1.66, -0.05, 0.36], ['#ffd24d', 0.42, 1.58, 0.18, 0.26], ['#f4f1ea', -0.05, 1.78, 0.12, 0.28], ['#e88ad8', -0.4, 1.72, -0.2, 0.25]];
+    const heap = [['#e8893a', -0.35, 1.62, 0.1, 0.34], ['#7d5bd6', 0.2, 1.66, -0.05, 0.36], ['#f6c79b', 0.42, 1.58, 0.18, 0.26], ['#ecebe6', -0.05, 1.78, 0.12, 0.28], ['#6fcf9a', -0.4, 1.72, -0.2, 0.25]];
     for (const [c, x, y, z, r] of heap) parts.push(piece(new SphereGeometry(r, 14, 10), c, { x, y, z, sy: 0.7 }));
     return mergeGeometries(parts);
   },
@@ -87,16 +87,16 @@ const STAND_INS = {
     const parts = [];
     parts.push(piece(new BoxGeometry(2.0, 0.08, 1.0), '#e9e2d0', { y: 1.96 }));
     for (const x of [-0.92, 0.92]) for (const z of [-0.42, 0.42]) parts.push(piece(new CylinderGeometry(0.03, 0.03, 1.92, 8), '#8e959b', { x, y: 0.96, z }));
-    parts.push(piece(new BoxGeometry(1.3, 0.66, 0.4), '#c9ccd0', { x: 0.25, y: 2.33 }));
+    parts.push(piece(new BoxGeometry(1.3, 0.66, 0.4), '#3a3940', { x: 0.25, y: 2.33 }));
     for (const x of [-0.13, 0.63]) {
       parts.push(piece(new CylinderGeometry(0.24, 0.24, 0.05, 24), '#2a2a2e', { x, y: 2.3, z: 0.2, rx: Math.PI / 2 }));
       parts.push(piece(new CylinderGeometry(0.1, 0.1, 0.06, 16), '#6a6a72', { x, y: 2.3, z: 0.22, rx: Math.PI / 2 }));
     }
     parts.push(piece(new BoxGeometry(0.3, 0.2, 0.04), '#3a3a3e', { x: 0.25, y: 2.36, z: 0.21 }));
-    for (const [x, c] of [[0.05, '#ff5a4d'], [0.17, '#ffd24d'], [0.29, '#7dff9a'], [0.41, '#7fb8ff']]) parts.push(piece(new BoxGeometry(0.08, 0.05, 0.06), c, { x, y: 2.6, z: 0.12 }));
+    for (const [x, c] of [[0.05, '#e8893a'], [0.17, '#f6c79b'], [0.29, '#3fae74'], [0.41, '#7d5bd6']]) parts.push(piece(new BoxGeometry(0.08, 0.05, 0.06), c, { x, y: 2.6, z: 0.12 }));
     parts.push(piece(new TorusGeometry(0.42, 0.035, 8, 20, Math.PI), '#8e959b', { x: 0.25, y: 2.66 }));
     // a folded stack of laundry beside it
-    for (const [y, c] of [[2.04, '#7fb8ff'], [2.12, '#f4f1ea'], [2.2, '#ff8f6b'], [2.28, '#9ad18c']]) parts.push(piece(new BoxGeometry(0.62, 0.08, 0.5), c, { x: -0.65, y, z: 0.05 }));
+    for (const [y, c] of [[2.04, '#a58cf0'], [2.12, '#ecebe6'], [2.2, '#e8893a'], [2.28, '#6fcf9a']]) parts.push(piece(new BoxGeometry(0.62, 0.08, 0.5), c, { x: -0.65, y, z: 0.05 }));
     return mergeGeometries(parts);
   },
   plant() {
@@ -234,7 +234,7 @@ export function buildProps(o, lights, bursts, say) {
   // ---- the shy lamp ----
   const bulb = new Mesh(new SphereGeometry(0.34, 16, 12), new MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: 0.32, blending: AdditiveBlending, depthWrite: false }));
   lamp.tilt.add(bulb);
-  const lampColor = new Color('#a8e3ff');
+  const lampColor = new Color('#9b7dff');
   const blush = new Color('#ff7fa8');
   lamp.shy = 0;
   lamp.tick = (t, dt, env) => {

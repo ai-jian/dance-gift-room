@@ -11,11 +11,11 @@
     "outlineWidth": 0,
     "grade": {
       "_note": "Painterly finish (engine/stage.js GRADE): saturation 1 = untouched; shadow/highlight tints multiply dark/bright parts; grain and vignette strength.",
-      "saturation": 0.72,
-      "grain": 0.04,
-      "vignette": 0.6,
-      "shadowTint": "#6f9196",
-      "highlightTint": "#f3f5d4"
+      "saturation": 0.95,
+      "grain": 0.022,
+      "vignette": 0.42,
+      "shadowTint": "#ffffff",
+      "highlightTint": "#ffffff"
     },
     "outlineColor": "#2a1f1d",
     "shadowMapSize": 2048,

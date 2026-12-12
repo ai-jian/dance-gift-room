@@ -26,6 +26,14 @@ import { canvasTexture, glow, toon } from './kit.js';
 import { createSurfaceUniforms, patchSurface } from './surfaceFx.js';
 import { makeWorldView } from './worldView.js';
 
+/**
+ * The palette: desaturated neutrals carry the room, three hues 120° apart
+ * accent it (orange h≈28°, green h≈148°, violet h≈268°), and every light
+ * takes one of the three: fluorescent panels green, dryers and the street
+ * lamp orange, the TV, the neon and the night violet.
+ */
+export const TRIAD = { orange: '#e8893a', green: '#3fae74', violet: '#7d5bd6' };
+
 /** Where things are in the room (world units). Other art modules place themselves against these. */
 export const LAYOUT = {
   backZ: -3.2,
@@ -50,8 +58,8 @@ const ROOM_D = LAYOUT.frontZ - LAYOUT.backZ;
 /** Checkered vinyl tiles, a little worn. One texture repeat = 2 x 2 tiles. */
 function floorTexture() {
   const t = canvasTexture(256, 256, (g) => {
-    const a = '#ddd6bd';
-    const b = '#6f8f86';
+    const a = '#d9d6cf';
+    const b = '#5f6266';
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
       g.fillStyle = (i + j) % 2 ? b : a;
       g.fillRect(i * 128, j * 128, 128, 128);
@@ -76,15 +84,15 @@ function floorTexture() {
 function wallTexture(widthUnits) {
   const H = 1024;
   const t = canvasTexture(256, H, (g, w, h) => {
-    g.fillStyle = '#d9dcb6'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#dcd9d2'; g.fillRect(0, 0, w, h);
     const tileTop = h - (2.3 / LAYOUT.wallHeight) * h;
-    g.fillStyle = '#bcd2bd'; g.fillRect(0, tileTop, w, h - tileTop);
+    g.fillStyle = '#b7d6c3'; g.fillRect(0, tileTop, w, h - tileTop);
     g.fillStyle = 'rgba(255,255,255,0.55)';
     const s = (0.32 / LAYOUT.wallHeight) * h;
     for (let y = h; y > tileTop; y -= s) g.fillRect(0, y - 2, w, 2);
     for (let x = 0; x < w; x += 64) g.fillRect(x, tileTop, 2, h - tileTop);
-    g.fillStyle = '#4f6f68'; g.fillRect(0, tileTop - 10, w, 12);
-    g.fillStyle = '#e0d4bb'; g.fillRect(0, 0, w, 14);
+    g.fillStyle = '#2f7a54'; g.fillRect(0, tileTop - 10, w, 12);
+    g.fillStyle = '#d6d3cc'; g.fillRect(0, 0, w, 14);
   });
   t.wrapS = RepeatWrapping;
   t.repeat.set(widthUnits / 4, 1);
@@ -94,12 +102,12 @@ function wallTexture(widthUnits) {
 /** Ceiling: drop-ceiling acoustic tiles. */
 function ceilingTexture() {
   const t = canvasTexture(256, 256, (g) => {
-    g.fillStyle = '#ecebe4'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#e6e5e1'; g.fillRect(0, 0, 256, 256);
     for (let k = 0; k < 400; k++) {
       g.fillStyle = 'rgba(120,115,100,0.18)';
       g.fillRect((k * 53) % 256, (k * 131) % 256, 2, 2);
     }
-    g.fillStyle = '#c9c6ba';
+    g.fillStyle = '#c4c3bf';
     g.fillRect(0, 0, 256, 5); g.fillRect(0, 0, 5, 256);
   });
   t.wrapS = t.wrapT = RepeatWrapping;
@@ -114,9 +122,9 @@ function signTexture(w, h, draw) {
 
 /** The swirl of clothes behind a dryer's glass. */
 function tumbleTexture(seed) {
-  const cols = ['#ff8f6b', '#7fb8ff', '#ffd24d', '#f4f1ea', '#9ad18c', '#e88ad8', '#5b6b8c'];
+  const cols = ['#e8893a', '#a58cf0', '#ffb877', '#ecebe6', '#6fcf9a', '#a58cf0', '#4a3a8a'];
   return canvasTexture(128, 128, (g) => {
-    g.fillStyle = '#3a2a22'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#2a2622'; g.fillRect(0, 0, 128, 128);
     for (let i = 0; i < 14; i++) {
       const k = (seed * 7 + i * 13) % cols.length;
       g.fillStyle = cols[k];
@@ -171,7 +179,7 @@ void main() {
 function buildStreet(storefront, doorX) {
   const group = new Group();
   const L = LAYOUT;
-  const facadeMat = toon('#2f3f3c', { side: DoubleSide });
+  const facadeMat = toon('#2b2a30', { side: DoubleSide });
   const facade = new Mesh(new ShapeGeometry(storefront), facadeMat);
   facade.position.z = L.backZ - 0.22;
   facade.castShadow = true;
@@ -187,29 +195,29 @@ function buildStreet(storefront, doorX) {
   };
   // the building around the shop: wider and taller than the room
   const fz = L.backZ - 0.45;
-  add(1.6, 9.5, 0.5, '#1c2625', L.leftX - 0.8, 4.75, fz);
-  add(1.6, 9.5, 0.5, '#1c2625', L.rightX + 0.8, 4.75, fz);
-  add(ROOM_W + 3.2, 3.5, 0.5, '#1a2322', 0, L.ceiling + 1.75, fz);
-  add(ROOM_W + 3.4, 0.25, 0.8, '#2d3b39', 0, L.ceiling + 0.1, fz - 0.1);
+  add(1.6, 9.5, 0.5, '#1d1d22', L.leftX - 0.8, 4.75, fz);
+  add(1.6, 9.5, 0.5, '#1d1d22', L.rightX + 0.8, 4.75, fz);
+  add(ROOM_W + 3.2, 3.5, 0.5, '#1e1d24', 0, L.ceiling + 1.75, fz);
+  add(ROOM_W + 3.4, 0.25, 0.8, '#34333a', 0, L.ceiling + 0.1, fz - 0.1);
   // sidewalk, curb, street
-  const walk = add(40, 0.12, 4.2, '#6b756f', 0, -0.06, L.backZ - 2.3);
+  const walk = add(40, 0.12, 4.2, '#5e5f63', 0, -0.06, L.backZ - 2.3);
   walk.castShadow = false;
-  add(40, 0.2, 0.25, '#5d6762', 0, -0.05, L.backZ - 4.4, { shadow: false });
-  const streetMat = new MeshStandardMaterial({ color: '#1e2a2c', roughness: 0.32, metalness: 0 });
+  add(40, 0.2, 0.25, '#6a6b6f', 0, -0.05, L.backZ - 4.4, { shadow: false });
+  const streetMat = new MeshStandardMaterial({ color: '#1c1c21', roughness: 0.32, metalness: 0 });
   const street = new Mesh(new PlaneGeometry(60, 16), streetMat);
   street.rotation.x = -Math.PI / 2;
   street.position.set(0, -0.12, L.backZ - 12.5);
   street.receiveShadow = true;
   group.add(street);
-  add(40, 0.12, 3.5, '#3c4542', 0, -0.06, L.backZ - 22.2, { shadow: false });
+  add(40, 0.12, 3.5, '#404145', 0, -0.06, L.backZ - 22.2, { shadow: false });
   // lamp post on the corner
   const lx = -9.5; const lz = L.backZ - 4.0;
-  add(0.16, 7.2, 0.16, '#202a2a', lx, 3.6, lz);
-  add(0.9, 0.12, 0.12, '#202a2a', lx + 0.4, 7.15, lz);
-  const head = new Mesh(new SphereGeometry(0.22, 14, 10), glow('#ffe2a8', 2.2));
+  add(0.16, 7.2, 0.16, '#24262a', lx, 3.6, lz);
+  add(0.9, 0.12, 0.12, '#24262a', lx + 0.4, 7.15, lz);
+  const head = new Mesh(new SphereGeometry(0.22, 14, 10), glow('#ffb877', 2.2));
   head.position.set(lx + 0.8, 6.95, lz);
   group.add(head);
-  const lampLight = new PointLight('#ffcf8a', 160, 22, 1.6);
+  const lampLight = new PointLight('#ff9a3c', 160, 22, 1.6);
   lampLight.position.set(lx + 0.8, 6.7, lz);
   // the block across the street, dark, with a few windows lit at 3 a.m.
   const rand = (() => { let a = 7; return () => { a = (a * 16807) % 2147483647; return a / 2147483647; }; })();
@@ -218,19 +226,19 @@ function buildStreet(storefront, doorX) {
   while (x < 26) {
     const w = 5 + rand() * 5;
     const h = 7 + rand() * 9;
-    add(w, h, 6, rand() > 0.5 ? '#151d22' : '#1b2228', x + w / 2, h / 2, across - 3, { shadow: false });
+    add(w, h, 6, rand() > 0.5 ? '#17161c' : '#1c1b22', x + w / 2, h / 2, across - 3, { shadow: false });
     for (let fy = 1.6; fy < h - 1; fy += 2.2) {
       for (let fx = x + 0.9; fx < x + w - 0.9; fx += 1.5) {
-        if (rand() < 0.16) add(0.7, 1.0, 0.05, rand() > 0.3 ? '#e8b86a' : '#9fc4c8', fx + 0.35, fy, across + 0.02, { glow: 1.3 });
+        if (rand() < 0.16) add(0.7, 1.0, 0.05, rand() > 0.3 ? '#f0a45c' : '#b9a8f0', fx + 0.35, fy, across + 0.02, { glow: 1.3 });
       }
     }
     x += w + 0.3;
   }
   // a building on the near corner, running down the side street like in the painting
-  add(8, 11, 14, '#161e21', -18, 5.5, L.backZ - 5, { shadow: false });
+  add(8, 11, 14, '#19181e', -18, 5.5, L.backZ - 5, { shadow: false });
   // an old car parked by the curb
   const car = new Group();
-  const body = toon('#2b3a3f');
+  const body = toon('#7a4320');
   const c1 = new Mesh(new BoxGeometry(4.4, 0.75, 1.9), body); c1.position.y = 0.75; car.add(c1);
   const c2 = new Mesh(new BoxGeometry(2.3, 0.65, 1.7), body); c2.position.set(-0.2, 1.42, 0); car.add(c2);
   for (const [wx, wz] of [[-1.4, 0.95], [1.4, 0.95], [-1.4, -0.95], [1.4, -0.95]]) {
@@ -242,8 +250,8 @@ function buildStreet(storefront, doorX) {
   group.add(car);
   // the shop's sign over the glass, and the light the room throws onto the sidewalk
   const signTex = canvasTexture(1024, 180, (g, w, h) => {
-    g.fillStyle = '#16302f'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#f6efd2';
+    g.fillStyle = '#2a1f52'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f6efe4';
     g.font = '800 110px "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if ('letterSpacing' in g) g.letterSpacing = '22px';
@@ -254,7 +262,7 @@ function buildStreet(storefront, doorX) {
   const mw = L.mainWindow;
   sign.position.set(mw.x, L.ceiling + 0.8, L.backZ - 0.72);
   group.add(sign);
-  const spill = new PointLight('#e9f0c8', 14, 9, 1.6);
+  const spill = new PointLight('#d6f5e2', 14, 9, 1.6);
   spill.position.set(mw.x, 0.7, L.backZ - 1.6);
   group.add(spill);
   void doorX;
@@ -319,7 +327,7 @@ export function buildShell(render, doorX) {
   const uv = backGeo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - L.leftX) / ROOM_W, uv.getY(i) / L.ceiling);
   backMat.map.repeat.set(ROOM_W / 4, 1);
-  const back = new Mesh(backGeo, [backMat, mat('#d9cdb4')]);
+  const back = new Mesh(backGeo, [backMat, mat('#cfcbc3')]);
   back.position.z = L.backZ - 0.2;
   back.receiveShadow = true;
   group.add(back);
@@ -345,8 +353,8 @@ export function buildShell(render, doorX) {
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(0, L.ceiling, (L.backZ + L.frontZ) / 2);
   group.add(ceiling);
-  const tubeMat = glow('#f2fff8', 1.5);
-  const panelRim = mat('#d8d8d0');
+  const tubeMat = glow('#e6fff0', 1.5);
+  const panelRim = mat('#d6d6d2');
   for (const x of [-3.4, 0, 3.4]) {
     for (const z of [-1.2, 2.6, 6.4]) {
       box(1.2, 0.06, 2.2, panelRim, x, L.ceiling - 0.03, z, group, false);
@@ -377,12 +385,12 @@ export function buildShell(render, doorX) {
     g.lineJoin = 'round';
     g.font = '700 92px "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.shadowColor = '#ff3b5c'; g.shadowBlur = 24;
-    g.fillStyle = '#ffd0d8';
+    g.shadowColor = '#ff8a2a'; g.shadowBlur = 24;
+    g.fillStyle = '#ffd2a8';
     g.fillText('OPEN', w * 0.5, h * 0.33);
     g.font = '700 58px "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif';
-    g.shadowColor = '#3fd0ff';
-    g.fillStyle = '#d8f6ff';
+    g.shadowColor = '#9b6bff';
+    g.fillStyle = '#e0d6ff';
     g.fillText('24 HOURS', w * 0.5, h * 0.76);
   });
   const neon = new Mesh(new PlaneGeometry(1.25, 0.47), new MeshBasicMaterial({ map: neonTex, transparent: true, depthWrite: false, side: DoubleSide, color: new Color(1.6, 1.6, 1.6) }));
@@ -392,13 +400,13 @@ export function buildShell(render, doorX) {
 
   // backlit "LAUNDROMAT" sign over the window
   const signTex = signTexture(1024, 160, (g, w, h) => {
-    g.fillStyle = '#1f4f5a'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#fff6e0';
+    g.fillStyle = '#3a2a6e'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f6efe4';
     g.font = '800 92px "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     if ('letterSpacing' in g) g.letterSpacing = '18px';
     g.fillText('LAUNDROMAT', w / 2, h / 2 + 6, w - 80);
-    g.fillStyle = '#ffcf5a'; g.fillRect(0, h - 10, w, 10); g.fillRect(0, 0, w, 10);
+    g.fillStyle = '#e8893a'; g.fillRect(0, h - 10, w, 10); g.fillRect(0, 0, w, 10);
   });
   const sign = new Mesh(new PlaneGeometry(4.0, 0.62), new MeshBasicMaterial({ map: signTex, color: new Color(1.25, 1.25, 1.25) }));
   sign.position.set(mw.x, mw.y + mw.h / 2 + 0.55, L.backZ + 0.03);
@@ -410,12 +418,12 @@ export function buildShell(render, doorX) {
   box(DOOR.w + frameW * 2, frameW, 0.16, alu, 0, DOOR.h + frameW / 2, 0, door, false);
   box(frameW, DOOR.h, 0.16, alu, -DOOR.w / 2 - frameW / 2, DOOR.h / 2, 0, door, false);
   box(frameW, DOOR.h, 0.16, alu, DOOR.w / 2 + frameW / 2, DOOR.h / 2, 0, door, false);
-  const portalMat = new MeshBasicMaterial({ color: new Color('#2b3a4a') });
+  const portalMat = new MeshBasicMaterial({ color: new Color('#2e2350') });
   const portal = new Mesh(new PlaneGeometry(DOOR.w, DOOR.h), portalMat);
   portal.position.set(0, DOOR.h / 2, -0.04);
   door.add(portal);
-  box(DOOR.w * 0.8, 0.08, 0.1, mat('#e6e8ea'), 0, 1.7, 0.1, door, false); // push bar
-  const knob = new Mesh(new SphereGeometry(0.06, 12, 8), glow('#ffd24d'));
+  box(DOOR.w * 0.8, 0.08, 0.1, mat('#e4e5e7'), 0, 1.7, 0.1, door, false); // push bar
+  const knob = new Mesh(new SphereGeometry(0.06, 12, 8), glow('#ffb877'));
   knob.position.set(-DOOR.w * 0.32, 1.7, 0.16);
   door.add(knob);
   door.position.set(doorX, 0, L.backZ + 0.02);
@@ -423,16 +431,16 @@ export function buildShell(render, doorX) {
   const doorLight = new PointLight('#ffffff', 0, 6, 2);
   doorLight.position.set(doorX, 1.6, L.backZ + 1.0);
   group.add(doorLight);
-  const doorState = { color: new Color('#2b3a4a'), target: new Color('#2b3a4a'), glow: 0, glowTarget: 0 };
+  const doorState = { color: new Color('#2e2350'), target: new Color('#2e2350'), glow: 0, glowTarget: 0 };
 
-  const steelDark = mat('#8e959b');
+  const steelDark = mat('#8d9094');
 
   // ---- washers along the left wall ----
   const W = L.washer;
-  const enamel = mat('#e8eae2');
-  const chrome = mat('#c3c8cc');
-  const glassMat = mat('#2c3c4c');
-  const panelMat = mat('#4a5560');
+  const enamel = mat('#e9e9e6');
+  const chrome = mat('#c6c8cb');
+  const glassMat = mat('#2e2a45');
+  const panelMat = mat('#4a4c52');
   const leftSet = [leftWall];
   const washers = new Group();
   for (let i = 0; i < 8; i++) {
@@ -450,11 +458,11 @@ export function buildShell(render, doorX) {
     g.add(glass);
     const slot = box(0.04, 0.16, 0.32, chrome, W.d / 2 + 0.03, W.h - 0.26, -0.3, g, false);
     slot.castShadow = false;
-    const ledMat = glow(i % 3 === 0 ? '#ff5a4d' : '#7dff9a', 1.6);
+    const ledMat = glow(i % 3 === 0 ? '#ff9a4a' : '#6dffb0', 1.6);
     const led = new Mesh(new SphereGeometry(0.035, 8, 6), ledMat);
     led.position.set(W.d / 2 + 0.05, W.h - 0.2, 0.32);
     g.add(led);
-    bulbs.push({ m: ledMat, b: led, base: new Color(i % 3 === 0 ? '#ff5a4d' : '#7dff9a'), phase: i * 1.7 });
+    bulbs.push({ m: ledMat, b: led, base: new Color(i % 3 === 0 ? '#ff9a4a' : '#6dffb0'), phase: i * 1.7 });
     g.position.set(L.leftX + W.d / 2 + 0.02, 0, z);
     washers.add(g);
   }
@@ -463,13 +471,13 @@ export function buildShell(render, doorX) {
 
   // price sign above the washers
   const priceTex = signTexture(768, 256, (g, w, h) => {
-    g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#c8342d'; g.lineWidth = 12; g.strokeRect(8, 8, w - 16, h - 16);
-    g.fillStyle = '#c8342d';
+    g.fillStyle = '#f3f1ec'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#c2662a'; g.lineWidth = 12; g.strokeRect(8, 8, w - 16, h - 16);
+    g.fillStyle = '#c2662a';
     g.font = '800 86px "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('WASH  $3.50', w / 2, h * 0.36);
-    g.fillStyle = '#1f4f5a';
+    g.fillStyle = '#3a2a6e';
     g.font = '700 60px "Futura", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
     g.fillText('DRY  25¢ / 8 MIN', w / 2, h * 0.74);
   });
@@ -481,7 +489,7 @@ export function buildShell(render, doorX) {
 
   // wall clock, stuck at 3:00
   const clockTex = signTexture(256, 256, (g) => {
-    g.fillStyle = '#fffdf6'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f3f1ec'; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#2a2a2a'; g.lineWidth = 14; g.stroke();
     g.fillStyle = '#2a2a2a';
     for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.fillRect(128 + Math.sin(a) * 96 - 4, 128 - Math.cos(a) * 96 - 4, 8, 8); }
@@ -497,7 +505,7 @@ export function buildShell(render, doorX) {
 
   // ---- stacked dryers along the right wall ----
   const D = L.dryer;
-  const steel = mat('#b9bfc4');
+  const steel = mat('#bdbfc2');
   const rightSet = [rightWall];
   const dryers = new Group();
   for (let i = 0; i < 6; i++) {
@@ -512,17 +520,17 @@ export function buildShell(render, doorX) {
       g.add(ring);
       const tex = tumbleTexture(i * 2 + row);
       tex.center.set(0.5, 0.5);
-      const drumMat = new MeshBasicMaterial({ map: tex, color: new Color('#ffd9a0').multiplyScalar(1.05) });
+      const drumMat = new MeshBasicMaterial({ map: tex, color: new Color('#ffb877').multiplyScalar(1.05) });
       const drum = new Mesh(new CircleGeometry(0.45, 32), drumMat);
       drum.rotation.y = -Math.PI / 2;
       drum.position.set(-D.d / 2 - 0.02, D.h * 0.45, 0);
       g.add(drum);
       tumblers.push({ tex, speed: 1.4 + ((i + row) % 3) * 0.35, mat: drumMat });
-      const ledMat = glow('#ffb44d', 1.6);
+      const ledMat = glow('#ff9a4a', 1.6);
       const led = new Mesh(new SphereGeometry(0.03, 8, 6), ledMat);
       led.position.set(-D.d / 2 - 0.04, D.h - 0.2, -0.45);
       g.add(led);
-      bulbs.push({ m: ledMat, b: led, base: new Color('#ffb44d'), phase: i * 1.3 + row });
+      bulbs.push({ m: ledMat, b: led, base: new Color('#ff9a4a'), phase: i * 1.3 + row });
       g.position.set(L.rightX - D.d / 2 - 0.02, row * D.h, z);
       dryers.add(g);
     }
@@ -531,7 +539,7 @@ export function buildShell(render, doorX) {
   rightSet.push(dryers);
 
   const noticeTex = signTexture(768, 160, (g, w, h) => {
-    g.fillStyle = '#ffe25a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f6c79b'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#2a2a2a';
     g.font = '700 44px "Helvetica Neue", Arial, sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -546,29 +554,29 @@ export function buildShell(render, doorX) {
 
   // ---- front wall: soda machine and change machine (seen when looking round) ----
   const soda = new Group();
-  box(1.5, 3.6, 1.2, mat('#c8342d'), 0, 1.8, 0, soda);
-  const sodaFace = new Mesh(new PlaneGeometry(1.1, 2.2), glow('#ffe9e0', 1.1));
+  box(1.5, 3.6, 1.2, mat('#c2662a'), 0, 1.8, 0, soda);
+  const sodaFace = new Mesh(new PlaneGeometry(1.1, 2.2), glow('#ffd2a8', 1.1));
   sodaFace.position.set(0, 2.3, -0.61);
   sodaFace.rotation.y = Math.PI;
   soda.add(sodaFace);
   soda.position.set(4.6, 0, L.frontZ - 0.65);
   group.add(soda);
   const change = new Group();
-  box(1.0, 2.6, 0.7, mat('#8e959b'), 0, 1.3, 0, change);
+  box(1.0, 2.6, 0.7, mat('#8d9094'), 0, 1.3, 0, change);
   change.position.set(-4.6, 0, L.frontZ - 0.4);
   group.add(change);
 
   // ---- folding table along the front, with a basket ----
   const table = new Group();
-  box(4.0, 0.08, 1.2, mat('#e9e2d0'), 0, 1.4, 0, table);
+  box(4.0, 0.08, 1.2, mat('#dedad2'), 0, 1.4, 0, table);
   for (const sx of [-1.85, 1.85]) for (const sz of [-0.5, 0.5]) box(0.07, 1.4, 0.07, steelDark, sx, 0.7, sz, table);
-  box(0.9, 0.45, 0.6, mat('#6aa6d8'), -0.8, 1.66, 0, table);
+  box(0.9, 0.45, 0.6, mat('#7d5bd6'), -0.8, 1.66, 0, table);
   table.position.set(0, 0, L.frontZ - 1.2);
   group.add(table);
 
   // ---- no rug: the middle of the floor is bare vinyl, with a drain ----
   const rug = new Group();
-  const drain = new Mesh(new CircleGeometry(0.16, 20), mat('#7d858c'));
+  const drain = new Mesh(new CircleGeometry(0.16, 20), mat('#808285'));
   drain.rotation.x = -Math.PI / 2;
   drain.position.set(L.rug.x + 2.2, 0.006, L.rug.z + 2.6);
   rug.add(drain);
@@ -576,7 +584,7 @@ export function buildShell(render, doorX) {
 
   // ---- molded plastic chairs bolted to a beam, under the window ----
   const chairs = new Group();
-  const plastic = mat('#f08a3c');
+  const plastic = mat('#e8893a');
   box(1.7, 0.08, 0.1, steelDark, 0, 0.9, 0, chairs, false);
   for (const sx of [-0.7, 0.7]) box(0.08, 0.9, 0.08, steelDark, sx, 0.45, 0, chairs, false);
   for (const cx of [-0.42, 0.42]) {
@@ -588,8 +596,8 @@ export function buildShell(render, doorX) {
 
   // ---- a shelf of detergent above the washers, and baskets on top of them ----
   const shelf = new Group();
-  box(0.5, 0.06, 9.5, mat('#e9e2d0'), 0, 0, 0, shelf, false);
-  const jugColors = ['#ff8a00', '#2f7de1', '#e23d5a', '#f6d23a', '#3fbf7f', '#8a5ad8'];
+  box(0.5, 0.06, 9.5, mat('#dedad2'), 0, 0, 0, shelf, false);
+  const jugColors = ['#e8893a', '#1f8a5a', '#7d5bd6', '#f6c79b', '#3fae74', '#7d5bd6'];
   for (let i = 0; i < 16; i++) {
     const tall = i % 3 === 0;
     const c = mat(jugColors[(i * 5) % jugColors.length]);
@@ -598,8 +606,8 @@ export function buildShell(render, doorX) {
   shelf.position.set(L.leftX + 0.27, 2.55, 2.9);
   group.add(shelf);
   leftSet.push(shelf);
-  const basketMat = mat('#f2f2ee');
-  for (const [z, c] of [[0.5, '#7fb8ff'], [4.6, '#ff8f6b']]) {
+  const basketMat = mat('#ecebe6');
+  for (const [z, c] of [[0.5, '#a58cf0'], [4.6, '#e8893a']]) {
     const b = new Group();
     box(0.8, 0.45, 0.6, basketMat, 0, 0.225, 0, b);
     const clothes = new Mesh(new SphereGeometry(0.32, 12, 8), mat(c));
@@ -620,8 +628,8 @@ export function buildShell(render, doorX) {
   const skyMat = new ShaderMaterial({
     vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: BackSide, depthWrite: false,
     uniforms: {
-      uTopA: { value: new Color('#1b2140') }, uHorA: { value: new Color('#3a3f6a') }, uBotA: { value: new Color('#202030') },
-      uTopB: { value: new Color('#1b2140') }, uHorB: { value: new Color('#3a3f6a') }, uBotB: { value: new Color('#202030') },
+      uTopA: { value: new Color('#120d24') }, uHorA: { value: new Color('#2a2048') }, uBotA: { value: new Color('#14111c') },
+      uTopB: { value: new Color('#120d24') }, uHorB: { value: new Color('#2a2048') }, uBotB: { value: new Color('#14111c') },
       uStars: { value: new Vector2(0, 0) }, uClouds: { value: new Vector2(0, 0) },
       uMix: { value: 0 }, uTime: surface.uSurfTime,
     },
@@ -631,9 +639,9 @@ export function buildShell(render, doorX) {
   group.add(sky);
 
   // ---- lights: fluorescent wash from above, plus the vibe's accents ----
-  const hemi = new HemisphereLight('#fff1dc', '#b48a6a', 1.25);
+  const hemi = new HemisphereLight('#e6f2ea', '#7a7670', 1.25);
   group.add(hemi);
-  const sun = new DirectionalLight('#ffe2b8', 2.4);
+  const sun = new DirectionalLight('#e4f7ea', 2.4);
   sun.position.set(-1.5, 11, 5.5);
   sun.target.position.set(0, 0, 1.5);
   group.add(sun.target);
@@ -644,15 +652,15 @@ export function buildShell(render, doorX) {
   sun.shadow.normalBias = 0.02;
   sun.shadow.radius = 5;
   group.add(sun);
-  const lamp = new PointLight('#ffb070', 2.2, 5.5, 2);
+  const lamp = new PointLight('#9b7dff', 2.2, 5.5, 2);
   lamp.position.set(4.4, 2.0, -1.6);
   group.add(lamp);
-  const accents = [new PointLight('#ff3ea5', 0, 10, 1.6), new PointLight('#2de2e6', 0, 10, 1.6)];
+  const accents = [new PointLight('#9b5cff', 0, 10, 1.6), new PointLight('#3fffa0', 0, 10, 1.6)];
   accents[0].position.set(-3.2, 4.2, 1.4);
   accents[1].position.set(3.2, 4.2, 1.4);
   group.add(...accents);
   // the dryers' warm glow spills onto the floor on the right
-  const dryerGlow = new PointLight('#ffb36b', 1.4, 7, 2);
+  const dryerGlow = new PointLight('#ff9a4a', 1.4, 7, 2);
   dryerGlow.position.set(L.rightX - 2.2, 1.4, 2.6);
   group.add(dryerGlow);
 
@@ -666,7 +674,7 @@ export function buildShell(render, doorX) {
     get outsideLeft() { return seen.outsideLeft; },
     /** Lights the door with a colour, or closes it with null. */
     setDoor(color) {
-      doorState.target.set(color ?? '#2b3a4a');
+      doorState.target.set(color ?? '#2e2350');
       doorState.glowTarget = color ? 1 : 0;
     },
     /**
