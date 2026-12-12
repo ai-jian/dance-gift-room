@@ -228,7 +228,7 @@
  "sig.yourMove": "Your own move",
  "goal.progress": "Make {goal} friends: {n} / {goal} · tap a resident to walk over",
  "goal.done": "Friends: {n} · Moves: {m}",
- "jukebox.lit": "The jukebox lit up!",
+ "jukebox.lit": "The boombox is on!",
  "jukebox.litSub": "Put on a song and watch the whole room transform",
  "jukebox.pick": "♪ Pick a song",
  "jukebox.change": "♪ Change the song",
@@ -257,8 +257,8 @@
  "share.noRecord": "This browser can't record video — try Chrome.",
  "share.again": "Record another {sec} seconds",
  "jukebox.locked": {
-  "one": "The jukebox wakes up after {goal} friend",
-  "other": "The jukebox wakes up after {goal} friends"
+  "one": "The boombox turns on after {goal} friend",
+  "other": "The boombox turns on after {goal} friends"
  },
  "world.sea": "the sea",
  "world.stars": "the night sky",
