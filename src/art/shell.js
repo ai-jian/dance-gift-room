@@ -321,6 +321,8 @@ export function buildShell(render, doorX) {
   group.add(doorLight);
   const doorState = { color: new Color('#2b3a4a'), target: new Color('#2b3a4a'), glow: 0, glowTarget: 0 };
 
+  const steelDark = mat('#8e959b');
+
   // ---- washers along the left wall ----
   const W = L.washer;
   const enamel = mat('#f3f1ec');
@@ -392,7 +394,6 @@ export function buildShell(render, doorX) {
   // ---- stacked dryers along the right wall ----
   const D = L.dryer;
   const steel = mat('#b9bfc4');
-  const steelDark = mat('#8e959b');
   const rightSet = [rightWall];
   const dryers = new Group();
   for (let i = 0; i < 6; i++) {
@@ -461,17 +462,51 @@ export function buildShell(render, doorX) {
   table.position.set(0, 0, L.frontZ - 1.2);
   group.add(table);
 
-  // ---- rug: the round mat in the middle (the dance spot) ----
+  // ---- no rug: the middle of the floor is bare vinyl, with a drain ----
   const rug = new Group();
-  for (const [r, y, c] of [[1.9, 0.004, '#f6b6a8'], [1.62, 0.006, '#fff0ea'], [1.05, 0.008, '#9ad1c8'], [0.82, 0.01, '#e8f6f2']]) {
-    const ring = new Mesh(new CircleGeometry(r, 56), mat(c));
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.y = y;
-    ring.receiveShadow = true;
-    rug.add(ring);
-  }
-  rug.position.set(L.rug.x, 0, L.rug.z);
+  const drain = new Mesh(new CircleGeometry(0.16, 20), mat('#7d858c'));
+  drain.rotation.x = -Math.PI / 2;
+  drain.position.set(L.rug.x + 2.2, 0.006, L.rug.z + 2.6);
+  rug.add(drain);
   group.add(rug);
+
+  // ---- molded plastic chairs bolted to a beam, under the window ----
+  const chairs = new Group();
+  const plastic = mat('#f08a3c');
+  box(1.7, 0.08, 0.1, steelDark, 0, 0.9, 0, chairs, false);
+  for (const sx of [-0.7, 0.7]) box(0.08, 0.9, 0.08, steelDark, sx, 0.45, 0, chairs, false);
+  for (const cx of [-0.42, 0.42]) {
+    box(0.74, 0.08, 0.7, plastic, cx, 1.0, 0.1, chairs);
+    box(0.74, 0.8, 0.08, plastic, cx, 1.4, -0.24, chairs);
+  }
+  chairs.position.set(-4.1, 0, L.backZ + 0.5);
+  group.add(chairs);
+
+  // ---- a shelf of detergent above the washers, and baskets on top of them ----
+  const shelf = new Group();
+  box(0.5, 0.06, 9.5, mat('#e9e2d0'), 0, 0, 0, shelf, false);
+  const jugColors = ['#ff8a00', '#2f7de1', '#e23d5a', '#f6d23a', '#3fbf7f', '#8a5ad8'];
+  for (let i = 0; i < 16; i++) {
+    const tall = i % 3 === 0;
+    const c = mat(jugColors[(i * 5) % jugColors.length]);
+    box(0.3, tall ? 0.55 : 0.4, 0.3, c, 0, (tall ? 0.55 : 0.4) / 2 + 0.03, -4.3 + i * 0.56 + (i % 2) * 0.06, shelf);
+  }
+  shelf.position.set(L.leftX + 0.27, 2.55, 2.9);
+  group.add(shelf);
+  leftSet.push(shelf);
+  const basketMat = mat('#f2f2ee');
+  for (const [z, c] of [[0.5, '#7fb8ff'], [4.6, '#ff8f6b']]) {
+    const b = new Group();
+    box(0.8, 0.45, 0.6, basketMat, 0, 0.225, 0, b);
+    const clothes = new Mesh(new SphereGeometry(0.32, 12, 8), mat(c));
+    clothes.scale.set(1.1, 0.5, 0.85);
+    clothes.position.y = 0.45;
+    b.add(clothes);
+    b.position.set(L.leftX + W.d / 2 + 0.02, W.h, z);
+    b.rotation.y = 0.2;
+    group.add(b);
+    leftSet.push(b);
+  }
 
   // ---- sky behind the glass ----
   const skyMat = new ShaderMaterial({

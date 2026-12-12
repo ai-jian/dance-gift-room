@@ -4,8 +4,8 @@
   "vibes": [
     {
       "id": "cozy",
-      "label": "暖暖午后",
-      "labelEn": "Cozy Afternoon",
+      "label": "暖暖深夜",
+      "labelEn": "Cozy Late Night",
       "order": 1,
       "music": {
         "title": "Sunpatch Shuffle",
@@ -24,19 +24,19 @@
       "art": {
         "lights": {
           "hemi": 1.25,
-          "hemiSky": "#fff1dc",
-          "hemiGround": "#b48a6a",
+          "hemiSky": "#f4faf2",
+          "hemiGround": "#a89a86",
           "sun": 2.4,
-          "sunColor": "#ffe2b8",
-          "lamp": 2.2,
-          "lampColor": "#ffb070",
+          "sunColor": "#f2fbf6",
+          "lamp": 1.6,
+          "lampColor": "#a8e3ff",
           "bulbs": 1.5,
           "accent": 0
         },
         "surface": {
           "wall": "#ffffff",
           "floor": "#ffffff",
-          "sunPatch": 0.5,
+          "sunPatch": 0,
           "patchColor": "#ffc56e",
           "grid": 0,
           "caustics": 0,
@@ -49,7 +49,7 @@
           "stars": 0,
           "clouds": 1
         },
-        "outside": "meadow",
+        "outside": "city",
         "ring": "#ffc56e",
         "neon": [
           "#ff8f6b",
@@ -63,13 +63,15 @@
           "size": 0.05
         },
         "setPieces": [
-          "rainCloud",
-          "sunShafts"
+          "rainCloud"
         ],
         "float": 0,
         "sway": 0,
         "fragmentDim": 1,
-        "chip": ["#f9d58a", "#ee9f52"],
+        "chip": [
+          "#f9d58a",
+          "#ee9f52"
+        ],
         "bg": "#f4dcc0"
       }
     },
@@ -140,7 +142,10 @@
         "float": 0,
         "sway": 0,
         "fragmentDim": 0.8,
-        "chip": ["#6a3fc4", "#e83e9a"],
+        "chip": [
+          "#6a3fc4",
+          "#e83e9a"
+        ],
         "bg": "#3a1f6b"
       }
     },
@@ -213,7 +218,10 @@
         "float": 0,
         "sway": 1,
         "fragmentDim": 0.9,
-        "chip": ["#49c6d0", "#1668a8"],
+        "chip": [
+          "#49c6d0",
+          "#1668a8"
+        ],
         "bg": "#1fa8b8"
       }
     },
@@ -284,7 +292,10 @@
         "float": 1,
         "sway": 0,
         "fragmentDim": 0.85,
-        "chip": ["#34308a", "#10113a"],
+        "chip": [
+          "#34308a",
+          "#10113a"
+        ],
         "bg": "#1f2a6b"
       }
     }

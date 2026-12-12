@@ -1,8 +1,10 @@
 /**
- * The room's furniture, which has feelings. Everything breathes on the beat;
- * a click gets a reaction: the floor lamp goes shy and bows its head, the
- * sofa squashes and springs (and tells the game to bounce whoever is near),
- * the jukebox wiggles and throws notes, the plant shakes and grows a flower.
+ * The laundromat's furniture, which has feelings. Everything breathes on the
+ * beat; a click gets a reaction: the old TV on its AV cart goes shy and turns
+ * away (ids keep their first names: it is still "lamp"), the laundry cart
+ * squashes and springs (still "sofa": it bounces whoever is near), the
+ * boombox on the folding table wiggles and throws notes (still "jukebox": it
+ * changes the song), the plant shakes and grows a flower.
  * Under "zero-g starlight" they all drift off the floor.
  *
  * They also notice the creatures: the lamp turns its head to watch two of
@@ -40,39 +42,62 @@ function piece(geometry, hex, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx 
 }
 
 const STAND_INS = {
+  /** The "lamp": a CRT TV on a rolling AV cart, left on all night. Its screen is the glowing head. */
   lamp() {
-    return mergeGeometries([
-      piece(new CylinderGeometry(0.27, 0.31, 0.09, 24), '#8a5a3c', { y: 0.045 }),
-      piece(new CylinderGeometry(0.045, 0.055, 1.6, 10), '#8a5a3c', { y: 0.86 }),
-      piece(new CylinderGeometry(0.26, 0.47, 0.5, 28), '#fff0d2', { y: 1.86 }),
-      piece(new TorusGeometry(0.46, 0.035, 8, 28), '#ff8f6b', { y: 1.62, rx: Math.PI / 2 }),
-      piece(new SphereGeometry(0.07, 10, 8), '#ff8f6b', { y: 2.13 }),
-    ]);
-  },
-  sofa() {
-    const parts = [
-      piece(new BoxGeometry(1.5, 0.3, 0.72), '#e9b84a', { y: 0.3 }),
-      piece(new BoxGeometry(1.5, 0.5, 0.2), '#e9b84a', { y: 0.62, z: -0.27 }),
-      piece(new SphereGeometry(0.2, 14, 10), '#ff9aa8', { x: -0.34, y: 0.56, z: 0.02, sz: 0.6 }),
-      piece(new SphereGeometry(0.2, 14, 10), '#ff9aa8', { x: 0.34, y: 0.56, z: 0.02, sz: 0.6 }),
-    ];
-    for (const s of [-1, 1]) {
-      parts.push(piece(new CylinderGeometry(0.17, 0.17, 0.74, 14), '#e9b84a', { x: s * 0.8, y: 0.47, rx: Math.PI / 2 }));
-      for (const z of [-0.26, 0.26]) parts.push(piece(new CylinderGeometry(0.05, 0.04, 0.16, 8), '#8a5a3c', { x: s * 0.66, y: 0.08, z }));
+    const steel = '#9aa1a8';
+    const parts = [];
+    for (const x of [-0.5, 0.5]) for (const z of [-0.36, 0.36]) {
+      parts.push(piece(new CylinderGeometry(0.035, 0.035, 1.62, 8), steel, { x, y: 0.93, z }));
+      parts.push(piece(new SphereGeometry(0.07, 8, 6), '#2a2a2e', { x, y: 0.07, z }));
     }
+    parts.push(piece(new BoxGeometry(1.12, 0.06, 0.84), '#5a6068', { y: 0.42 }));
+    parts.push(piece(new BoxGeometry(1.12, 0.06, 0.84), '#5a6068', { y: 1.72 }));
+    parts.push(piece(new BoxGeometry(0.7, 0.18, 0.5), '#3a3a3e', { y: 0.54 })); // a VCR on the lower shelf
+    parts.push(piece(new BoxGeometry(1.08, 0.9, 0.86), '#6b4a33', { y: 2.2 }));  // wood-grain cabinet
+    parts.push(piece(new BoxGeometry(0.78, 0.62, 0.05), '#a8e3f0', { x: -0.1, y: 2.22, z: 0.43 }));
+    parts.push(piece(new BoxGeometry(0.16, 0.62, 0.04), '#3a2a20', { x: 0.4, y: 2.22, z: 0.43 }));
+    for (const y of [2.38, 2.14]) parts.push(piece(new CylinderGeometry(0.045, 0.045, 0.06, 10), '#d8d0c0', { x: 0.4, y, z: 0.46, rx: Math.PI / 2 }));
+    parts.push(piece(new CylinderGeometry(0.012, 0.012, 0.75, 6), steel, { x: -0.18, y: 2.9, z: -0.1, rz: 0.45 }));
+    parts.push(piece(new CylinderGeometry(0.012, 0.012, 0.75, 6), steel, { x: 0.18, y: 2.9, z: -0.1, rz: -0.45 }));
+    parts.push(piece(new SphereGeometry(0.08, 10, 8), '#3a3a3e', { y: 2.66, z: -0.1 }));
     return mergeGeometries(parts);
   },
+  /** The "sofa": a wheeled laundry cart heaped with warm clothes, with its hanger rail. Bouncy. */
+  sofa() {
+    const chrome = '#c3c8cc';
+    const parts = [];
+    for (const x of [-0.62, 0.62]) for (const z of [-0.4, 0.4]) {
+      parts.push(piece(new CylinderGeometry(0.03, 0.03, 0.9, 8), chrome, { x, y: 0.55, z }));
+      parts.push(piece(new SphereGeometry(0.08, 8, 6), '#2a2a2e', { x, y: 0.08, z }));
+    }
+    parts.push(piece(new BoxGeometry(1.3, 0.05, 0.86), chrome, { y: 0.98 }));            // basket floor
+    parts.push(piece(new BoxGeometry(1.3, 0.62, 0.04), '#d7dbde', { y: 1.3, z: 0.42 }));   // wire sides
+    parts.push(piece(new BoxGeometry(1.3, 0.62, 0.04), '#d7dbde', { y: 1.3, z: -0.42 }));
+    parts.push(piece(new BoxGeometry(0.04, 0.62, 0.86), '#d7dbde', { x: 0.64, y: 1.3 }));
+    parts.push(piece(new BoxGeometry(0.04, 0.62, 0.86), '#d7dbde', { x: -0.64, y: 1.3 }));
+    parts.push(piece(new BoxGeometry(1.34, 0.05, 0.9), chrome, { y: 1.62 }).translate(0, 0, 0));
+    for (const x of [-0.62, 0.62]) parts.push(piece(new CylinderGeometry(0.03, 0.03, 1.1, 8), chrome, { x, y: 2.15, z: -0.4 }));
+    parts.push(piece(new CylinderGeometry(0.03, 0.03, 1.28, 8), chrome, { y: 2.7, z: -0.4, rz: Math.PI / 2 }));
+    const heap = [['#ff8f6b', -0.35, 1.62, 0.1, 0.34], ['#7fb8ff', 0.2, 1.66, -0.05, 0.36], ['#ffd24d', 0.42, 1.58, 0.18, 0.26], ['#f4f1ea', -0.05, 1.78, 0.12, 0.28], ['#e88ad8', -0.4, 1.72, -0.2, 0.25]];
+    for (const [c, x, y, z, r] of heap) parts.push(piece(new SphereGeometry(r, 14, 10), c, { x, y, z, sy: 0.7 }));
+    return mergeGeometries(parts);
+  },
+  /** The "jukebox": somebody's boombox left playing on a folding table. */
   jukebox() {
-    return mergeGeometries([
-      piece(new BoxGeometry(1.0, 1.05, 0.55), '#f0705a', { y: 0.525 }),
-      piece(new CylinderGeometry(0.5, 0.5, 0.55, 28, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(Math.PI / 2), '#f0705a', { y: 1.05 }), // the round top, its flat side down
-      piece(new BoxGeometry(0.74, 0.62, 0.05), '#fff0d2', { y: 0.45, z: 0.28 }),
-      piece(new CylinderGeometry(0.27, 0.27, 0.06, 24), '#5a3a34', { y: 0.47, z: 0.3, rx: Math.PI / 2 }),
-      piece(new TorusGeometry(0.28, 0.035, 8, 26), '#ffd24d', { y: 0.47, z: 0.32 }),
-      piece(new TorusGeometry(0.38, 0.05, 8, 26, Math.PI), '#ffd24d', { y: 1.02, z: 0.26 }),
-      piece(new SphereGeometry(0.06, 10, 8), '#9ad1c8', { x: -0.2, y: 0.95, z: 0.29 }),
-      piece(new SphereGeometry(0.06, 10, 8), '#ffd24d', { x: 0.2, y: 0.95, z: 0.29 }),
-    ]);
+    const parts = [];
+    parts.push(piece(new BoxGeometry(2.0, 0.08, 1.0), '#e9e2d0', { y: 1.96 }));
+    for (const x of [-0.92, 0.92]) for (const z of [-0.42, 0.42]) parts.push(piece(new CylinderGeometry(0.03, 0.03, 1.92, 8), '#8e959b', { x, y: 0.96, z }));
+    parts.push(piece(new BoxGeometry(1.3, 0.66, 0.4), '#c9ccd0', { x: 0.25, y: 2.33 }));
+    for (const x of [-0.13, 0.63]) {
+      parts.push(piece(new CylinderGeometry(0.24, 0.24, 0.05, 24), '#2a2a2e', { x, y: 2.3, z: 0.2, rx: Math.PI / 2 }));
+      parts.push(piece(new CylinderGeometry(0.1, 0.1, 0.06, 16), '#6a6a72', { x, y: 2.3, z: 0.22, rx: Math.PI / 2 }));
+    }
+    parts.push(piece(new BoxGeometry(0.3, 0.2, 0.04), '#3a3a3e', { x: 0.25, y: 2.36, z: 0.21 }));
+    for (const [x, c] of [[0.05, '#ff5a4d'], [0.17, '#ffd24d'], [0.29, '#7dff9a'], [0.41, '#7fb8ff']]) parts.push(piece(new BoxGeometry(0.08, 0.05, 0.06), c, { x, y: 2.6, z: 0.12 }));
+    parts.push(piece(new TorusGeometry(0.42, 0.035, 8, 20, Math.PI), '#8e959b', { x: 0.25, y: 2.66 }));
+    // a folded stack of laundry beside it
+    for (const [y, c] of [[2.04, '#7fb8ff'], [2.12, '#f4f1ea'], [2.2, '#ff8f6b'], [2.28, '#9ad18c']]) parts.push(piece(new BoxGeometry(0.62, 0.08, 0.5), c, { x: -0.65, y, z: 0.05 }));
+    return mergeGeometries(parts);
   },
   plant() {
     const parts = [piece(new CylinderGeometry(0.26, 0.19, 0.42, 20), '#e07a5f', { y: 0.21 })];
@@ -85,10 +110,10 @@ const STAND_INS = {
 
 /** Where the furniture stands, how tall it is, and how it behaves. */
 export const PROP_DEFS = {
-  jukebox: { at: [1.15, -2.6], height: 2.9, model: 'jukebox', face: 0, floatLift: 0.55, breath: 0.04, reach: 1.5, watchBend: 0, watchTurn: 0 },
-  sofa: { at: [-2.4, -2.45], height: 1.75, model: 'sofa', face: 0, floatLift: 0.9, breath: 0.035, reach: 1.35, watchBend: 0, watchTurn: 0 },
-  lamp: { at: [4.6, -2.55], height: 3.3, model: 'lamp', face: -0.4, floatLift: 0.7, breath: 0.02, reach: 1.6, watchBend: 0.15, watchTurn: 1 },
-  plant: { at: [-4.45, -2.55], height: 1.3, model: 'plant', face: 0.5, floatLift: 1.1, breath: 0.03, gain: 1.7, reach: 1.4, watchBend: 0.05, watchTurn: 0.5 },
+  jukebox: { at: [1.15, -2.55], height: 3.08, model: null, face: 0, floatLift: 0.55, breath: 0.04, reach: 1.5, watchBend: 0, watchTurn: 0 },
+  sofa: { at: [-2.3, -2.45], height: 2.72, model: null, face: 0, floatLift: 0.9, breath: 0.035, reach: 1.35, watchBend: 0, watchTurn: 0 },
+  lamp: { at: [4.75, -2.6], height: 3.1, model: null, face: -0.4, floatLift: 0.7, breath: 0.02, reach: 1.6, watchBend: 0.15, watchTurn: 1 },
+  plant: { at: [-5.5, -2.65], height: 1.3, model: 'plant', face: 0.5, floatLift: 1.1, breath: 0.03, gain: 1.7, reach: 1.4, watchBend: 0.05, watchTurn: 0.5 },
 };
 
 /** The furthest each of a prop's springs may go: squash is height (1 = at rest), hop is a quarter of the jump's height in room units. */
@@ -209,7 +234,7 @@ export function buildProps(o, lights, bursts, say) {
   // ---- the shy lamp ----
   const bulb = new Mesh(new SphereGeometry(0.34, 16, 12), new MeshBasicMaterial({ color: '#ffd9a0', transparent: true, opacity: 0.32, blending: AdditiveBlending, depthWrite: false }));
   lamp.tilt.add(bulb);
-  const lampColor = new Color('#ffb070');
+  const lampColor = new Color('#a8e3ff');
   const blush = new Color('#ff7fa8');
   lamp.shy = 0;
   lamp.tick = (t, dt, env) => {
@@ -223,10 +248,10 @@ export function buildProps(o, lights, bursts, say) {
       }
     }
     const shy = lamp.shy;
-    const head = lamp.height * 0.86;
+    const head = lamp.height * 0.72; // the TV screen
     const bx = lamp.uniforms.uBend.value.x;
     const bz = lamp.uniforms.uBend.value.y;
-    bulb.position.set(bx * head * 0.75, head * lamp.uniforms.uScaleY.value, bz * head * 0.75);
+    bulb.position.set(bx * head * 0.75 - 0.1, head * lamp.uniforms.uScaleY.value, bz * head * 0.75 + 0.42);
     bulb.material.color.copy(lampColor).lerp(blush, shy);
     const keen = lamp.nod.x / lamp.def.watchBend; // 0..1 while it leans in to watch
     bulb.material.opacity = 0.34 * env.lampGain * (1 - shy * 0.5) * (1 + 0.5 * keen) + env.pulse * 0.05;
