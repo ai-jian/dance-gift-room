@@ -27,8 +27,8 @@
  * Implements design/art/art-bible.md and design/game-brief.md, Features:
  * "歌 = 氛围" and the look of "共享房间".
  */
-import { CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Raycaster, SRGBColorSpace, Vector2, Vector3 } from 'three';
-import { backOut, clamp01, disposeDeep, hashOf, smooth } from './kit.js';
+import { Box3, CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Raycaster, SRGBColorSpace, Vector2, Vector3 } from 'three';
+import { backOut, clamp01, disposeDeep, hashOf, smooth, toon } from './kit.js';
 import { buildShell, LAYOUT } from './shell.js';
 import { loadVibes } from './vibes.js';
 import { WORLD_SCENES, worldClock } from './worldView.js';
@@ -315,6 +315,57 @@ export function createRoomArt({ render, doorX, vibes: vibesConfig, vibe: startVi
   // ---- start ----
   applyNow(vibes.ids.includes(startVibe) ? startVibe : vibes.default);
   const modelsReady = (models ? furniture.loadModels(loadModel) : Promise.resolve([])).then((ids) => { emit('models', { props: ids }); return ids; });
+
+  /**
+   * Machines and furniture made with V2Fun: each model takes over every slot
+   * of its code-built stand-in once it has loaded, scaled to fit the slot's
+   * box and turned to face the room. A model that is missing leaves the stand-in.
+   */
+  const V2FUN_SWAPS = [
+    { model: 'washer', slots: () => shell.machines.washers.children, box: [LAYOUT.washer.d, LAYOUT.washer.h, LAYOUT.washer.w], rotY: Math.PI / 2 },
+    { model: 'dryer', slots: () => shell.machines.dryers.children, box: [LAYOUT.dryer.d, LAYOUT.dryer.h - 0.04, LAYOUT.dryer.w], rotY: -Math.PI / 2 },
+    { model: 'chairs', slots: () => [shell.machines.chairs], box: [1.9, 1.9, 0.9], rotY: 0 },
+  ];
+  /** V2Fun models that simply stand somewhere: [model, height, x, y, z, rotY]. */
+  const V2FUN_DECOR = [
+    ['mug', 0.55, LAYOUT.leftX + 0.75, LAYOUT.washer.h, 3.95, 1.2],
+    ['carton', 0.7, LAYOUT.leftX + 0.7, LAYOUT.washer.h, 1.2, 1.4],
+  ];
+  if (models) {
+    for (const s of V2FUN_SWAPS) {
+      loadModel(s.model, s.box[1]).then((object) => {
+        if (!object) return;
+        const geo = object.geometry;
+        const bb = new Box3().setFromBufferAttribute(geo.attributes.position);
+        const w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y, d = bb.max.z - bb.min.z;
+        // its width runs along the wall (the slot's z), its depth out of the wall (the slot's x)
+        const k = Math.min(s.box[2] / w, s.box[1] / h, s.box[0] / d);
+        const material = toon('#ffffff', { map: object.map ?? null });
+        for (const slot of s.slots()) {
+          for (const c of slot.children) c.visible = false;
+          const m = new Mesh(geo, material);
+          m.scale.setScalar(k);
+          m.rotation.y = s.rotY;
+          const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+          const off = new Vector3(-cx * k, -bb.min.y * k, -cz * k).applyAxisAngle(new Vector3(0, 1, 0), s.rotY);
+          m.position.copy(off);
+          m.castShadow = true; m.receiveShadow = true;
+          slot.add(m);
+        }
+      }).catch((err) => console.warn(`V2Fun model "${s.model}" not used:`, err?.message ?? err));
+    }
+    for (const [name, height, x, y, z, rotY] of V2FUN_DECOR) {
+      loadModel(name, height).then((object) => {
+        if (!object) return;
+        const m = new Mesh(object.geometry, toon('#ffffff', { map: object.map ?? null }));
+        m.position.set(x, y, z);
+        m.rotation.y = rotY;
+        m.castShadow = true;
+        group.add(m);
+      }).catch((err) => console.warn(`V2Fun model "${name}" not used:`, err?.message ?? err));
+    }
+    modelsReady.then((ids) => { if (ids.includes('jukebox')) shell.machines.boomTable.visible = true; });
+  }
 
   const raycaster = new Raycaster();
   const ndc = new Vector2();

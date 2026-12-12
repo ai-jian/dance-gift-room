@@ -110,10 +110,10 @@ const STAND_INS = {
 
 /** Where the furniture stands, how tall it is, and how it behaves. */
 export const PROP_DEFS = {
-  jukebox: { at: [1.15, -2.55], height: 3.08, model: null, face: 0, floatLift: 0.55, breath: 0.04, reach: 1.5, watchBend: 0, watchTurn: 0 },
-  sofa: { at: [-2.3, -2.45], height: 2.72, model: null, face: 0, floatLift: 0.9, breath: 0.035, reach: 1.35, watchBend: 0, watchTurn: 0 },
-  lamp: { at: [4.75, -2.6], height: 3.1, model: null, face: -0.4, floatLift: 0.7, breath: 0.02, reach: 1.6, watchBend: 0.15, watchTurn: 1 },
-  plant: { at: [-5.5, -2.65], height: 1.3, model: 'plant', face: 0.5, floatLift: 1.1, breath: 0.03, gain: 1.7, reach: 1.4, watchBend: 0.05, watchTurn: 0.5 },
+  jukebox: { at: [1.15, -2.55], height: 3.08, model: 'boombox', withModel: { base: 1.95, height: 1.1 }, face: 0, floatLift: 0.55, breath: 0.04, reach: 1.5, watchBend: 0, watchTurn: 0 },
+  sofa: { at: [-2.3, -2.45], height: 2.72, model: 'cart', withModel: { height: 2.5 }, face: 0, floatLift: 0.9, breath: 0.035, reach: 1.35, watchBend: 0, watchTurn: 0 },
+  lamp: { at: [4.75, -2.6], height: 3.1, model: 'tv', withModel: { height: 2.9 }, face: -0.4, floatLift: 0.7, breath: 0.02, reach: 1.6, watchBend: 0.15, watchTurn: 1 },
+  plant: { at: [-0.6, -2.6], height: 1.5, model: 'plant', face: 0.5, floatLift: 1.1, breath: 0.03, gain: 1.7, reach: 1.4, watchBend: 0.05, watchTurn: 0.5 },
 };
 
 /** The furthest each of a prop's springs may go: squash is height (1 = at rest), hop is a quarter of the jump's height in room units. */
@@ -128,7 +128,7 @@ class Prop {
     this.def = def;
     this.o = o;
     this.group = new Group();
-    this.group.position.set(def.at[0], 0, def.at[1]);
+    this.group.position.set(def.at[0], def.base ?? 0, def.at[1]);
     this.tilt = new Group();
     this.tilt.rotation.y = def.face;
     this.group.add(this.tilt);
@@ -209,7 +209,7 @@ class Prop {
     u.uBend.value.set(sway + sh * 0.06 + this.lean.step(dt), this.bend.step(dt) + nod + env.sway * 0.03 * Math.cos(t * 0.7 + this.phase));
     u.uWobble.value = Math.abs(sh) * 0.02;
     const lift = env.float * this.def.floatLift * (1 + 0.12 * Math.sin(t * 0.6 + this.phase));
-    this.group.position.y = hop * 0.25 + lift;
+    this.group.position.y = (this.def.base ?? 0) + hop * 0.25 + lift;
     this.tilt.rotation.z = env.float * 0.16 * Math.sin(t * 0.37 + this.phase);
     this.tilt.rotation.x = env.float * 0.12 * Math.cos(t * 0.31 + this.phase);
     this.tilt.rotation.y = this.face.step(dt) + env.float * 0.5 * Math.sin(t * 0.13 + this.phase);
@@ -416,8 +416,12 @@ export function buildProps(o, lights, bursts, say) {
       const done = [];
       await Promise.all(list.map(async (p) => {
         try {
-          const object = await load(p.def.model, p.def.height);
+          const sized = { ...p.def, ...p.def.withModel };
+          const object = await load(p.def.model, sized.height);
           if (!object) return;
+          // a V2Fun model may stand differently from its stand-in (the boombox sits on a table)
+          p.def = sized;
+          p.height = sized.height;
           p.setObject(object);
           p.kick(2);
           done.push(p.id);

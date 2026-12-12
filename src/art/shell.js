@@ -594,6 +594,14 @@ export function buildShell(render, doorX) {
   chairs.position.set(-4.1, 0, L.backZ + 0.5);
   group.add(chairs);
 
+  // ---- a folding table under the boombox ----
+  const boomTable = new Group();
+  box(1.7, 0.08, 0.8, mat('#dedad2'), 0, 1.91, 0, boomTable);
+  for (const sx of [-0.75, 0.75]) for (const sz of [-0.32, 0.32]) box(0.06, 1.9, 0.06, steelDark, sx, 0.95, sz, boomTable, false);
+  boomTable.position.set(1.15, 0, -2.55);
+  boomTable.visible = false; // shown when the V2Fun boombox arrives (the stand-in has its own table)
+  group.add(boomTable);
+
   // ---- a shelf of detergent above the washers, and baskets on top of them ----
   const shelf = new Group();
   box(0.5, 0.06, 9.5, mat('#dedad2'), 0, 0, 0, shelf, false);
@@ -670,6 +678,8 @@ export function buildShell(render, doorX) {
     tints: { floor: floorTint, back: backTint, side: sideTint },
     lights: { hemi, sun, lamp, accents },
     bulbs, drifters: [], rug,
+    /** The code-built machines and furniture, each group a slot a V2Fun model can take over. */
+    machines: { washers, dryers, chairs, boomTable },
     /** True while the camera is beyond the left wall; whatever hangs on that wall steps out of the way. */
     get outsideLeft() { return seen.outsideLeft; },
     get outsideRight() { return seen.outsideRight; },

@@ -39,3 +39,13 @@
 居民模型用 `loadModel(name, height)`（`src/art/models.js`）取，返回值和 `creatures/glbObject.js` 的一样。
 
 原始的 17–20 MB 文件没有放进仓库（太大）；需要时在 V2Fun 的 Asset Library 里重新下载。
+
+## 洗衣房物件（2026-12-12，V2Fun API 生成）
+
+洗衣房版本里的机器和家具也用 V2Fun 生成：先用 V2Fun **文生图**（`POST /images/generations`）出一张概念图，
+再用 V2Fun **图生 3D**（`POST /3d_models/meshes`，模型档位 pro，带贴图）做成 GLB，最后同样用
+`tools/blender/optimize_glb.py` 减面。调用走开发服务器的 `/api/v2fun` 代理（密钥只在服务器端）。
+生成脚本：每个物件 文生图 → 图生 3D → 下载 GLB；任务号记在下表。
+
+| 文件 | 用途 | 文生图任务 | 图生 3D 任务 |
+|---|---|---|---|
