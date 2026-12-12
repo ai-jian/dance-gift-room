@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+<defs><filter id="rim" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="3.5" result="d"/><feFlood flood-color="#fffaf0"/><feComposite in2="d" operator="in" result="r"/><feMerge><feMergeNode in="r"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g filter="url(#rim)" stroke="#3a2a24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<g fill="none"><path d="M33 56 c-6 8 5 12 -1 22 c-2 4 -1 7 1 9"/><path d="M48 58 c-5 9 5 12 0 22 c-2 4 0 8 0 10"/><path d="M63 56 c6 8 -5 12 1 22 c2 4 1 7 -1 9"/></g>
+<g fill="none" stroke="#ff9ec7" stroke-width="1.6"><path d="M33 56 c-6 8 5 12 -1 22 c-2 4 -1 7 1 9"/><path d="M48 58 c-5 9 5 12 0 22 c-2 4 0 8 0 10"/><path d="M63 56 c6 8 -5 12 1 22 c2 4 1 7 -1 9"/></g>
+<path d="M20 52 a28 30 0 0 1 56 0 q-4.7 9 -9.3 0 q-4.7 9 -9.3 0 q-4.7 9 -9.4 0 q-4.7 9 -9.3 0 q-4.7 9 -9.3 0 q-4.7 9 -9.4 0 z" fill="#ff9ec7"/>
+<path d="M30 40 a19 19 0 0 1 14 -13" fill="none" stroke="#fffaf0" stroke-width="4"/>
+<circle cx="40" cy="44" r="2.6" fill="#3a2a24" stroke-width="0"/><circle cx="56" cy="44" r="2.6" fill="#3a2a24" stroke-width="0"/>
+<path d="M44 49 q4 4 8 0" fill="none" stroke-width="2.5"/>
+<circle cx="81" cy="24" r="6.5" fill="#e6fff6" stroke-width="3"/><circle cx="12" cy="70" r="5" fill="#e6fff6" stroke-width="3"/><circle cx="85" cy="46" r="3.5" fill="#e6fff6" stroke-width="2.5"/>
+</g>
+</svg>
