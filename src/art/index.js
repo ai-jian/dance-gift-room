@@ -108,6 +108,8 @@ export function createRoomArt({ render, doorX, vibes: vibesConfig, vibe: startVi
   const from = { ...look };
   /** @type {null|{to: string, art: object, phase: 'anticipate'|'wave', t: number, anticipateSec: number, origin: Vector3, reached: Set<object>, resolve: Function}} */
   let change = null;
+  /** Where the next change starts, when not the jukebox. */
+  let waveOrigin = null;
   let hush = 1;
 
   const fieldFor = (id) => {
@@ -321,8 +323,16 @@ export function createRoomArt({ render, doorX, vibes: vibesConfig, vibe: startVi
     },
 
     /**
+     * Makes the next vibe change spread from a point on the floor instead of
+     * the jukebox: a creature turning the room into the world in its heart.
+     * @param {number} x
+     * @param {number} z
+     */
+    waveFrom(x, z) { waveOrigin = new Vector3(x, 0, z); },
+
+    /**
      * Changes the vibe. The room holds its breath, then a wave of the new
-     * vibe spreads from the jukebox.
+     * vibe spreads from the jukebox (or from where `waveFrom` said).
      * @param {string} id A vibe id from config/vibes.json.
      * @param {{anticipateSec?: number, immediate?: boolean}} [opts] `immediate` skips the animation.
      * @returns {Promise<string>} Resolves with the id once the wave has crossed the room.
@@ -337,10 +347,12 @@ export function createRoomArt({ render, doorX, vibes: vibesConfig, vibe: startVi
         applyNow(pending.to);
         pending.resolve(pending.to);
       }
-      if (immediate || id === currentId) { applyNow(id); return Promise.resolve(id); }
+      if (immediate || id === currentId) { waveOrigin = null; applyNow(id); return Promise.resolve(id); }
       const j = PROP_DEFS.jukebox.at;
+      const origin = waveOrigin ?? new Vector3(j[0], 0, j[1] + 0.4);
+      waveOrigin = null;
       return new Promise((resolve) => {
-        change = { to: id, art: vibes.get(id), phase: 'anticipate', t: 0, anticipateSec, origin: new Vector3(j[0], 0, j[1] + 0.4), reached: new Set(), resolve };
+        change = { to: id, art: vibes.get(id), phase: 'anticipate', t: 0, anticipateSec, origin, reached: new Set(), resolve };
         emit('vibe', { phase: 'anticipate', id, from: currentId });
         if (anticipateSec <= 0) startWave();
       });

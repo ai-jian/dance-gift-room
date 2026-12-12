@@ -326,6 +326,7 @@
  "share.shared": "Anyone who opens the link walks into this very room.",
  "share.solo": "The link opens the room for your friend to make their own little someone.",
  "fragment.mine": "{name} brought a little piece of {world} into the room",
+ "heart.room": "{name} turns the laundromat into the world in its heart: {vibe}",
  "fragment.owner": "<b>{name}</b> brought this little piece of their world",
  "jukebox.ready": "Everyone's here!",
  "jukebox.readySub": "Put on a song — the whole room dances together",

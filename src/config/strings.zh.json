@@ -305,6 +305,7 @@
  "share.shared": "打开链接的人会走进这同一间房间。",
  "share.solo": "朋友打开链接，就能在房间里造一个自己的小家伙。",
  "fragment.mine": "{name} 给房间带来了一小块{world}",
+ "heart.room": "{name} 把洗衣房变成了它心里的世界：{vibe}",
  "fragment.owner": "这一小块世界是 <b>{name}</b> 带来的",
  "jukebox.ready": "人到齐啦！",
  "jukebox.readySub": "点一首歌——全屋一起跳",

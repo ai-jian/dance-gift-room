@@ -517,6 +517,13 @@ export async function runGame(G) {
       await sched.wait(shot.sec + shot.holdSec);
       stage.setShot('wide', shot.backSec);
     }
+    // then it turns the whole room into the world in its heart, spreading out from where it stands
+    const heart = G.vibes.find((v) => v.id === config.heartWorld?.[piece?.world]);
+    if (heart && heart.id !== G.song.id) {
+      G.room.waveFrom(at.x, at.z);
+      G.setSong(heart);
+      hud.toast(t('heart.room', { name: esc(S.name), vibe: esc(G.i18n.pick(heart, 'label')) }), 4);
+    }
     await sched.wait(2.6);
     await mark('joined');
   }

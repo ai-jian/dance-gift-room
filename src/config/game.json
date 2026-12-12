@@ -443,6 +443,15 @@
     "teachBeats": 12,
     "dotLeadBeats": 0.1
   },
+  "heartWorld": {
+    "_note": "The vibe each resident's world turns the room into when its creature moves in (world from art/fragments.js worldTypeFor, vibe ids from vibes.json).",
+    "sea": "ocean",
+    "stars": "starlight",
+    "snow": "starlight",
+    "candy": "disco",
+    "forest": "disco",
+    "desert": "disco"
+  },
   "goal": {
     "friends": 3,
     "jukeboxFriends": 2
