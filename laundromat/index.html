@@ -1,23 +1,178 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https: wss: ws: data: blob:; object-src 'none'; base-uri 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dance in a Laundromat</title>
+  <title>Dance in a Laundromat · V2Fun 2026 3D AI Hackathon</title>
+  <meta name="description" content="One room everyone shares: a 24-hour coin laundromat at 3 a.m. Draw a little someone, give it a dance in your name, and make friends who bring their worlds in." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2734%27 r=%2726%27 fill=%27%23ff8f6b%27 stroke=%27%232a1f1d%27 stroke-width=%274%27/%3E%3Ccircle cx=%2723%27 cy=%2730%27 r=%274%27 fill=%27%232a1f1d%27/%3E%3Ccircle cx=%2741%27 cy=%2730%27 r=%274%27 fill=%27%232a1f1d%27/%3E%3Cpath d=%27M24 42q8 7 16 0%27 fill=%27none%27 stroke=%27%232a1f1d%27 stroke-width=%274%27 stroke-linecap=%27round%27/%3E%3C/svg%3E" />
-  <meta name="description" content="Make a little someone, drop it into the one room everybody shares, and dance your way to new friends." />
-  <script type="module" crossorigin src="./assets/index-DZGDPLG9.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CqIDeYOu.css">
+  <script>
+    // Invite links made before this page existed point here with ?from=…; the game now lives one level up.
+    if (location.search) location.replace('../' + location.search + location.hash);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --night: #1b1730;
+      --night-2: #262043;
+      --ink: #2a1f1d;
+      --paper: #fff8ee;
+      --orange: #ff8a5c;
+      --orange-ink: #b9451f;
+      --green: #5cc98a;
+      --violet: #a48cff;
+      --muted: #b9b0d6;
+      --font: "Nunito", "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--night); color: var(--paper);
+      font-family: var(--font); font-size: 17px; line-height: 1.6;
+      background-image: radial-gradient(ellipse 90% 50% at 50% 0%, #3a2f66 0%, transparent 70%);
+      background-repeat: no-repeat;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0; font-size: 14px; color: var(--muted); }
+    .top a { text-decoration: none; border: 1.5px solid #4a4175; border-radius: 99px; padding: 4px 14px; white-space: nowrap; }
+    .top a:hover { border-color: var(--muted); color: var(--paper); }
+
+    header { text-align: center; padding: 28px 0 26px; }
+    .sign {
+      display: inline-block; font-weight: 900; letter-spacing: .32em; font-size: 13px;
+      color: var(--night); background: var(--paper); padding: 3px 12px 3px 16px; border-radius: 4px; margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-weight: 900; font-size: clamp(40px, 7.4vw, 72px); line-height: 1.04; letter-spacing: .01em; text-shadow: 4px 4px 0 var(--orange-ink); }
+    .lede { max-width: 640px; margin: 18px auto 0; font-size: 19px; color: #e9e3ff; }
+
+    .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900; font-size: 20px;
+      padding: 13px 30px; border-radius: 16px; border: 2.5px solid var(--ink); box-shadow: 0 5px 0 var(--ink);
+      transition: transform .08s, box-shadow .08s;
+    }
+    .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+    .btn.play { background: var(--orange); color: var(--ink); }
+    .btn.play:hover { background: #ff9d74; }
+    .btn.watch { background: var(--paper); color: var(--ink); }
+    .btn svg { width: 20px; height: 20px; }
+    .fine { margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+    .video {
+      margin: 34px auto 0; border-radius: 18px; overflow: hidden; background: #000;
+      border: 3px solid var(--paper); box-shadow: 0 0 0 6px var(--night-2), 0 24px 60px rgba(0,0,0,.5);
+      aspect-ratio: 16 / 9;
+    }
+    .video video { display: block; width: 100%; height: 100%; }
+    .video-note { text-align: center; font-size: 14px; color: var(--muted); margin-top: 12px; }
+
+    section { padding: 64px 0 0; }
+    h2 { font-weight: 900; font-size: 30px; margin: 0 0 22px; }
+    h2 span { color: var(--orange); }
+
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    .step { background: var(--night-2); border: 1.5px solid #3b3366; border-radius: 16px; padding: 18px 18px 16px; }
+    .step b { display: block; font-size: 18px; margin-bottom: 4px; }
+    .step .n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-weight: 900; font-size: 15px; color: var(--ink); margin-bottom: 10px; }
+    .step:nth-child(4n+1) .n { background: var(--orange); }
+    .step:nth-child(4n+2) .n { background: var(--green); }
+    .step:nth-child(4n+3) .n { background: var(--violet); }
+    .step:nth-child(4n+4) .n { background: var(--paper); }
+    .step p { margin: 0; font-size: 15.5px; color: #ddd6f5; }
+
+    .v2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: center; }
+    .v2 p { margin: 0 0 14px; color: #ddd6f5; }
+    .v2 p strong { color: var(--paper); }
+    .v2 img { width: 100%; border-radius: 14px; border: 2px solid #3b3366; display: block; }
+    .tag { display: inline-block; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--green); border-radius: 6px; padding: 1px 8px; }
+    .honest { margin-top: 18px; background: var(--night-2); border-left: 4px solid var(--violet); border-radius: 0 12px 12px 0; padding: 14px 18px; font-size: 15.5px; color: #ddd6f5; }
+    .honest b { color: var(--paper); }
+
+    .cta { text-align: center; padding: 70px 0 10px; }
+    .cta h2 { margin-bottom: 18px; }
+
+    footer { margin-top: 60px; padding: 26px 0 40px; border-top: 1px solid #332b5a; font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+    @media (max-width: 720px) {
+      body { font-size: 16px; }
+      .top .event { display: none; }
+      .lede { font-size: 17px; }
+      .v2 { grid-template-columns: 1fr; }
+      .btn { font-size: 18px; padding: 12px 24px; }
+      .video { box-shadow: 0 0 0 4px var(--night-2); }
+    }
+  </style>
 </head>
 <body>
-  <canvas id="scene" aria-label="The room"></canvas>
-  <div id="ui"></div>
-  <div id="loading" role="status">· · ·</div>
-  <div id="corner">
-    <button id="fast"></button>
-    <button id="mute" aria-pressed="false"></button>
-    <div id="lang" role="group"><button data-lang="en" lang="en">EN</button><button data-lang="zh" lang="zh">中文</button></div>
+  <div class="wrap">
+    <div class="top">
+      <span class="event">V2Fun 2026 3D AI Hackathon · theme <i>One Room, Infinite Worlds</i></span>
+      <a href="https://github.com/ai-jian/dance-gift-room">Source on GitHub ↗</a>
+    </div>
+
+    <header>
+      <div class="sign">LAUNDROMAT · OPEN 24H</div>
+      <h1>Dance in a Laundromat</h1>
+      <p class="lede">One room everyone shares: an American coin laundromat at 3&nbsp;a.m. Draw a little someone, give it a dance in your name, and make friends who bring their worlds in.</p>
+      <div class="actions">
+        <a class="btn play" href="https://ai-jian.github.io/dance-gift-room/">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>
+          Play in your browser
+        </a>
+        <a class="btn watch" href="#video">Watch the video</a>
+      </div>
+      <p class="fine">About 3 minutes · sound on · desktop Chrome works best</p>
+
+      <div class="video" id="video">
+        <video controls preload="metadata" playsinline
+          src="https://github.com/ai-jian/dance-gift-room/releases/download/v1.0/dance-in-a-laundromat-gameplay.mp4#t=128"></video>
+      </div>
+      <p class="video-note">Gameplay video · 2:50 · with game sound ·
+        <a href="https://github.com/ai-jian/dance-gift-room/releases/tag/v1.0">download</a></p>
+    </header>
+
+    <section>
+      <h2>What you <span>do</span></h2>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><b>Arrive from the street</b><p>You see the laundromat glowing on the night street. <i>Jump in</i> pushes the camera through the glass.</p></div>
+        <div class="step"><span class="n">2</span><b>Make a little someone</b><p>Draw it, photograph it, or build it from shapes. It hatches from an egg with a signature dance in your name.</p></div>
+        <div class="step"><span class="n">3</span><b>Make friends</b><p>Walk up to a resident, answer with a move it likes, tap along to the beat. It teaches you its dance, and dances travel round the room with their creator's name.</p></div>
+        <div class="step"><span class="n">4</span><b>Turn the room into worlds</b><p>Every creature carries a world in its heart: sea, night sky, forest, snow. Pick a friend's world on the boombox and the whole laundromat becomes it, then everyone dances at once.</p></div>
+      </div>
+      <p class="fine" style="margin-top:16px">The room is shared: everyone who plays sees the same residents and the same dances.</p>
+    </section>
+
+    <section>
+      <h2>How <span>V2Fun</span> is used</h2>
+      <div class="v2">
+        <div>
+          <p><span class="tag">V2Fun made the room</span></p>
+          <p>Every machine and piece of furniture is a V2Fun model: <strong>8 washers, 12 dryers, the chair row, boombox, laundry cart, TV, plant, mug and milk carton</strong>. Each began as a V2Fun text-to-image concept and became a textured 3D model with V2Fun image-to-3D (Pro).</p>
+          <p>Prompts and task ids for every model are in the repository.</p>
+        </div>
+        <img src="img/16-v2fun-concept-images.jpg" alt="The six V2Fun text-to-image concepts for the laundromat objects" loading="lazy" />
+      </div>
+      <div class="honest">
+        <b>What we intended for your creature:</b> your doodle redrawn by V2Fun image editing, then turned into a textured 3D dancer by V2Fun image-to-3D. The calls are written in the game, but image-to-3D took minutes per model and hit rate limits, so the public build puffs your drawing up in the browser instead, and those steps are labelled <b>"V2Fun · stand-in"</b>.
+      </div>
+    </section>
+
+    <div class="cta">
+      <h2>The laundromat is open.</h2>
+      <a class="btn play" href="https://ai-jian.github.io/dance-gift-room/">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>
+        Play now
+      </a>
+    </div>
+
+    <footer>
+      <span>Dance in a Laundromat · V2Fun 2026 3D AI Hackathon entry</span>
+      <span><a href="https://github.com/ai-jian/dance-gift-room">GitHub</a> · <a href="https://github.com/ai-jian/dance-gift-room/releases/tag/v1.0">Video download</a></span>
+    </footer>
   </div>
 </body>
 </html>
