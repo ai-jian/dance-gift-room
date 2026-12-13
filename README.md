@@ -3,7 +3,7 @@
 **One room everyone shares: an American 24-hour coin laundromat at 3 a.m.**
 Draw a little someone, give it a dance in your name, and make friends who bring their worlds in.
 
-**Play:** https://ai-jian.github.io/dance-gift-room/laundromat/
+**Play:** https://ai-jian.github.io/dance-gift-room/ (project page with the video: https://ai-jian.github.io/dance-gift-room/laundromat/)
 
 **Watch:** [gameplay video, 2:50 with game sound](https://github.com/ai-jian/dance-gift-room/releases/download/v1.0/dance-in-a-laundromat-gameplay.mp4) (from the [v1.0 release](https://github.com/ai-jian/dance-gift-room/releases/tag/v1.0))
 
